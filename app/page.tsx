@@ -39,7 +39,7 @@ const studio = PROFILE.experience.find((entry) => entry.organization === "FrameR
 const PORTRAIT = {
   src: "/images/sandeep-cutout-640.webp",
   srcSet: [520, 640, 960].map((w) => `/images/sandeep-cutout-${w}.webp ${w}w`).join(", "),
-  sizes: "(max-width: 760px) 72vw, 405px",
+  sizes: "(max-width: 435px) 72vw, (max-width: 860px) 313px, 359px",
 };
 const pad = (value: number) => String(value).padStart(2, "0");
 
@@ -90,12 +90,14 @@ const profilePage = {
 };
 
 export default function Home() {
-  // The portrait is the largest paint: ask for it from <head>, ahead of anything else on the page.
+  // The portrait is above the fold on desktop. On mobile the career summary comes first,
+  // so don't compete with text and font requests for a portrait farther down the page.
   preload(PORTRAIT.src, {
     as: "image",
     imageSrcSet: PORTRAIT.srcSet,
     imageSizes: PORTRAIT.sizes,
     fetchPriority: "high",
+    media: "(min-width: 861px)",
   });
   return (
     <>
@@ -188,7 +190,7 @@ export default function Home() {
               alt="Portrait of Sandeep Kumar"
               width={960}
               height={1193}
-              fetchPriority="high"
+              fetchPriority="low"
               decoding="async"
             />
           </picture>
