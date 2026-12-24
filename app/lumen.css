@@ -32,6 +32,7 @@
   html,
   body {
     margin: 0;
+    -webkit-tap-highlight-color: transparent;
   }
   h1,
   h2,
@@ -65,6 +66,13 @@
   }
   button {
     cursor: pointer;
+  }
+  button,
+  [role="button"],
+  [role="radio"],
+  [role="switch"] {
+    -webkit-user-select: none;
+    user-select: none;
   }
 }
 
