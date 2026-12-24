@@ -143,6 +143,20 @@ test("the race preview packet centers sit on their dashed tracks", async ({ page
   for (const distance of distances) expect(distance).toBeLessThan(0.5);
 });
 
+test("lab card toggles suppress touch selection without hiding keyboard focus", async ({ page }) => {
+  await page.goto("/");
+  const toggles = page.locator(".ld-lab-toggle");
+  await expect(toggles).toHaveCount(2);
+  for (const toggle of await toggles.all()) {
+    await expect(toggle).toHaveCSS("-webkit-tap-highlight-color", "rgba(0, 0, 0, 0)");
+    await expect(toggle).toHaveCSS("user-select", "none");
+  }
+  const first = toggles.first();
+  await first.focus();
+  await expect(first).toBeFocused();
+  await expect(first).toHaveCSS("outline-style", "solid");
+});
+
 test("lab cards open in place and close again", async ({ page }) => {
   await page.goto("/");
   const grid = page.getByRole("button", { name: "A storyboard grid" });
