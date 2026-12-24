@@ -27,6 +27,25 @@ test("home is accessible, indexable and ships the site's look", async ({ page })
   expect(results.violations.map((violation) => violation.id)).toEqual([]);
 });
 
+test("the hero makes selected work and career details easy to reach", async ({
+  page,
+}, testInfo) => {
+  await page.goto("/");
+  const hero = page.locator(".ld-hero");
+  const work = hero.getByRole("link", { name: "Explore selected work" });
+  await expect(work).toBeVisible();
+  await expect(work).toHaveAttribute("href", "#work");
+  await expect(hero.getByRole("link", { name: /Résumé PDF/ })).toBeVisible();
+  if (testInfo.project.name.includes("mobile")) {
+    const summary = await hero.locator(".ld-thesis").boundingBox();
+    const portrait = await hero.locator(".ld-portrait").boundingBox();
+    expect(summary!.y + summary!.height).toBeLessThan(portrait!.y);
+  }
+  await work.click();
+  await expect(page).toHaveURL(/#work$/);
+  await expect(page.getByRole("heading", { name: "Work that holds up." })).toBeVisible();
+});
+
 test("every page renders in the site shell with its own canonical address", async ({ page }) => {
   test.setTimeout(90_000);
   for (const path of ["/my-projects", "/my-projects/9", "/quick", "/motion"]) {
