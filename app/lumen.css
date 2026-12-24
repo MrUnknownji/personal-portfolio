@@ -1704,6 +1704,9 @@
     background: none;
     font: inherit;
     text-align: left;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-user-select: none;
+    user-select: none;
   }
   /* A closed card is one big target: the toggle's hit area stretches over the whole card. */
   .ld-lab:not([data-state="open"]) .ld-lab-toggle::after {
