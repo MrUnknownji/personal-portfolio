@@ -180,8 +180,9 @@ function RacePreview() {
       <text x="270" y="64">
         Server
       </text>
-      <circle className="ld-preview-packet" cx="128" cy="36" r="6" />
-      <circle className="ld-preview-packet" cx="176" cy="74" r="6" />
+      {/* Packet centers lie on the cubic Bézier tracks at their respective x coordinates. */}
+      <circle className="ld-preview-packet" cx="128" cy="36.84" r="6" />
+      <circle className="ld-preview-packet" cx="176" cy="67.54" r="6" />
     </svg>
   );
 }
