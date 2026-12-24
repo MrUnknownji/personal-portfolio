@@ -108,7 +108,26 @@ try {
           ? value <= threshold.maxNumericValue
           : value >= threshold.minScore;
       console.log(`  ${passed ? "PASS" : "FAIL"} ${key}: ${formatMetric(key, value)}`);
-      if (!passed) failures.push(`${url}: ${key}`);
+      if (!passed) {
+        failures.push(`${url}: ${key}`);
+        if (key === "largest-contentful-paint") {
+          const sorted = [...reports].sort((a, b) => getMetric(a, key) - getMetric(b, key));
+          const medianReport = sorted[Math.floor(sorted.length / 2)];
+          console.log(
+            `    Individual LCP runs: ${reports.map((report) => formatMetric(key, getMetric(report, key))).join(", ")}`,
+          );
+          for (const auditId of [
+            "lcp-breakdown-insight",
+            "lcp-discovery-insight",
+            "largest-contentful-paint-element",
+          ]) {
+            const audit = medianReport.audits[auditId];
+            if (audit?.details) {
+              console.log(`    ${auditId}: ${JSON.stringify(audit.details)}`);
+            }
+          }
+        }
+      }
     }
   }
 
