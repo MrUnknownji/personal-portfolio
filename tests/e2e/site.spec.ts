@@ -36,6 +36,13 @@ test("the hero makes selected work and career details easy to reach", async ({
   await expect(work).toBeVisible();
   await expect(work).toHaveAttribute("href", "#work");
   await expect(hero.getByRole("link", { name: /Résumé PDF/ })).toBeVisible();
+  const details = (await hero.locator(".ld-tblock").boundingBox())!;
+  for (const name of ["GitHub", "LinkedIn"]) {
+    const link = hero.getByRole("link", { name });
+    await expect(link).toBeVisible();
+    const box = (await link.boundingBox())!;
+    expect(box.x + box.width).toBeLessThanOrEqual(details.x + details.width + 1);
+  }
   if (testInfo.project.name.includes("mobile")) {
     const summary = await hero.locator(".ld-thesis").boundingBox();
     const portrait = await hero.locator(".ld-portrait").boundingBox();
