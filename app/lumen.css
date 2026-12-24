@@ -1132,6 +1132,18 @@
       justify-self: start;
       max-width: min(340px, 78vw);
     }
+    /* A pressed letter must not change its advance width and wrap the name or move the portrait. */
+    .ld-hero .ld-ch {
+      transition-property: transform;
+    }
+    .ld-hero .ld-ch:is(:hover, :active) {
+      font-variation-settings:
+        "wdth" 100,
+        "wght" var(--ldt-weight, 600);
+    }
+    .ld-hero .ld-ch:active {
+      transform: scale(1.12, 0.84);
+    }
   }
 
   /* ---------- The light table: one dark band for the work ---------- */
