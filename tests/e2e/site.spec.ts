@@ -120,6 +120,29 @@ test("project sheets have no hold-to-inspect layer", async ({ page }) => {
   await expect(page.locator("[data-ld-inspect], [data-ld-layer], #ld-holdring")).toHaveCount(0);
 });
 
+test("the race preview packet centers sit on their dashed tracks", async ({ page }) => {
+  await page.goto("/");
+  const preview = page.locator(".ld-lab").filter({ hasText: "Two bids, one price" });
+  const distances = await preview.locator(".ld-preview").evaluate((svg) => {
+    const wires = [...svg.querySelectorAll<SVGPathElement>(".ld-preview-wire")];
+    const packets = [...svg.querySelectorAll<SVGCircleElement>(".ld-preview-packet")];
+    return packets.map((packet, index) => {
+      const path = wires[index];
+      const length = path.getTotalLength();
+      const cx = packet.cx.baseVal.value;
+      const cy = packet.cy.baseVal.value;
+      let closest = Infinity;
+      for (let sample = 0; sample <= 1000; sample++) {
+        const point = path.getPointAtLength((length * sample) / 1000);
+        closest = Math.min(closest, Math.hypot(point.x - cx, point.y - cy));
+      }
+      return closest;
+    });
+  });
+  expect(distances).toHaveLength(2);
+  for (const distance of distances) expect(distance).toBeLessThan(0.5);
+});
+
 test("lab cards open in place and close again", async ({ page }) => {
   await page.goto("/");
   const grid = page.getByRole("button", { name: "A storyboard grid" });
