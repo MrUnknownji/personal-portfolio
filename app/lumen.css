@@ -1102,7 +1102,16 @@
     align-content: start;
   }
   .ld-hero-actions {
+    max-width: 620px;
     gap: 10px 14px;
+  }
+  .ld-hero-social {
+    display: flex;
+    flex: 0 1 100%;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 18px;
+    font-weight: 600;
   }
   .ld-thesis {
     max-width: 44ch;
