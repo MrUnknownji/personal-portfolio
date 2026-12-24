@@ -118,29 +118,34 @@ export default function Home() {
             <MeasuredWord word="Kumar" />
           </h1>
         </div>
-        <figure className="ld-portrait ld-soft" style={softStyle("signal", 12)}>
-          <SoftLayers z={12} sheen={false} />
-          <picture>
-            {/* The browser picks by rendered width and pixel density: 640 for most screens. */}
-            <img
-              src={PORTRAIT.src}
-              srcSet={PORTRAIT.srcSet}
-              sizes={PORTRAIT.sizes}
-              alt="Portrait of Sandeep Kumar"
-              width={960}
-              height={1193}
-              fetchPriority="high"
-              decoding="async"
-            />
-          </picture>
-          <figcaption className="ld-portrait-notes" aria-hidden="true">
-            <span data-note="developer">01 · Developer</span>
-            <span data-note="motion">02 · Motion</span>
-            <span data-note="systems">03 · Systems</span>
-          </figcaption>
-        </figure>
         <div className="ld-hero-body">
           <p className="ld-thesis">{PROFILE.headline}</p>
+          <div className="ld-actions ld-hero-actions">
+            <a className="ld-key ld-soft ld-key-signal" style={softStyle("signal")} href="#work">
+              <SoftLayers />
+              <span>
+                Explore selected work <span aria-hidden="true">↓</span>
+              </span>
+            </a>
+            <a
+              className="ld-key ld-soft"
+              style={softStyle("key")}
+              href={PROFILE.resumePath}
+              download
+            >
+              <SoftLayers />
+              <span>
+                Résumé PDF <span aria-hidden="true">↓</span>
+              </span>
+            </a>
+            <CopyEmail email={SITE_CONFIG.email} />
+            <a href={SOCIAL_PROFILES.github.href} target="_blank" rel="noopener noreferrer">
+              GitHub <span aria-hidden="true">↗</span>
+            </a>
+            <a href={SOCIAL_PROFILES.linkedin.href} target="_blank" rel="noopener noreferrer">
+              LinkedIn <span aria-hidden="true">↗</span>
+            </a>
+          </div>
           <dl className="ld-tblock">
             <div className="ld-tblock-wide">
               <dt className="ld-anno">Currently</dt>
@@ -169,27 +174,28 @@ export default function Home() {
               </dd>
             </div>
           </dl>
-          <div className="ld-actions">
-            <a
-              className="ld-key ld-soft ld-key-signal"
-              style={softStyle("signal")}
-              href={PROFILE.resumePath}
-              download
-            >
-              <SoftLayers />
-              <span>
-                Résumé PDF <span aria-hidden="true">↓</span>
-              </span>
-            </a>
-            <CopyEmail email={SITE_CONFIG.email} />
-            <a href={SOCIAL_PROFILES.github.href} target="_blank" rel="noopener noreferrer">
-              GitHub <span aria-hidden="true">↗</span>
-            </a>
-            <a href={SOCIAL_PROFILES.linkedin.href} target="_blank" rel="noopener noreferrer">
-              LinkedIn <span aria-hidden="true">↗</span>
-            </a>
-          </div>
         </div>
+        <figure className="ld-portrait ld-soft" style={softStyle("signal", 12)}>
+          <SoftLayers z={12} sheen={false} />
+          <picture>
+            {/* The browser picks by rendered width and pixel density: 640 for most screens. */}
+            <img
+              src={PORTRAIT.src}
+              srcSet={PORTRAIT.srcSet}
+              sizes={PORTRAIT.sizes}
+              alt="Portrait of Sandeep Kumar"
+              width={960}
+              height={1193}
+              fetchPriority="high"
+              decoding="async"
+            />
+          </picture>
+          <figcaption className="ld-portrait-notes" aria-hidden="true">
+            <span data-note="developer">01 · Developer</span>
+            <span data-note="motion">02 · Motion</span>
+            <span data-note="systems">03 · Systems</span>
+          </figcaption>
+        </figure>
       </section>
 
       {/* Work sits on the light table: the one dark band, so the screens carry the page. */}
