@@ -113,9 +113,8 @@ try {
         if (key === "largest-contentful-paint") {
           const sorted = [...reports].sort((a, b) => getMetric(a, key) - getMetric(b, key));
           const medianReport = sorted[Math.floor(sorted.length / 2)];
-          console.log(
-            `    Individual LCP runs: ${reports.map((report) => formatMetric(key, getMetric(report, key))).join(", ")}`,
-          );
+          const runs = reports.map((report) => formatMetric(key, getMetric(report, key)));
+          console.log(`    Individual LCP runs: ${runs.join(", ")}`);
           for (const auditId of [
             "lcp-breakdown-insight",
             "lcp-discovery-insight",
