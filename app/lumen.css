@@ -32,6 +32,7 @@
   html,
   body {
     margin: 0;
+    -webkit-tap-highlight-color: transparent;
   }
   h1,
   h2,
@@ -65,6 +66,13 @@
   }
   button {
     cursor: pointer;
+  }
+  button,
+  [role="button"],
+  [role="radio"],
+  [role="switch"] {
+    -webkit-user-select: none;
+    user-select: none;
   }
 }
 
@@ -903,8 +911,8 @@
     grid-template-areas:
       "head portrait"
       "body portrait";
-    gap: 28px clamp(24px, 5vw, 64px);
-    padding-block: clamp(36px, 6vw, 72px) 24px;
+    gap: 20px clamp(24px, 5vw, 64px);
+    padding-block: clamp(28px, 4vw, 48px) 18px;
   }
   .ld-hero-head {
     grid-area: head;
@@ -917,8 +925,8 @@
     flex-wrap: wrap;
     column-gap: 0.2em;
     row-gap: max(20px, 0.16em);
-    padding-top: 26px;
-    font-size: calc(clamp(60px, 10.5vw, 164px) * var(--ldt-name, 1));
+    padding-top: 20px;
+    font-size: calc(clamp(52px, 8.8vw, 136px) * var(--ldt-name, 1));
     line-height: 0.92;
     letter-spacing: -0.025em;
     user-select: none;
@@ -995,7 +1003,7 @@
     align-self: start;
     position: sticky;
     top: calc(var(--ld-header) + 28px);
-    max-width: calc(440px * var(--ldt-portrait, 1));
+    max-width: calc(390px * var(--ldt-portrait, 1));
     width: 100%;
     justify-self: end;
     aspect-ratio: 0.82;
@@ -1098,8 +1106,20 @@
   .ld-hero-body {
     grid-area: body;
     display: grid;
-    gap: 22px;
+    gap: 16px;
     align-content: start;
+  }
+  .ld-hero-actions {
+    max-width: 620px;
+    gap: 10px 14px;
+  }
+  .ld-hero-social {
+    display: flex;
+    flex: 0 1 100%;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 18px;
+    font-weight: 600;
   }
   .ld-thesis {
     max-width: 44ch;
@@ -1112,13 +1132,25 @@
   @media (max-width: 860px) {
     .ld-hero {
       grid-template-columns: minmax(0, 1fr);
-      grid-template-areas: "head" "portrait" "body";
+      grid-template-areas: "head" "body" "portrait";
     }
     .ld-portrait {
       position: relative;
       top: auto;
       justify-self: start;
       max-width: min(340px, 78vw);
+    }
+    /* A pressed letter must not change its advance width and wrap the name or move the portrait. */
+    .ld-hero .ld-ch {
+      transition-property: transform;
+    }
+    .ld-hero .ld-ch:is(:hover, :active) {
+      font-variation-settings:
+        "wdth" 100,
+        "wght" var(--ldt-weight, 600);
+    }
+    .ld-hero .ld-ch:active {
+      transform: scale(1.12, 0.84);
     }
   }
 
@@ -1182,6 +1214,9 @@
   .ld-deferred {
     content-visibility: auto;
     contain-intrinsic-size: auto 1100px;
+  }
+  #work.ld-section {
+    padding-top: calc(clamp(44px, 6vw, 84px) * var(--ldt-space, 1));
   }
   .ld-section-head {
     display: grid;
@@ -1677,6 +1712,9 @@
     background: none;
     font: inherit;
     text-align: left;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-user-select: none;
+    user-select: none;
   }
   /* A closed card is one big target: the toggle's hit area stretches over the whole card. */
   .ld-lab:not([data-state="open"]) .ld-lab-toggle::after {

@@ -184,6 +184,31 @@ export default async function CaseStudy({ params }: Props) {
       </div>
 
       <div className="ld-wrap ld-study-body">
+        <section className="ld-study-block" aria-labelledby="ld-problem">
+          <h2 id="ld-problem" className="ld-study-label">
+            The problem
+          </h2>
+          <p className="ld-lead">{project.caseStudy?.problem || project.longDescription}</p>
+        </section>
+
+        {story && (
+          <section className="ld-study-block" aria-labelledby="ld-decision">
+            <h2 id="ld-decision" className="ld-study-label">
+              The decision
+            </h2>
+            <div className="ld-two">
+              <div>
+                <h3>The constraint</h3>
+                <p>{story.constraint}</p>
+              </div>
+              <div>
+                <h3>The response</h3>
+                <p>{story.decision}</p>
+              </div>
+            </div>
+          </section>
+        )}
+
         {project.facts && (
           <section className="ld-study-block" aria-labelledby="ld-numbers">
             <h2 id="ld-numbers" className="ld-study-label">
@@ -211,31 +236,6 @@ export default async function CaseStudy({ params }: Props) {
                   "; Lighthouse figures are the median of three mobile audits of the live demo"}
                 .
               </p>
-            </div>
-          </section>
-        )}
-
-        <section className="ld-study-block" aria-labelledby="ld-problem">
-          <h2 id="ld-problem" className="ld-study-label">
-            The problem
-          </h2>
-          <p className="ld-lead">{project.caseStudy?.problem || project.longDescription}</p>
-        </section>
-
-        {story && (
-          <section className="ld-study-block" aria-labelledby="ld-decision">
-            <h2 id="ld-decision" className="ld-study-label">
-              The decision
-            </h2>
-            <div className="ld-two">
-              <div>
-                <h3>The constraint</h3>
-                <p>{story.constraint}</p>
-              </div>
-              <div>
-                <h3>The response</h3>
-                <p>{story.decision}</p>
-              </div>
             </div>
           </section>
         )}

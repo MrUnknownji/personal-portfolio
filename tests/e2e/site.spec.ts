@@ -27,6 +27,69 @@ test("home is accessible, indexable and ships the site's look", async ({ page })
   expect(results.violations.map((violation) => violation.id)).toEqual([]);
 });
 
+test("the hero makes selected work and career details easy to reach", async ({
+  page,
+}, testInfo) => {
+  await page.goto("/");
+  const hero = page.locator(".ld-hero");
+  const work = hero.getByRole("link", { name: "Explore selected work" });
+  await expect(work).toBeVisible();
+  await expect(work).toHaveAttribute("href", "#work");
+  await expect(hero.getByRole("link", { name: /Résumé PDF/ })).toBeVisible();
+  const details = (await hero.locator(".ld-tblock").boundingBox())!;
+  const actions = [
+    work,
+    hero.getByRole("link", { name: /Résumé PDF/ }),
+    hero.getByRole("button", { name: "Copy email" }),
+    hero.getByRole("link", { name: "GitHub" }),
+    hero.getByRole("link", { name: "LinkedIn" }),
+  ];
+  for (const action of actions) {
+    await expect(action).toBeVisible();
+    const box = (await action.boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(details.x - 1);
+    expect(box.x + box.width).toBeLessThanOrEqual(details.x + details.width + 1);
+  }
+  if (testInfo.project.name.includes("mobile")) {
+    const summary = await hero.locator(".ld-thesis").boundingBox();
+    const portrait = await hero.locator(".ld-portrait").boundingBox();
+    expect(summary!.y + summary!.height).toBeLessThan(portrait!.y);
+  }
+  await work.click();
+  await expect(page).toHaveURL(/#work$/);
+  await expect(page.getByRole("heading", { name: "Work that holds up." })).toBeVisible();
+});
+
+test("the mobile name bounces without reflowing the hero", async ({ page }, testInfo) => {
+  test.skip(!testInfo.project.name.includes("mobile"), "Mobile name interaction");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.evaluate(() => document.fonts.ready);
+  const display = page.locator(".ld-hero .ld-display");
+  const portrait = page.locator(".ld-hero .ld-portrait");
+  const letter = display.locator(".ld-ch").first();
+  const initial = (await display.boundingBox())!;
+  const initialPortrait = (await portrait.boundingBox())!;
+  const initialFont = await letter.evaluate((el) => getComputedStyle(el).fontVariationSettings);
+  const bounds = (await letter.boundingBox())!;
+  await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+  await page.mouse.down();
+  try {
+    await expect
+      .poll(() => letter.evaluate((el) => getComputedStyle(el).transform))
+      .not.toBe("none");
+    expect(await letter.evaluate((el) => getComputedStyle(el).fontVariationSettings)).toBe(
+      initialFont,
+    );
+    expect((await display.boundingBox())!.height).toBeCloseTo(initial.height, 1);
+    expect((await portrait.boundingBox())!.y).toBeCloseTo(initialPortrait.y, 1);
+  } finally {
+    await page.mouse.up();
+  }
+  expect((await display.boundingBox())!.height).toBeCloseTo(initial.height, 1);
+  expect((await portrait.boundingBox())!.y).toBeCloseTo(initialPortrait.y, 1);
+});
+
 test("every page renders in the site shell with its own canonical address", async ({ page }) => {
   test.setTimeout(90_000);
   for (const path of ["/my-projects", "/my-projects/9", "/quick", "/motion"]) {
@@ -55,6 +118,56 @@ test("old review addresses redirect to the same page at the root", async ({ page
 test("project sheets have no hold-to-inspect layer", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("[data-ld-inspect], [data-ld-layer], #ld-holdring")).toHaveCount(0);
+});
+
+test("the race preview packet centers sit on their dashed tracks", async ({ page }) => {
+  await page.goto("/");
+  const preview = page.locator(".ld-lab").filter({ hasText: "Two bids, one price" });
+  const distances = await preview.locator(".ld-preview").evaluate((svg) => {
+    const wires = [...svg.querySelectorAll<SVGPathElement>(".ld-preview-wire")];
+    const packets = [...svg.querySelectorAll<SVGCircleElement>(".ld-preview-packet")];
+    return packets.map((packet, index) => {
+      const path = wires[index];
+      const length = path.getTotalLength();
+      const cx = packet.cx.baseVal.value;
+      const cy = packet.cy.baseVal.value;
+      let closest = Infinity;
+      for (let sample = 0; sample <= 1000; sample++) {
+        const point = path.getPointAtLength((length * sample) / 1000);
+        closest = Math.min(closest, Math.hypot(point.x - cx, point.y - cy));
+      }
+      return closest;
+    });
+  });
+  expect(distances).toHaveLength(2);
+  for (const distance of distances) expect(distance).toBeLessThan(0.5);
+});
+
+test("portfolio controls suppress touch tint and retain keyboard focus", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const clear = "rgba(0, 0, 0, 0)";
+  await expect(page.locator("html")).toHaveCSS("-webkit-tap-highlight-color", clear);
+  const toggles = page.locator(".ld-lab-toggle");
+  await expect(toggles).toHaveCount(2);
+  const first = toggles.first();
+  await first.focus();
+  await expect(first).toBeFocused();
+  await expect(first).toHaveCSS("outline-style", "solid");
+  for (const toggle of await toggles.all()) {
+    await expect(toggle).toHaveCSS("-webkit-tap-highlight-color", clear);
+    await expect(toggle).toHaveCSS("user-select", "none");
+  }
+  await expect(page.locator(".ld-hero .ld-key").first()).toHaveCSS(
+    "-webkit-tap-highlight-color",
+    clear,
+  );
+  await page.getByRole("button", { name: "Two bids, one price" }).click();
+  const rule = page.getByRole("radio", { name: "Authority + IDs" });
+  await expect(rule).toHaveCSS("-webkit-tap-highlight-color", clear);
+  await expect(rule).toHaveCSS("user-select", "none");
+  await rule.click();
+  await expect(rule).toHaveAttribute("aria-checked", "true");
 });
 
 test("lab cards open in place and close again", async ({ page }) => {

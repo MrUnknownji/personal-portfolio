@@ -25,15 +25,15 @@ export default function SiteHeader() {
               key={link.href}
               href={link.href}
               data-nav={link.label.toLowerCase()}
-              // Section links point back at the home page; prefetching it again would be waste.
-              prefetch={link.href.startsWith("/#") ? false : null}
+              // Keep secondary-route requests out of the first-screen loading path.
+              prefetch={false}
             >
               {link.label}
             </Link>
           ))}
         </nav>
         <div className="ld-top-actions">
-          <Link className="ld-top-quick" href="/quick">
+          <Link className="ld-top-quick" href="/quick" prefetch={false}>
             1-page profile
           </Link>
           <a href={PROFILE.resumePath} download>
