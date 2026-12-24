@@ -37,10 +37,17 @@ test("the hero makes selected work and career details easy to reach", async ({
   await expect(work).toHaveAttribute("href", "#work");
   await expect(hero.getByRole("link", { name: /Résumé PDF/ })).toBeVisible();
   const details = (await hero.locator(".ld-tblock").boundingBox())!;
-  for (const name of ["GitHub", "LinkedIn"]) {
-    const link = hero.getByRole("link", { name });
-    await expect(link).toBeVisible();
-    const box = (await link.boundingBox())!;
+  const actions = [
+    work,
+    hero.getByRole("link", { name: /Résumé PDF/ }),
+    hero.getByRole("button", { name: "Copy email" }),
+    hero.getByRole("link", { name: "GitHub" }),
+    hero.getByRole("link", { name: "LinkedIn" }),
+  ];
+  for (const action of actions) {
+    await expect(action).toBeVisible();
+    const box = (await action.boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(details.x - 1);
     expect(box.x + box.width).toBeLessThanOrEqual(details.x + details.width + 1);
   }
   if (testInfo.project.name.includes("mobile")) {
