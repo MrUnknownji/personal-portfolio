@@ -60,6 +60,36 @@ test("the hero makes selected work and career details easy to reach", async ({
   await expect(page.getByRole("heading", { name: "Work that holds up." })).toBeVisible();
 });
 
+test("the mobile name bounces without reflowing the hero", async ({ page }, testInfo) => {
+  test.skip(!testInfo.project.name.includes("mobile"), "Mobile name interaction");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.evaluate(() => document.fonts.ready);
+  const display = page.locator(".ld-hero .ld-display");
+  const portrait = page.locator(".ld-hero .ld-portrait");
+  const letter = display.locator(".ld-ch").first();
+  const initial = (await display.boundingBox())!;
+  const initialPortrait = (await portrait.boundingBox())!;
+  const initialFont = await letter.evaluate((el) => getComputedStyle(el).fontVariationSettings);
+  const bounds = (await letter.boundingBox())!;
+  await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+  await page.mouse.down();
+  try {
+    await expect
+      .poll(() => letter.evaluate((el) => getComputedStyle(el).transform))
+      .not.toBe("none");
+    expect(await letter.evaluate((el) => getComputedStyle(el).fontVariationSettings)).toBe(
+      initialFont,
+    );
+    expect((await display.boundingBox())!.height).toBeCloseTo(initial.height, 1);
+    expect((await portrait.boundingBox())!.y).toBeCloseTo(initialPortrait.y, 1);
+  } finally {
+    await page.mouse.up();
+  }
+  expect((await display.boundingBox())!.height).toBeCloseTo(initial.height, 1);
+  expect((await portrait.boundingBox())!.y).toBeCloseTo(initialPortrait.y, 1);
+});
+
 test("every page renders in the site shell with its own canonical address", async ({ page }) => {
   test.setTimeout(90_000);
   for (const path of ["/my-projects", "/my-projects/9", "/quick", "/motion"]) {
