@@ -191,6 +191,7 @@ export default function Home() {
               width={960}
               height={1193}
               fetchPriority="low"
+              loading="lazy"
               decoding="async"
             />
           </picture>
