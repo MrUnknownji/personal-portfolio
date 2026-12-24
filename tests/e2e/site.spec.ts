@@ -143,18 +143,31 @@ test("the race preview packet centers sit on their dashed tracks", async ({ page
   for (const distance of distances) expect(distance).toBeLessThan(0.5);
 });
 
-test("lab card toggles suppress touch selection without hiding keyboard focus", async ({ page }) => {
+test("portfolio controls suppress touch tint and retain keyboard focus", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
+  const clear = "rgba(0, 0, 0, 0)";
+  await expect(page.locator("html")).toHaveCSS("-webkit-tap-highlight-color", clear);
   const toggles = page.locator(".ld-lab-toggle");
   await expect(toggles).toHaveCount(2);
-  for (const toggle of await toggles.all()) {
-    await expect(toggle).toHaveCSS("-webkit-tap-highlight-color", "rgba(0, 0, 0, 0)");
-    await expect(toggle).toHaveCSS("user-select", "none");
-  }
   const first = toggles.first();
   await first.focus();
   await expect(first).toBeFocused();
   await expect(first).toHaveCSS("outline-style", "solid");
+  for (const toggle of await toggles.all()) {
+    await expect(toggle).toHaveCSS("-webkit-tap-highlight-color", clear);
+    await expect(toggle).toHaveCSS("user-select", "none");
+  }
+  await expect(page.locator(".ld-hero .ld-key").first()).toHaveCSS(
+    "-webkit-tap-highlight-color",
+    clear,
+  );
+  await page.getByRole("button", { name: "Two bids, one price" }).click();
+  const rule = page.getByRole("radio", { name: "Authority + IDs" });
+  await expect(rule).toHaveCSS("-webkit-tap-highlight-color", clear);
+  await expect(rule).toHaveCSS("user-select", "none");
+  await rule.click();
+  await expect(rule).toHaveAttribute("aria-checked", "true");
 });
 
 test("lab cards open in place and close again", async ({ page }) => {
