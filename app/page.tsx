@@ -139,12 +139,14 @@ export default function Home() {
               </span>
             </a>
             <CopyEmail email={SITE_CONFIG.email} />
-            <a href={SOCIAL_PROFILES.github.href} target="_blank" rel="noopener noreferrer">
-              GitHub <span aria-hidden="true">↗</span>
-            </a>
-            <a href={SOCIAL_PROFILES.linkedin.href} target="_blank" rel="noopener noreferrer">
-              LinkedIn <span aria-hidden="true">↗</span>
-            </a>
+            <div className="ld-hero-social">
+              <a href={SOCIAL_PROFILES.github.href} target="_blank" rel="noopener noreferrer">
+                GitHub <span aria-hidden="true">↗</span>
+              </a>
+              <a href={SOCIAL_PROFILES.linkedin.href} target="_blank" rel="noopener noreferrer">
+                LinkedIn <span aria-hidden="true">↗</span>
+              </a>
+            </div>
           </div>
           <dl className="ld-tblock">
             <div className="ld-tblock-wide">
