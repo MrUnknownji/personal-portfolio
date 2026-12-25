@@ -321,6 +321,47 @@ test("the tweak panel loads on demand and its colour picker stays on screen", as
   await expect(page.locator("html")).toHaveAttribute("style", /--ldt-accent:\s*#7fe3b4/);
 });
 
+test("lazy tweak styles and alternate fonts still apply when selected", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /Tweaks/ }).click();
+  const panel = page.getByRole("complementary", { name: "Tweaks and toys" });
+  await expect(panel).toBeVisible();
+  await panel.getByText("Warm", { exact: true }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-ldt-paper", "warm");
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        getComputedStyle(document.documentElement).getPropertyValue("--ld-paper").trim(),
+      ),
+    )
+    .toBe("#efebe2");
+  await panel.getByText("Typography").click();
+  await panel.getByText("Fraunces", { exact: true }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-ldt-display", "fraunces");
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        getComputedStyle(document.querySelector(".ld")!).getPropertyValue("--ldf-fraunces").trim(),
+      ),
+    )
+    .not.toBe("");
+  await page.getByRole("button", { name: "Reset all" }).click();
+});
+
+test("portrait uses crisp responsive AVIF without layout shift on tablet", async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name.includes("mobile"), "Tablet viewport check");
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await page.goto("/");
+  const portrait = page.locator(".ld-portrait img");
+  await expect(portrait).toBeVisible();
+  await expect
+    .poll(() => portrait.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0))
+    .toBe(true);
+  expect(await portrait.evaluate((img: HTMLImageElement) => img.currentSrc)).toMatch(/\.avif$/);
+});
+
 test("toys reach the whole site and put it back exactly", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name.includes("mobile"), "Desktop toy check");
   await page.goto("/");

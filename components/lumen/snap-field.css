@@ -1,0 +1,118 @@
+@layer ld-pages {
+  /* The grid is a set of objects to pick up, not text: nothing in it can be selected. */
+  .ld-field-wrap {
+    display: grid;
+    gap: 10px;
+    padding: 22px 0 0 24px;
+    min-width: 0;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .ld-field {
+    --cell: 96px;
+    --cols: 8;
+    position: relative;
+    height: calc(var(--cell) * 3);
+    max-width: 100%;
+    border-right: 1px solid var(--ld-line-strong);
+    border-bottom: 1px solid var(--ld-line-strong);
+    background-image:
+      linear-gradient(to right, var(--ld-line-strong) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--ld-line-strong) 1px, transparent 1px),
+      linear-gradient(to right, var(--ld-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--ld-line) 1px, transparent 1px);
+    background-size:
+      var(--cell) var(--cell),
+      var(--cell) var(--cell),
+      calc(var(--cell) / 4) calc(var(--cell) / 4),
+      calc(var(--cell) / 4) calc(var(--cell) / 4);
+  }
+  .ld-zones-x,
+  .ld-zones-y {
+    position: absolute;
+    display: grid;
+    pointer-events: none;
+  }
+  .ld-zones-x {
+    left: 0;
+    right: 0;
+    top: -20px;
+    grid-template-columns: repeat(var(--cols), var(--cell));
+  }
+  .ld-zones-y {
+    top: 0;
+    bottom: 0;
+    left: -20px;
+    grid-template-rows: repeat(3, var(--cell));
+  }
+  .ld-zones-x span,
+  .ld-zones-y span {
+    display: grid;
+    place-items: center;
+  }
+  .ld-tile {
+    position: absolute;
+    left: 0;
+    top: 0;
+    /* Springs move tiles every frame; a CSS transition here would drag behind the pointer. */
+    transition: opacity 0.3s;
+    width: calc(var(--cell) - 14px);
+    height: calc(var(--cell) - 14px);
+    margin: 7px;
+    display: grid;
+    align-content: space-between;
+    padding: 9px 11px;
+    cursor: grab;
+    touch-action: none;
+  }
+  .ld-tile strong {
+    display: block;
+    min-width: 0;
+    white-space: nowrap;
+    overflow-x: clip;
+    font:
+      600 clamp(15px, calc(var(--cell) * 0.2), 19px) / 1.05 var(--ld-display),
+      ui-rounded,
+      sans-serif;
+  }
+  .ld-field[data-compact="true"] .ld-tile {
+    padding: 8px;
+    align-content: end;
+  }
+  .ld-field[data-compact="true"] .ld-tile .ld-anno {
+    display: none;
+  }
+  .ld-field[data-compact="true"] .ld-tile strong {
+    font-size: 15px;
+  }
+  .ld-tile.is-dragging {
+    z-index: 5;
+    cursor: grabbing;
+    will-change: translate, rotate, scale;
+  }
+  .ld-tile.is-dragging > .ld-cast {
+    scale: 1.12;
+    opacity: 0.7;
+  }
+  .ld-ghost {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: calc(var(--cell) - 14px);
+    height: calc(var(--cell) - 14px);
+    margin: 7px;
+    border: 1.5px dashed var(--ld-signal-ink);
+    border-radius: calc(var(--ld-r-md) * 1.2);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+  .ld-ghost.is-on {
+    opacity: 1;
+  }
+  .ld-readout {
+    min-height: 16px;
+    color: var(--ld-signal-ink);
+  }
+}

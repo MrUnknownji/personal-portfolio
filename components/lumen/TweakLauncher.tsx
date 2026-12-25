@@ -3,9 +3,11 @@
 import { Suspense, lazy, useEffect, useState } from "react";
 import { CHANGE_EVENT, STORE_KEY } from "./tweakKeys";
 
-// The panel, its styles and the toys behind it load only when a visitor first opens it.
+// The panel, its styles, alternate fonts, and toys load only on demand (or if saved tweaks exist).
 const loadPanel = () => import("./TweakPanel");
+const loadExtras = () => import("./TweakExtras");
 const TweakPanel = lazy(loadPanel);
+const TweakExtras = lazy(loadExtras);
 
 const savedCount = () => {
   try {
@@ -74,6 +76,11 @@ export default function TweakLauncher() {
         <span>Tweaks</span>
         {count > 0 && <b aria-label={`${count} changed`}>{count}</b>}
       </button>
+      {(mounted || count > 0) && (
+        <Suspense fallback={null}>
+          <TweakExtras />
+        </Suspense>
+      )}
       {mounted && (
         <Suspense fallback={null}>
           <TweakPanel open={open} onClose={() => setOpen(false)} />

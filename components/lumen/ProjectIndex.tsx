@@ -24,17 +24,18 @@ export default function ProjectIndex({ projects }: { projects: ProjectSummary[] 
       .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
       .map(([tech]) => tech);
   }, [projects]);
-  const visible = projects.filter((project) => {
+  const visible = useMemo(() => {
     const text = query.trim().toLowerCase();
-    return (
-      (category === "All" || project.category === category) &&
-      (!technology || project.technologies.includes(technology)) &&
-      (!text ||
-        [project.title, project.shortDescription, ...project.technologies].some((value) =>
-          value.toLowerCase().includes(text),
-        ))
+    return projects.filter(
+      (project) =>
+        (category === "All" || project.category === category) &&
+        (!technology || project.technologies.includes(technology)) &&
+        (!text ||
+          [project.title, project.shortDescription, ...project.technologies].some((value) =>
+            value.toLowerCase().includes(text),
+          )),
     );
-  });
+  }, [projects, category, technology, query]);
   const clear = () => {
     setCategory("All");
     setQuery("");

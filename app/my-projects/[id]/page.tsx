@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
 import { notFound } from "next/navigation";
+import PrefetchLink from "@/components/lumen/PrefetchLink";
 import { SoftLayers, softStyle } from "@/components/lumen/Soft";
 import { getProject, selectedProjects } from "@/data/projects";
 import { projectStories } from "@/data/projectStories";
@@ -98,9 +98,9 @@ export default async function CaseStudy({ params }: Props) {
         }}
       />
       <div className="ld-wrap">
-        <Link href="/my-projects" className="ld-back">
+        <PrefetchLink href="/my-projects" className="ld-back">
           <span aria-hidden="true">←</span> All projects
-        </Link>
+        </PrefetchLink>
         <header className="ld-study-head">
           <span className="ld-anno">
             Case study · Dwg {String(index + 1).padStart(2, "0")} · {project.category}
@@ -176,7 +176,8 @@ export default async function CaseStudy({ params }: Props) {
               alt={`${project.title} interface overview`}
               fill
               preload
-              sizes="(max-width: 1240px) 94vw, 1160px"
+              fetchPriority="high"
+              sizes="(max-width: 860px) 92vw, (max-width: 1240px) 90vw, 1160px"
             />
           </span>
           <figcaption className="ld-anno">{project.title} · product overview</figcaption>
@@ -258,6 +259,7 @@ export default async function CaseStudy({ params }: Props) {
                       src={item.src}
                       alt={item.alt || `${project.title} screen ${position + 1}`}
                       fill
+                      fetchPriority="low"
                       sizes="(max-width: 900px) 92vw, 560px"
                     />
                     <span className="ld-sr-only">Open full image</span>
@@ -403,12 +405,12 @@ export default async function CaseStudy({ params }: Props) {
 
         <nav className="ld-next" aria-label="Keep exploring">
           <span className="ld-anno">Next sheet</span>
-          <Link href={`/my-projects/${next.id}`} className="ld-next-link">
+          <PrefetchLink href={`/my-projects/${next.id}`} className="ld-next-link">
             {next.title} <span aria-hidden="true">→</span>
-          </Link>
-          <Link href="/my-projects" className="ld-link-strong">
+          </PrefetchLink>
+          <PrefetchLink href="/my-projects" className="ld-link-strong">
             All projects
-          </Link>
+          </PrefetchLink>
         </nav>
       </div>
     </article>

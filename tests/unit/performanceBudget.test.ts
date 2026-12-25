@@ -1,0 +1,43 @@
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+
+const read = (rel: string) => readFileSync(join(process.cwd(), rel), "utf8");
+
+describe("performance architecture invariants", () => {
+  it("keeps alternate tweak Google Fonts out of the root layout", () => {
+    const layout = read("app/layout.tsx");
+    expect(layout).not.toContain("next/font/google");
+    const tweakFonts = read("components/lumen/TweakFonts.tsx");
+    expect(tweakFonts).toContain("next/font/google");
+  });
+
+  it("keeps lazy Lab study and non-default tweak CSS out of global lumen.css", () => {
+    const coreCss = read("app/lumen.css");
+    expect(coreCss).not.toContain(".ld-field-wrap");
+    expect(coreCss).not.toContain(".ld-rl-controls");
+    expect(coreCss).not.toContain('data-ldt-paper="warm"');
+    expect(read("components/lumen/snap-field.css")).toContain(".ld-field-wrap");
+    expect(read("components/lumen/race-lab.css")).toContain(".ld-rl-controls");
+    expect(read("components/lumen/tweaks-extra.css")).toContain('data-ldt-paper="warm"');
+  });
+
+  it("ships responsive AVIF hero portrait assets alongside WebP fallbacks", () => {
+    for (const width of [360, 520, 640, 960]) {
+      expect(existsSync(join(process.cwd(), `public/images/sandeep-cutout-${width}.avif`))).toBe(
+        true,
+      );
+    }
+    for (const width of [520, 640, 960]) {
+      expect(existsSync(join(process.cwd(), `public/images/sandeep-cutout-${width}.webp`))).toBe(
+        true,
+      );
+    }
+  });
+
+  it("never marks un-fingerprinted public images as immutable in next.config.mjs", () => {
+    const config = read("next.config.mjs");
+    expect(config).toContain('source: "/images/:path*"');
+    expect(config).not.toMatch(/\/images\/:path\*[\s\S]{0,120}immutable/);
+  });
+});

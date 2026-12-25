@@ -1,8 +1,8 @@
-import Link from "next/link";
 import { PROFILE } from "@/data/profile";
 import { SITE_CONFIG } from "@/data/site";
 import { SOCIAL_PROFILES } from "@/data/social";
 import CopyEmail from "./CopyEmail";
+import PrefetchLink from "./PrefetchLink";
 import { SoftLayers, softStyle } from "./Soft";
 
 const pages = [
@@ -26,9 +26,8 @@ export default function SiteFooter() {
             Let&apos;s make something <span>worth using.</span>
           </p>
           <div className="ld-actions">
-            <Link
+            <PrefetchLink
               href="/#contact"
-              prefetch={false}
               className="ld-key ld-soft ld-key-signal"
               style={softStyle("signal")}
             >
@@ -36,7 +35,7 @@ export default function SiteFooter() {
               <span>
                 Start a conversation <span aria-hidden="true">→</span>
               </span>
-            </Link>
+            </PrefetchLink>
             <CopyEmail email={SITE_CONFIG.email} />
           </div>
         </div>
@@ -49,9 +48,7 @@ export default function SiteFooter() {
             <ul>
               {pages.map((page) => (
                 <li key={page.href}>
-                  <Link href={page.href} prefetch={page.href === "/" ? false : null}>
-                    {page.label}
-                  </Link>
+                  <PrefetchLink href={page.href}>{page.label}</PrefetchLink>
                 </li>
               ))}
             </ul>

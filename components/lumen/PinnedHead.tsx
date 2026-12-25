@@ -14,12 +14,24 @@ export default function PinnedHead({ children }: { children: ReactNode }) {
     const el = ref.current;
     const section = el?.closest("section");
     if (!el || !section) return;
-    const observer = new ResizeObserver(([entry]) => {
-      const size = entry.borderBoxSize?.[0]?.blockSize ?? el.offsetHeight;
-      section.style.setProperty("--ld-work-top", `${Math.ceil(size)}px`);
-    });
-    observer.observe(el);
-    return () => observer.disconnect();
+    const media = window.matchMedia("(min-width: 901px) and (min-height: 860px)");
+    let observer: ResizeObserver | null = null;
+    const sync = () => {
+      observer?.disconnect();
+      observer = null;
+      if (!media.matches) return;
+      observer = new ResizeObserver(([entry]) => {
+        const size = entry.borderBoxSize?.[0]?.blockSize ?? el.offsetHeight;
+        section.style.setProperty("--ld-work-top", `${Math.ceil(size)}px`);
+      });
+      observer.observe(el);
+    };
+    sync();
+    media.addEventListener("change", sync);
+    return () => {
+      media.removeEventListener("change", sync);
+      observer?.disconnect();
+    };
   }, []);
 
   return (

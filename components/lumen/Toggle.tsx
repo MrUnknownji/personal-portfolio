@@ -1,8 +1,12 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
-import { animate, Spring } from "@/lib/lumen/springs";
+import type { Spring } from "@/lib/lumen/springs";
 import { haptic } from "./feedback";
+
+// Matches .ld-drop-track (40px) minus .ld-drop-knob (18px) minus 2×3px inset, avoiding a forced
+// synchronous layout read on mount or right after a theme attribute change.
+const DEFAULT_TRAVEL = 16;
 
 /**
  * The droplet switch: its knob travels on the snap spring and stretches with speed. With an
@@ -22,30 +26,51 @@ export default function Toggle({
   const knob = useRef<HTMLSpanElement>(null);
   const track = useRef<HTMLSpanElement>(null);
   const spring = useRef<Spring | null>(null);
+  const travel = useRef(DEFAULT_TRAVEL);
+  const initialized = useRef(false);
+
+  useEffect(() => {
+    const trackEl = track.current;
+    if (!trackEl || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(([entry]) => {
+      const width = entry.borderBoxSize?.[0]?.inlineSize;
+      if (width) travel.current = Math.max(0, width - 24);
+    });
+    observer.observe(trackEl);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const knobEl = knob.current;
-    const trackEl = track.current;
-    if (!knobEl || !trackEl) return;
-    const travel = () => trackEl.clientWidth - knobEl.offsetWidth - 6;
-    const render = (s: Spring) => {
-      const stretch = Math.min(0.55, Math.abs(s.v) / 650);
-      knobEl.style.transform = `translateX(${s.x.toFixed(2)}px) scale(${(1 + stretch).toFixed(3)}, ${(1 - stretch * 0.45).toFixed(3)})`;
+    if (!knobEl) return;
+    const render = (x: number, v: number) => {
+      const stretch = Math.min(0.55, Math.abs(v) / 650);
+      knobEl.style.transform = `translateX(${x.toFixed(2)}px) scale(${(1 + stretch).toFixed(3)}, ${(1 - stretch * 0.45).toFixed(3)})`;
     };
-    if (!spring.current) {
-      spring.current = new Spring(checked ? travel() : 0, "snap");
-      render(spring.current);
+    const target = checked ? travel.current : 0;
+    if (!initialized.current) {
+      initialized.current = true;
+      render(target, 0);
       return;
     }
-    const s = spring.current;
-    s.target = checked ? travel() : 0;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    return animate((dt) => {
-      s.step(dt, reduced);
-      if (s.resting) s.jump(s.target);
-      render(s);
-      return !s.resting;
+    let cancelled = false;
+    let stop: (() => void) | undefined;
+    void import("@/lib/lumen/springs").then(({ animate, Spring: SpringCtor }) => {
+      if (cancelled) return;
+      const s = (spring.current ??= new SpringCtor(checked ? 0 : travel.current, "snap"));
+      s.target = target;
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      stop = animate((dt) => {
+        s.step(dt, reduced);
+        if (s.resting) s.jump(s.target);
+        render(s.x, s.v);
+        return !s.resting;
+      });
     });
+    return () => {
+      cancelled = true;
+      stop?.();
+    };
   }, [checked]);
 
   return (

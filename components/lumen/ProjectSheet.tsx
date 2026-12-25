@@ -1,8 +1,10 @@
+import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
 import type { ShowcaseProject } from "@/types/Project";
-import LoopVideo from "./LoopVideo";
 import { SoftLayers, softStyle } from "./Soft";
+
+const LoopVideo = dynamic(() => import("./LoopVideo"));
 
 const pad = (value: number) => String(value).padStart(2, "0");
 /** The sheet's own timeline name; the sheet before it recedes as this one arrives. */
@@ -51,7 +53,8 @@ export default function ProjectSheet({
               src={still}
               alt={`${project.title} website`}
               fill
-              sizes="(max-width: 900px) 92vw, 760px"
+              sizes="(max-width: 600px) 92vw, (max-width: 900px) 75vw, 700px"
+              fetchPriority="low"
             />
           ) : project.showcaseLoop ? (
             <LoopVideo
@@ -64,7 +67,8 @@ export default function ProjectSheet({
               src={project.image}
               alt={`${project.title} interface`}
               fill
-              sizes="(max-width: 900px) 92vw, 760px"
+              sizes="(max-width: 600px) 92vw, (max-width: 900px) 75vw, 700px"
+              fetchPriority="low"
             />
           )}
         </div>

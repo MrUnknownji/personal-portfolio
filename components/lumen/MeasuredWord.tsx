@@ -1,18 +1,24 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 
 /** A display word drawn as a hairline outline, with its rendered width measured above it. */
 export default function MeasuredWord({ word }: { word: string }) {
   const ref = useRef<HTMLSpanElement>(null);
-  const [width, setWidth] = useState<number | null>(null);
+  const readout = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
-    const observer = new ResizeObserver(([entry]) =>
-      setWidth(Math.round(entry.borderBoxSize?.[0]?.inlineSize ?? el.offsetWidth)),
-    );
+    const label = readout.current;
+    if (!el || !label) return;
+    let last = 0;
+    const observer = new ResizeObserver(([entry]) => {
+      const next = Math.round(entry.borderBoxSize?.[0]?.inlineSize ?? el.offsetWidth);
+      if (next > 0 && next !== last) {
+        last = next;
+        label.textContent = `${next} px`;
+      }
+    });
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
@@ -25,7 +31,7 @@ export default function MeasuredWord({ word }: { word: string }) {
         </span>
       ))}
       <span className="ld-wdim" aria-hidden="true">
-        <b>{width ? `${width} px` : "— px"}</b>
+        <b ref={readout}>— px</b>
       </span>
     </span>
   );

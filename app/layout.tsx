@@ -1,14 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import {
-  Bricolage_Grotesque,
-  DM_Sans,
-  Figtree,
-  Fraunces,
-  IBM_Plex_Sans,
-  JetBrains_Mono,
-  Space_Grotesk,
-  Unbounded,
-} from "next/font/google";
 import localFont from "next/font/local";
 import SiteFooter from "@/components/lumen/SiteFooter";
 import SiteHeader from "@/components/lumen/SiteHeader";
@@ -37,57 +27,6 @@ const text = localFont({
   variable: "--ld-font-text",
   display: "swap",
 });
-
-// Alternates for the tweak panel. Not preloaded: a browser fetches a face only once a tweak uses it.
-// (Font loaders must each be assigned to a module-level const, with literal options.)
-const bricolage = Bricolage_Grotesque({
-  subsets: ["latin"],
-  preload: false,
-  display: "swap",
-  variable: "--ldf-bricolage",
-});
-const fraunces = Fraunces({
-  subsets: ["latin"],
-  axes: ["SOFT", "opsz"],
-  preload: false,
-  display: "swap",
-  variable: "--ldf-fraunces",
-});
-const space = Space_Grotesk({
-  subsets: ["latin"],
-  preload: false,
-  display: "swap",
-  variable: "--ldf-space",
-});
-const unbounded = Unbounded({
-  subsets: ["latin"],
-  preload: false,
-  display: "swap",
-  variable: "--ldf-unbounded",
-});
-const dm = DM_Sans({ subsets: ["latin"], preload: false, display: "swap", variable: "--ldf-dm" });
-const plex = IBM_Plex_Sans({
-  subsets: ["latin"],
-  axes: ["wdth"],
-  preload: false,
-  display: "swap",
-  variable: "--ldf-plex",
-});
-const figtree = Figtree({
-  subsets: ["latin"],
-  preload: false,
-  display: "swap",
-  variable: "--ldf-figtree",
-});
-const mono = JetBrains_Mono({
-  subsets: ["latin"],
-  preload: false,
-  display: "swap",
-  variable: "--ldf-mono",
-});
-const alternates = [bricolage, fraunces, space, unbounded, dm, plex, figtree, mono]
-  .map((font) => font.variable)
-  .join(" ");
 
 const title = `${SITE_CONFIG.name} · Full-stack developer`;
 const description = `${SITE_CONFIG.name} is a full-stack developer in ${PROFILE.location} building web, mobile and real-time products with TypeScript, React, Next.js, React Native and Node.js.`;
@@ -237,7 +176,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" suppressHydrationWarning {...initial.a} style={initial.v}>
       <body id="top">
-        <div className={`ld ${display.variable} ${text.variable} ${alternates}`}>
+        <div className={`ld ${display.variable} ${text.variable}`}>
           <script dangerouslySetInnerHTML={{ __html: themeScript + EARLY_SCRIPT }} />
           <style dangerouslySetInnerHTML={{ __html: springStyles }} />
           <script
