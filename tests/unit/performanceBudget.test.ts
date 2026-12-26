@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
@@ -10,6 +10,23 @@ describe("performance architecture invariants", () => {
     expect(layout).not.toContain("next/font/google");
     const tweakFonts = read("components/lumen/TweakFonts.tsx");
     expect(tweakFonts).toContain("next/font/google");
+  });
+
+  it("keeps initial self-hosted site fonts instanced well below the original 92 kB variable pair", () => {
+    const initialFonts = [
+      "app/fonts/fredoka-display.woff2",
+      "app/fonts/fredoka-name.woff2",
+      "app/fonts/instrument-sans-text.woff2",
+      "app/fonts/instrument-sans-anno.woff2",
+    ];
+    let total = 0;
+    for (const rel of initialFonts) {
+      const full = join(process.cwd(), rel);
+      expect(existsSync(full)).toBe(true);
+      total += statSync(full).size;
+    }
+    expect(existsSync(join(process.cwd(), "app/fonts/fredoka-weights.woff2"))).toBe(true);
+    expect(total).toBeLessThan(60_000);
   });
 
   it("keeps lazy Lab study and non-default tweak CSS out of global lumen.css", () => {

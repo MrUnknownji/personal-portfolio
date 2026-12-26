@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import localFont from "next/font/local";
 import {
   Bricolage_Grotesque,
   DM_Sans,
@@ -11,6 +12,15 @@ import {
   Space_Grotesk,
   Unbounded,
 } from "next/font/google";
+
+// Variable weight axis (500..700) for Fredoka when the visitor adjusts Display Weight in Tweaks.
+const fredokaWeights = localFont({
+  src: "../../app/fonts/fredoka-weights.woff2",
+  weight: "500 700",
+  preload: false,
+  display: "swap",
+  variable: "--ld-font-display-weights",
+});
 
 // Alternates for the tweak panel, self-hosted at build time and loaded only when the tweak panel
 // opens or a visitor has saved an alternate font tweak.
@@ -60,9 +70,17 @@ const mono = JetBrains_Mono({
   variable: "--ldf-mono",
 });
 
-const fontClasses = [bricolage, fraunces, space, unbounded, dm, plex, figtree, mono].map(
-  (font) => font.variable,
-);
+const fontClasses = [
+  fredokaWeights,
+  bricolage,
+  fraunces,
+  space,
+  unbounded,
+  dm,
+  plex,
+  figtree,
+  mono,
+].map((font) => font.variable);
 
 /** Attaches the alternate font CSS variables to `.ld` once loaded on demand. */
 export default function TweakFonts() {

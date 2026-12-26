@@ -11,20 +11,31 @@ import { springCssVariables } from "@/lib/lumen/springs";
 import { SITE_URL, absolute } from "@/lib/siteUrl";
 import "./lumen.css";
 
-// The two faces every page uses, self-hosted and cut to the characters the site renders (see
-// app/fonts/README.md). Both keep their weight and width axes.
+// The two faces every page uses, self-hosted, subsetted to rendered characters, and instanced to
+// the exact axes/weights each role needs (see app/fonts/README.md).
 const display = localFont({
-  src: "./fonts/fredoka-site.woff2",
-  weight: "300 700",
-  declarations: [{ prop: "font-stretch", value: "75% 125%" }],
+  src: "./fonts/fredoka-display.woff2",
+  weight: "600",
   variable: "--ld-font-display",
   display: "swap",
 });
+const displayName = localFont({
+  src: "./fonts/fredoka-name.woff2",
+  weight: "500 700",
+  declarations: [{ prop: "font-stretch", value: "94% 125%" }],
+  variable: "--ld-font-display-ch",
+  display: "swap",
+});
 const text = localFont({
-  src: "./fonts/instrument-sans-site.woff2",
+  src: "./fonts/instrument-sans-text.woff2",
   weight: "400 700",
-  declarations: [{ prop: "font-stretch", value: "75% 100%" }],
   variable: "--ld-font-text",
+  display: "swap",
+});
+const anno = localFont({
+  src: "./fonts/instrument-sans-anno.woff2",
+  weight: "600",
+  variable: "--ld-font-anno",
   display: "swap",
 });
 
@@ -176,7 +187,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" suppressHydrationWarning {...initial.a} style={initial.v}>
       <body id="top">
-        <div className={`ld ${display.variable} ${text.variable}`}>
+        <div
+          className={`ld ${display.variable} ${displayName.variable} ${text.variable} ${anno.variable}`}
+        >
           <script dangerouslySetInnerHTML={{ __html: themeScript + EARLY_SCRIPT }} />
           <style dangerouslySetInnerHTML={{ __html: springStyles }} />
           <script

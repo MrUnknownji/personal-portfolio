@@ -138,24 +138,31 @@
   /* ---------- Type ---------- */
   :root[data-ldt-display="bricolage"] .ld {
     --ld-display: var(--ldf-bricolage);
+    --ld-display-ch: var(--ld-display);
   }
   :root[data-ldt-display="fraunces"] .ld {
     --ld-display: var(--ldf-fraunces);
+    --ld-display-ch: var(--ld-display);
   }
   :root[data-ldt-display="space"] .ld {
     --ld-display: var(--ldf-space);
+    --ld-display-ch: var(--ld-display);
   }
   :root[data-ldt-display="unbounded"] .ld {
     --ld-display: var(--ldf-unbounded);
+    --ld-display-ch: var(--ld-display);
   }
   :root[data-ldt-text="dm"] .ld {
     --ld-text: var(--ldf-dm);
+    --ld-anno-font: var(--ld-text);
   }
   :root[data-ldt-text="plex"] .ld {
     --ld-text: var(--ldf-plex);
+    --ld-anno-font: var(--ld-text);
   }
   :root[data-ldt-text="figtree"] .ld {
     --ld-text: var(--ldf-figtree);
+    --ld-anno-font: var(--ld-text);
   }
   :root[data-ldt-anno="mono"] .ld-anno {
     font-family: var(--ldf-mono), ui-monospace, monospace;
@@ -164,6 +171,7 @@
     letter-spacing: 0.02em;
   }
   :root[data-ldt-anno="plain"] .ld-anno {
+    font-family: var(--ld-text), "Helvetica Neue", Arial, sans-serif;
     font-variation-settings: "wdth" 100;
     font-size: 13px;
     letter-spacing: 0;

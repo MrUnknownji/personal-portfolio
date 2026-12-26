@@ -178,8 +178,10 @@
     overflow-x: clip;
   }
   .ld {
-    --ld-display: var(--ld-font-display);
+    --ld-display: var(--ld-font-display-weights, var(--ld-font-display));
+    --ld-display-ch: var(--ld-font-display-ch), var(--ld-display);
     --ld-text: var(--ld-font-text);
+    --ld-anno-font: var(--ld-font-anno), var(--ld-text);
     font-family: var(--ld-text), "Helvetica Neue", Arial, system-ui, sans-serif;
     font-size: var(--ldt-text-size, 16px);
     line-height: 1.55;
@@ -304,7 +306,7 @@
     );
   }
   .ld-anno {
-    font-family: var(--ld-text), "Helvetica Neue", Arial, sans-serif;
+    font-family: var(--ld-anno-font), "Helvetica Neue", Arial, sans-serif;
     font-variation-settings: "wdth" 75;
     font-weight: 600;
     font-size: 11px;
@@ -461,7 +463,7 @@
     background: var(--ld-signal);
     color: var(--ld-on-signal);
     font:
-      600 11px/1.4 var(--ld-text),
+      600 11px/1.4 var(--ld-anno-font),
       sans-serif;
     font-variation-settings: "wdth" 75;
     letter-spacing: 0.06em;
@@ -938,6 +940,7 @@
   .ld-ch {
     display: inline-block;
     cursor: pointer;
+    font-family: var(--ld-display-ch), ui-rounded, "Arial Rounded MT Bold", system-ui, sans-serif;
     transform-origin: 50% 88%;
     font-variation-settings:
       "wdth" 100,
@@ -1036,7 +1039,7 @@
     border-radius: 6px;
     background: var(--ld-paper);
     font:
-      600 11px/1.3 var(--ld-text),
+      600 11px/1.3 var(--ld-anno-font),
       sans-serif;
     font-variation-settings: "wdth" 75;
     letter-spacing: 0.06em;
@@ -2035,6 +2038,7 @@
     vertical-align: top;
   }
   .ld-parts thead th {
+    font-family: var(--ld-anno-font), "Helvetica Neue", Arial, sans-serif;
     font-variation-settings: "wdth" 75;
     font-size: 11px;
     letter-spacing: 0.08em;
@@ -2248,7 +2252,7 @@
     gap: 16px;
     margin-bottom: 24px;
     font:
-      600 12px/1.5 var(--ld-text),
+      600 12px/1.5 var(--ld-anno-font),
       sans-serif;
     font-variation-settings: "wdth" 75;
     letter-spacing: 0.08em;
@@ -2338,7 +2342,7 @@
   .ld-stamp figcaption {
     padding-top: 7px;
     font:
-      700 10px/1 var(--ld-text),
+      700 10px/1 var(--ld-anno-font),
       sans-serif;
     font-variation-settings: "wdth" 75;
     letter-spacing: 0.1em;
@@ -2841,7 +2845,7 @@
   }
   .ld-slip-to span {
     font:
-      600 11px/1.4 var(--ld-text),
+      600 11px/1.4 var(--ld-anno-font),
       sans-serif;
     font-variation-settings: "wdth" 75;
     letter-spacing: 0.08em;
