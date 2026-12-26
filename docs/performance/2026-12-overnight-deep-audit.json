@@ -3518,5 +3518,113 @@
     "mobile-projects": 0,
     "desktop-case-13": 0.0576,
     "desktop-home-lab": 0.0021
+  },
+  "githubCiPr51Initial": {
+    "workflowRunId": 51976227156,
+    "commit": "e689888cef2eb3010fd5b4bc23388c86cc639568",
+    "routes": {
+      "/": {
+        "perf": 94,
+        "a11y": 100,
+        "lcpMs": 2727,
+        "tbtMs": 79,
+        "cls": 0,
+        "scriptKb": 169
+      },
+      "/my-projects": {
+        "perf": 95,
+        "a11y": 100,
+        "lcpMs": 2735,
+        "tbtMs": 47,
+        "cls": 0,
+        "scriptKb": 163
+      }
+    }
+  },
+  "narrowIsolatedFollowUp": {
+    "mobileHomeCalm": {
+      "loadStart": [
+        1.69,
+        0.78,
+        0.63
+      ],
+      "n": 5,
+      "lcpP50Ms": 2488.2,
+      "lcpP95Ms": 2508.6,
+      "lcpAll": [
+        2329.7,
+        2489.8,
+        2483,
+        2488.2,
+        2513.3
+      ],
+      "tbtP50Ms": 253.5,
+      "perfP50": 92,
+      "clsP95": 0,
+      "imgKb": 70
+    },
+    "tabletProjectsCalmPartial": {
+      "note": "4 runs before transient NO_NAVSTART",
+      "n": 4,
+      "lcpAll": [
+        3019.6,
+        2980.3,
+        2946.7,
+        2978.3
+      ],
+      "imgKb": 60
+    },
+    "tabletProjectsContended": {
+      "loadStart": [
+        7.54,
+        3.23,
+        1.55
+      ],
+      "loadEnd": [
+        7.12,
+        4.76,
+        2.4
+      ],
+      "n": 5,
+      "lcpP50Ms": 3086.7,
+      "lcpP95Ms": 3216.7,
+      "lcpAll": [
+        3075.1,
+        2521.8,
+        3086.7,
+        3231.2,
+        3158.6
+      ],
+      "tbtP50Ms": 88,
+      "perfP50": 81,
+      "clsP95": 0,
+      "imgKb": 60
+    },
+    "tabletCase9Contended": {
+      "loadStart": [
+        7.54,
+        3.23,
+        1.55
+      ],
+      "loadEnd": [
+        7.12,
+        4.76,
+        2.4
+      ],
+      "n": 5,
+      "lcpP50Ms": 3252.2,
+      "lcpP95Ms": 3360.7,
+      "lcpAll": [
+        2579.7,
+        3385.5,
+        2769.5,
+        3261.6,
+        3252.2
+      ],
+      "tbtP50Ms": 116.9,
+      "perfP50": 79,
+      "clsP95": 0,
+      "imgKb": 73
+    }
   }
 }

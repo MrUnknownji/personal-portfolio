@@ -523,6 +523,81 @@ test("case study defers below-the-fold film poster until scrolled near the playe
   await expect(video).toHaveAttribute("poster", /\/images\/framerelay\/reel\.webp$/);
 });
 
+test("delayed lazy chunks preserve toggle parity for Tweaks and Lab cards", async ({ page }) => {
+  const pageErrors: string[] = [];
+  page.on("pageerror", (error) => pageErrors.push(String(error)));
+
+  await page.goto("/", { waitUntil: "networkidle" });
+
+  // Delay all subsequent on-demand chunk fetches so double-toggles and Escape run while pending.
+  await page.route("**/_next/static/chunks/**", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    await route.continue();
+  });
+
+  // 1) TweakLauncher: double-click while chunk is pending must leave the panel closed.
+  const tweaksBtn = page.getByRole("button", { name: /Tweaks/ });
+  await tweaksBtn.click();
+  await tweaksBtn.click();
+  await page.waitForTimeout(500);
+  await expect(tweaksBtn).toHaveAttribute("aria-expanded", "false");
+  await expect(page.locator("#ldt-panel")).toBeHidden();
+
+  // Shift+T then Escape -> stays closed; then explicit click -> opens cleanly.
+  await page.keyboard.press("Shift+T");
+  await page.keyboard.press("Escape");
+  await expect(tweaksBtn).toHaveAttribute("aria-expanded", "false");
+  await expect(page.locator("#ldt-panel")).toBeHidden();
+  await tweaksBtn.click();
+  await expect(page.getByRole("complementary", { name: "Tweaks and toys" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(tweaksBtn).toHaveAttribute("aria-expanded", "false");
+  await expect(page.locator("#ldt-panel")).toBeHidden();
+
+  // 2) LabStudies: double-click SnapField while pending -> stays closed; click Snap then Race -> opens Race.
+  const snapBtn = page.getByRole("button", { name: "A storyboard grid" });
+  const raceBtn = page.getByRole("button", { name: "Two bids, one price" });
+  await snapBtn.scrollIntoViewIfNeeded();
+  await snapBtn.click();
+  await snapBtn.click();
+  await page.waitForTimeout(500);
+  await expect(snapBtn).toHaveAttribute("aria-expanded", "false");
+  await expect(page.locator(".ld-tile")).toHaveCount(0);
+
+  await snapBtn.click();
+  await raceBtn.click();
+  await expect(raceBtn).toHaveAttribute("aria-expanded", "true");
+  await expect(snapBtn).toHaveAttribute("aria-expanded", "false");
+  await expect(page.getByRole("button", { name: /Both bid/ })).toBeVisible();
+
+  // Navigating away mid-interaction never leaves ld-vt-lab stuck.
+  await page.locator('.ld-nav a[href="/my-projects"]').click();
+  await expect(page.getByRole("heading", { level: 1, name: "Selected work." })).toBeVisible();
+  await expect(page.locator("html")).not.toHaveClass(/ld-vt-lab/);
+  expect(pageErrors).toEqual([]);
+});
+
+test("night toggle settles at updated track width if resized mid-animation", async ({ page }) => {
+  await page.goto("/", { waitUntil: "networkidle" });
+  const night = page.getByRole("switch", { name: "Night" });
+  await night.hover();
+  await page.waitForTimeout(100);
+  await night.click();
+  // Resize the track mid-spring-animation from 40px to 64px (expected travel = 40px).
+  await page.evaluate(() => {
+    const track = document.querySelector<HTMLElement>(".ld-drop-track");
+    if (track) track.style.width = "64px";
+  });
+  await expect
+    .poll(() =>
+      page.locator(".ld-drop-knob").evaluate((el) => {
+        const match = /translateX\(([-\d.]+)px\)/.exec((el as HTMLElement).style.transform);
+        return match ? Number(match[1]) : -1;
+      }),
+    )
+    .toBeCloseTo(40, 0);
+});
+
 test("toys reach the whole site and put it back exactly", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name.includes("mobile"), "Desktop toy check");
   await page.goto("/");

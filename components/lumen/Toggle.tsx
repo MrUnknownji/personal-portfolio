@@ -28,6 +28,7 @@ export default function Toggle({
   const spring = useRef<Spring | null>(null);
   const travel = useRef(DEFAULT_TRAVEL);
   const checkedRef = useRef(checked);
+  const animatingRef = useRef(false);
   const initialized = useRef(false);
 
   useEffect(() => {
@@ -43,7 +44,15 @@ export default function Toggle({
         const nextTravel = Math.max(0, width - 24);
         if (nextTravel !== travel.current) {
           travel.current = nextTravel;
-          if (checkedRef.current && knob.current) {
+          const nextTarget = checkedRef.current ? nextTravel : 0;
+          if (spring.current) {
+            if (animatingRef.current) {
+              spring.current.target = nextTarget;
+            } else {
+              spring.current.jump(nextTarget);
+            }
+          }
+          if (!animatingRef.current && checkedRef.current && knob.current) {
             knob.current.style.transform = `translateX(${nextTravel.toFixed(2)}px) scale(1.000, 1.000)`;
           }
         }
@@ -60,10 +69,10 @@ export default function Toggle({
       const stretch = Math.min(0.55, Math.abs(v) / 650);
       knobEl.style.transform = `translateX(${x.toFixed(2)}px) scale(${(1 + stretch).toFixed(3)}, ${(1 - stretch * 0.45).toFixed(3)})`;
     };
-    const target = checked ? travel.current : 0;
+    const currentTarget = () => (checked ? travel.current : 0);
     if (!initialized.current) {
       initialized.current = true;
-      render(target, 0);
+      render(currentTarget(), 0);
       return;
     }
     let cancelled = false;
@@ -72,21 +81,31 @@ export default function Toggle({
       .then(({ animate, Spring: SpringCtor }) => {
         if (cancelled) return;
         const s = (spring.current ??= new SpringCtor(checked ? 0 : travel.current, "snap"));
-        s.target = target;
+        s.target = currentTarget();
         const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        animatingRef.current = true;
         stop = animate((dt) => {
           s.step(dt, reduced);
-          if (s.resting) s.jump(s.target);
+          if (s.resting) {
+            s.jump(s.target);
+            animatingRef.current = false;
+          }
           render(s.x, s.v);
           return !s.resting;
         });
       })
       .catch(() => {
-        // Offline or chunk load failure: snap visually to the target so knob and state stay synced.
-        if (!cancelled) render(target, 0);
+        // Offline or chunk load failure: snap visually to the latest target so knob and state stay synced.
+        animatingRef.current = false;
+        if (!cancelled) {
+          const target = currentTarget();
+          spring.current?.jump(target);
+          render(target, 0);
+        }
       });
     return () => {
       cancelled = true;
+      animatingRef.current = false;
       stop?.();
     };
   }, [checked]);

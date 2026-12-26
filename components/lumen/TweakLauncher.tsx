@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ComponentType } from "react";
+import { usePathname } from "next/navigation";
 import { CHANGE_EVENT, STORE_KEY } from "./tweakKeys";
 
 // The panel, its styles, alternate fonts, and toys load only on demand (or if saved tweaks exist).
@@ -37,11 +38,16 @@ const savedCount = () => {
 
 /** The lower-right button. Opens the tweak panel on click or Shift+T. */
 export default function TweakLauncher() {
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [count, setCount] = useState(0);
   const [Panel, setPanel] = useState<PanelComponent | null>(null);
   const [Extras, setExtras] = useState<ComponentType | null>(null);
   const mountedRef = useRef(true);
+  // Synchronously tracks the user's latest open/close intent across async chunk loads.
+  const desiredOpenRef = useRef(false);
+  const intentSeqRef = useRef(0);
+  const prevPathRef = useRef(pathname);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -51,10 +57,21 @@ export default function TweakLauncher() {
     window.addEventListener("storage", sync);
     return () => {
       mountedRef.current = false;
+      desiredOpenRef.current = false;
+      intentSeqRef.current += 1;
       window.removeEventListener(CHANGE_EVENT, sync);
       window.removeEventListener("storage", sync);
     };
   }, []);
+
+  useEffect(() => {
+    if (prevPathRef.current !== pathname) {
+      prevPathRef.current = pathname;
+      desiredOpenRef.current = false;
+      intentSeqRef.current += 1;
+      setOpen(false);
+    }
+  }, [pathname]);
 
   useEffect(() => {
     if (count > 0 && !Extras) {
@@ -66,11 +83,22 @@ export default function TweakLauncher() {
     }
   }, [count, Extras]);
 
+  const close = () => {
+    desiredOpenRef.current = false;
+    intentSeqRef.current += 1;
+    setOpen(false);
+  };
+
   const toggle = () => {
-    if (open) {
+    const wantOpen = !desiredOpenRef.current;
+    desiredOpenRef.current = wantOpen;
+    const seq = ++intentSeqRef.current;
+
+    if (!wantOpen) {
       setOpen(false);
       return;
     }
+
     if (!Extras) {
       void loadExtras()
         .then((Comp) => {
@@ -78,36 +106,45 @@ export default function TweakLauncher() {
         })
         .catch(() => undefined);
     }
+
     if (Panel) {
       setOpen(true);
       return;
     }
+
     void loadPanel()
       .then((Comp) => {
         if (!mountedRef.current) return;
         setPanel(() => Comp);
-        setOpen(true);
+        if (seq === intentSeqRef.current && desiredOpenRef.current) {
+          setOpen(true);
+        }
       })
       .catch(() => {
-        if (mountedRef.current) setOpen(false);
+        if (!mountedRef.current) return;
+        if (seq === intentSeqRef.current) {
+          desiredOpenRef.current = false;
+          setOpen(false);
+        }
       });
   };
 
-  const toggleRef = useRef(toggle);
+  const handlersRef = useRef({ toggle, close });
   useEffect(() => {
-    toggleRef.current = toggle;
+    handlersRef.current = { toggle, close };
   });
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        setOpen(false);
+        handlersRef.current.close();
         return;
       }
-      const target = event.target as HTMLElement | null;
-      if (target?.closest("input, textarea, select, [contenteditable]")) return;
+      const target = event.target;
+      if (target instanceof Element && target.closest("input, textarea, select, [contenteditable]"))
+        return;
       if (event.shiftKey && !event.metaKey && !event.ctrlKey && event.key.toLowerCase() === "t") {
-        toggleRef.current();
+        handlersRef.current.toggle();
       }
     };
     window.addEventListener("keydown", onKey);
@@ -136,7 +173,7 @@ export default function TweakLauncher() {
         {count > 0 && <b aria-label={`${count} changed`}>{count}</b>}
       </button>
       {Extras && <Extras />}
-      {Panel && <Panel open={open} onClose={() => setOpen(false)} />}
+      {Panel && <Panel open={open} onClose={close} />}
     </>
   );
 }

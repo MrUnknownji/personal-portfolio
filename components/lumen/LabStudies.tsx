@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type ComponentType } from "react";
+import { useEffect, useRef, useState, type ComponentType } from "react";
 import { flushSync } from "react-dom";
 
 type Study = {
@@ -53,24 +53,50 @@ export default function LabStudies() {
   const [studies, setStudies] = useState<(ComponentType | null)[]>([null, null]);
   const [failedIndex, setFailedIndex] = useState<number | null>(null);
   const cards = useRef<(HTMLElement | null)[]>([]);
+  const mountedRef = useRef(true);
+  // Synchronously tracks the latest toggle intent even while an async chunk load is pending.
+  const desiredOpenRef = useRef<number | null>(null);
   const openRef = useRef<number | null>(null);
   const toggleSeq = useRef(0);
   const activeTransitions = useRef(0);
 
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      desiredOpenRef.current = null;
+      toggleSeq.current += 1;
+      if (activeTransitions.current > 0) {
+        activeTransitions.current = 0;
+        document.documentElement.classList.remove("ld-vt-lab");
+      }
+    };
+  }, []);
+
   const toggle = async (index: number) => {
     const seq = ++toggleSeq.current;
-    const next = openRef.current === index ? null : index;
+    const next = desiredOpenRef.current === index ? null : index;
+    desiredOpenRef.current = next;
     setFailedIndex(null);
+
     let Study: ComponentType | null = null;
     if (next !== null && !studies[next]) {
       try {
         Study = await load(next);
       } catch {
-        if (seq === toggleSeq.current) setFailedIndex(next);
+        if (mountedRef.current && seq === toggleSeq.current) {
+          desiredOpenRef.current = openRef.current;
+          setFailedIndex(next);
+        }
         return;
       }
-      if (seq !== toggleSeq.current) return;
+      if (!mountedRef.current || seq !== toggleSeq.current) return;
     }
+
+    if (openRef.current === next && !(Study && next !== null && !studies[next])) {
+      return;
+    }
+
     openRef.current = next;
     const apply = () => {
       if (Study && next !== null)
@@ -85,13 +111,16 @@ export default function LabStudies() {
     const root = document.documentElement;
     activeTransitions.current += 1;
     root.classList.add("ld-vt-lab");
-    const transition = document.startViewTransition(() => flushSync(apply));
+    const transition = document.startViewTransition(() => {
+      if (!mountedRef.current) return;
+      flushSync(apply);
+    });
     transition.finished
       .catch(() => undefined)
       .finally(() => {
         activeTransitions.current = Math.max(0, activeTransitions.current - 1);
         if (activeTransitions.current === 0) root.classList.remove("ld-vt-lab");
-        if (seq !== toggleSeq.current) return;
+        if (!mountedRef.current || seq !== toggleSeq.current) return;
         const card = cards.current[next ?? index];
         const header = parseFloat(getComputedStyle(root).getPropertyValue("--ld-header")) || 64;
         if (card && card.getBoundingClientRect().top < header) {
