@@ -1,13 +1,30 @@
 "use client";
 
-import { Suspense, lazy, useEffect, useState } from "react";
+import { useEffect, useRef, useState, type ComponentType } from "react";
 import { CHANGE_EVENT, STORE_KEY } from "./tweakKeys";
 
 // The panel, its styles, alternate fonts, and toys load only on demand (or if saved tweaks exist).
-const loadPanel = () => import("./TweakPanel");
-const loadExtras = () => import("./TweakExtras");
-const TweakPanel = lazy(loadPanel);
-const TweakExtras = lazy(loadExtras);
+type PanelComponent = ComponentType<{ open: boolean; onClose: () => void }>;
+let panelPromise: Promise<PanelComponent> | null = null;
+let extrasPromise: Promise<ComponentType> | null = null;
+
+const loadPanel = () =>
+  (panelPromise ??= import("./TweakPanel")
+    .then((mod) => mod.default)
+    .catch((error) => {
+      panelPromise = null;
+      throw error;
+    }));
+const loadExtras = () =>
+  (extrasPromise ??= import("./TweakExtras")
+    .then((mod) => mod.default)
+    .catch((error) => {
+      extrasPromise = null;
+      throw error;
+    }));
+const warmPanel = () => {
+  void loadPanel().catch(() => undefined);
+};
 
 const savedCount = () => {
   try {
@@ -21,19 +38,65 @@ const savedCount = () => {
 /** The lower-right button. Opens the tweak panel on click or Shift+T. */
 export default function TweakLauncher() {
   const [open, setOpen] = useState(false);
-  const [mounted, setMounted] = useState(false);
   const [count, setCount] = useState(0);
+  const [Panel, setPanel] = useState<PanelComponent | null>(null);
+  const [Extras, setExtras] = useState<ComponentType | null>(null);
+  const mountedRef = useRef(true);
 
   useEffect(() => {
+    mountedRef.current = true;
     const sync = () => setCount(savedCount());
     sync();
     window.addEventListener(CHANGE_EVENT, sync);
     window.addEventListener("storage", sync);
     return () => {
+      mountedRef.current = false;
       window.removeEventListener(CHANGE_EVENT, sync);
       window.removeEventListener("storage", sync);
     };
   }, []);
+
+  useEffect(() => {
+    if (count > 0 && !Extras) {
+      void loadExtras()
+        .then((Comp) => {
+          if (mountedRef.current) setExtras(() => Comp);
+        })
+        .catch(() => undefined);
+    }
+  }, [count, Extras]);
+
+  const toggle = () => {
+    if (open) {
+      setOpen(false);
+      return;
+    }
+    if (!Extras) {
+      void loadExtras()
+        .then((Comp) => {
+          if (mountedRef.current) setExtras(() => Comp);
+        })
+        .catch(() => undefined);
+    }
+    if (Panel) {
+      setOpen(true);
+      return;
+    }
+    void loadPanel()
+      .then((Comp) => {
+        if (!mountedRef.current) return;
+        setPanel(() => Comp);
+        setOpen(true);
+      })
+      .catch(() => {
+        if (mountedRef.current) setOpen(false);
+      });
+  };
+
+  const toggleRef = useRef(toggle);
+  useEffect(() => {
+    toggleRef.current = toggle;
+  });
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -44,8 +107,7 @@ export default function TweakLauncher() {
       const target = event.target as HTMLElement | null;
       if (target?.closest("input, textarea, select, [contenteditable]")) return;
       if (event.shiftKey && !event.metaKey && !event.ctrlKey && event.key.toLowerCase() === "t") {
-        setMounted(true);
-        setOpen((current) => !current);
+        toggleRef.current();
       }
     };
     window.addEventListener("keydown", onKey);
@@ -59,12 +121,9 @@ export default function TweakLauncher() {
         className="ldt-launch"
         aria-expanded={open}
         aria-controls="ldt-panel"
-        onPointerEnter={() => void loadPanel()}
-        onFocus={() => void loadPanel()}
-        onClick={() => {
-          setMounted(true);
-          setOpen((current) => !current);
-        }}
+        onPointerEnter={warmPanel}
+        onFocus={warmPanel}
+        onClick={toggle}
         title="Tweaks and toys (Shift+T)"
       >
         <svg viewBox="0 0 20 20" aria-hidden="true">
@@ -76,16 +135,8 @@ export default function TweakLauncher() {
         <span>Tweaks</span>
         {count > 0 && <b aria-label={`${count} changed`}>{count}</b>}
       </button>
-      {(mounted || count > 0) && (
-        <Suspense fallback={null}>
-          <TweakExtras />
-        </Suspense>
-      )}
-      {mounted && (
-        <Suspense fallback={null}>
-          <TweakPanel open={open} onClose={() => setOpen(false)} />
-        </Suspense>
-      )}
+      {Extras && <Extras />}
+      {Panel && <Panel open={open} onClose={() => setOpen(false)} />}
     </>
   );
 }

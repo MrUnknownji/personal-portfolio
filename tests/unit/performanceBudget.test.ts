@@ -65,4 +65,22 @@ describe("performance architecture invariants", () => {
     expect(config).toContain('source: "/images/:path*"');
     expect(config).not.toMatch(/\/images\/:path\*[\s\S]{0,120}immutable/);
   });
+
+  it("ships cross-platform metric-matched font fallbacks and keeps static springs in cached CSS", () => {
+    const layout = read("app/layout.tsx");
+    const coreCss = read("app/lumen.css");
+    expect(layout).not.toContain("springCssVariables");
+    expect(layout).toContain("ld-name-fallback");
+    expect(coreCss).toContain('font-family: "ld-name-fallback"');
+    expect(coreCss).toContain('local("Liberation Sans")');
+    expect(coreCss).toContain('local("Roboto")');
+  });
+
+  it("defers below-the-fold case study video posters and omits unused LoopVideo from homepage sheets", () => {
+    const caseStudy = read("app/my-projects/[id]/page.tsx");
+    const sheet = read("components/lumen/ProjectSheet.tsx");
+    expect(caseStudy).toContain("LazyVideo");
+    expect(caseStudy).not.toContain("<video");
+    expect(sheet).not.toContain("LoopVideo");
+  });
 });

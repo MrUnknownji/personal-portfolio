@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   simulateSpring,
@@ -38,6 +40,17 @@ describe("Lumen Draft springs", () => {
     const variables = springCssVariables();
     expect(Object.keys(variables)).toHaveLength(SPRING_NAMES.length * 2);
     expect(variables["--ld-dur-snap"]).toMatch(/^\d+ms$/);
+  });
+
+  it("keeps static spring variables in app/lumen.css aligned with springCssVariables()", () => {
+    const css = readFileSync(join(process.cwd(), "app/lumen.css"), "utf8").replace(/\s+/g, " ");
+    const normalize = (value: string) => value.replace(/\(\s+/g, "(").replace(/\s+\)/g, ")");
+    const normalizedCss = normalize(css);
+    for (const reduced of [false, true]) {
+      for (const [key, value] of Object.entries(springCssVariables(reduced))) {
+        expect(normalizedCss).toContain(`${key}: ${value};`);
+      }
+    }
   });
 
   it("steps a spring to rest at its target", () => {

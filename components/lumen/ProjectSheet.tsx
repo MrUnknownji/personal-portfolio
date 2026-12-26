@@ -1,10 +1,7 @@
-import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
 import type { ShowcaseProject } from "@/types/Project";
 import { SoftLayers, softStyle } from "./Soft";
-
-const LoopVideo = dynamic(() => import("./LoopVideo"));
 
 const pad = (value: number) => String(value).padStart(2, "0");
 /** The sheet's own timeline name; the sheet before it recedes as this one arrives. */
@@ -48,29 +45,13 @@ export default function ProjectSheet({
       <SoftLayers sheen={false} />
       <figure className="ld-sheet-mat">
         <div className="ld-sheet-screen">
-          {still ? (
-            <Image
-              src={still}
-              alt={`${project.title} website`}
-              fill
-              sizes="(max-width: 600px) calc(100vw - 84px), (max-width: 900px) 75vw, 700px"
-              fetchPriority="low"
-            />
-          ) : project.showcaseLoop ? (
-            <LoopVideo
-              src={project.showcaseLoop.src}
-              poster={project.showcaseLoop.poster}
-              alt={`${project.title} reel`}
-            />
-          ) : (
-            <Image
-              src={project.image}
-              alt={`${project.title} interface`}
-              fill
-              sizes="(max-width: 600px) calc(100vw - 84px), (max-width: 900px) 75vw, 700px"
-              fetchPriority="low"
-            />
-          )}
+          <Image
+            src={still ?? project.image}
+            alt={still ? `${project.title} website` : `${project.title} interface`}
+            fill
+            sizes="(max-width: 600px) calc(100vw - 84px), (max-width: 900px) 75vw, 590px"
+            fetchPriority="low"
+          />
         </div>
         <figcaption className="ld-sheet-cap ld-anno">
           <span>{host ? "Live site" : "Product screen"}</span>

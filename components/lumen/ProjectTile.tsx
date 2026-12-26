@@ -25,7 +25,7 @@ const ProjectTile = memo(function ProjectTile({
           src={project.image}
           alt=""
           fill
-          sizes="(max-width: 700px) 92vw, (max-width: 1120px) 44vw, 380px"
+          sizes="(max-width: 700px) calc(100vw - 56px), (max-width: 1120px) calc(50vw - 65px), 380px"
           preload={index === 0}
           loading={index === 0 ? "eager" : "lazy"}
           fetchPriority={index === 0 ? "high" : "low"}

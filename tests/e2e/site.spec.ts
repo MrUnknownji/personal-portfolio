@@ -190,6 +190,7 @@ test("lab cards open in place and close again", async ({ page }) => {
 test("a dragged beat lands on a free cell even while the readout updates", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "A storyboard grid" }).click();
+  await expect(page.locator(".ld-tile")).toHaveCount(6);
   // Pointer input goes to the view transition's overlay until the morph finishes.
   await expect(page.locator("html")).not.toHaveClass(/ld-vt-lab/);
   const beat = page.locator(".ld-tile").nth(5);
@@ -210,6 +211,7 @@ test("a dragged beat lands on a free cell even while the readout updates", async
 test("dragging a beat never selects its text", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "A storyboard grid" }).click();
+  await expect(page.locator(".ld-tile")).toHaveCount(6);
   await expect(page.locator("html")).not.toHaveClass(/ld-vt-lab/);
   const beat = page.locator(".ld-tile").nth(5);
   await beat.scrollIntoViewIfNeeded();
@@ -380,6 +382,145 @@ test("portrait defers on narrow phones and preloads crisp AVIF on tablet and des
     .poll(() => portrait.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0))
     .toBe(true);
   expect(await portrait.evaluate((img: HTMLImageElement) => img.currentSrc)).toMatch(/\.avif$/);
+});
+
+test("delayed web fonts keep hero layout shift well below 0.05 across devices", async ({
+  page,
+}) => {
+  await page.route("**/*.woff2", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 250));
+    await route.continue();
+  });
+  await page.addInitScript(() => {
+    const w = window as unknown as { __e2eCls: number };
+    w.__e2eCls = 0;
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries() as (PerformanceEntry & {
+        value?: number;
+        hadRecentInput?: boolean;
+      })[]) {
+        if (!entry.hadRecentInput && typeof entry.value === "number") w.__e2eCls += entry.value;
+      }
+    }).observe({ type: "layout-shift", buffered: true });
+  });
+  await page.goto("/", { waitUntil: "networkidle" });
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForTimeout(150);
+  const cls = await page.evaluate(() => (window as unknown as { __e2eCls: number }).__e2eCls);
+  expect(cls).toBeLessThan(0.05);
+});
+
+test("rapid viewport resizing keeps RaceLab playhead and SnapField tiles within bounds", async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(String(error)));
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 1200, height: 860 });
+  await page.goto("/");
+
+  await page.getByRole("button", { name: "Two bids, one price" }).click();
+  await page.getByRole("button", { name: /Both bid/ }).click();
+  await expect(page.locator(".ld-rl-verdict")).toContainText("lost update");
+
+  // Resize from desktop down to a narrow phone after a completed run.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const track = document.querySelector(".ld-rl-track")?.getBoundingClientRect();
+        const head = document.querySelector(".ld-rl-head")?.getBoundingClientRect();
+        if (!track || !head) return 999;
+        return Math.abs(head.left + head.width / 2 - track.right);
+      }),
+    )
+    .toBeLessThan(3);
+
+  await page.getByRole("button", { name: "A storyboard grid" }).click();
+  await expect(page.locator(".ld-tile")).toHaveCount(6);
+  for (const [width, height] of [
+    [900, 900],
+    [360, 740],
+    [1200, 860],
+  ]) {
+    await page.setViewportSize({ width, height });
+  }
+  const outOfBounds = await page.evaluate(() => {
+    const field = document.querySelector(".ld-field")?.getBoundingClientRect();
+    if (!field) return -1;
+    return [...document.querySelectorAll(".ld-tile")]
+      .map((tile) => tile.getBoundingClientRect())
+      .filter(
+        (rect) =>
+          rect.left < field.left - 2 ||
+          rect.right > field.right + 2 ||
+          rect.bottom > field.bottom + 2,
+      ).length;
+  });
+  expect(outOfBounds).toBe(0);
+  expect(errors).toEqual([]);
+});
+
+test("offline lazy chunk errors fail gracefully without poisoning retry once back online", async ({
+  page,
+}) => {
+  const pageErrors: string[] = [];
+  await page.addInitScript(() => {
+    const w = window as unknown as { __unhandled: string[] };
+    w.__unhandled = [];
+    window.addEventListener("unhandledrejection", (event) => {
+      w.__unhandled.push(String(event.reason));
+    });
+  });
+  page.on("pageerror", (error) => pageErrors.push(String(error)));
+
+  await page.goto("/", { waitUntil: "networkidle" });
+
+  let offline = true;
+  await page.route("**/_next/static/chunks/**", (route) => {
+    if (offline) return route.abort("internetdisconnected");
+    return route.continue();
+  });
+
+  // Night switch snaps visually even when the springs chunk cannot load.
+  const night = page.getByRole("switch", { name: "Night" });
+  await night.click();
+  await expect(page.locator("html")).toHaveAttribute("data-ld-theme", "dark");
+  await expect
+    .poll(() => page.locator(".ld-drop-knob").evaluate((el) => (el as HTMLElement).style.transform))
+    .toMatch(/translateX\(16/);
+
+  // Lab study shows a recoverable message offline, then opens cleanly after reconnecting.
+  const grid = page.getByRole("button", { name: "A storyboard grid" });
+  await grid.click();
+  await expect(page.locator(".ld-lab").first()).toContainText("Unable to load this study");
+
+  // Tweaks hover/click while offline produces no uncaught error.
+  const tweaks = page.getByRole("button", { name: /Tweaks/ });
+  await tweaks.click();
+  await expect(page.locator("#ldt-panel")).toHaveCount(0);
+
+  offline = false;
+  await grid.click();
+  await expect(grid).toHaveAttribute("aria-expanded", "true");
+  await expect(page.locator(".ld-tile")).toHaveCount(6);
+
+  const unhandled = await page.evaluate(
+    () => (window as unknown as { __unhandled: string[] }).__unhandled,
+  );
+  expect(pageErrors).toEqual([]);
+  expect(unhandled).toEqual([]);
+});
+
+test("case study defers below-the-fold film poster until scrolled near the player", async ({
+  page,
+}) => {
+  await page.goto("/my-projects/13", { waitUntil: "load" });
+  const video = page.locator(".ld-film-figure video");
+  await expect(video).toHaveCount(1);
+  expect(await video.getAttribute("poster")).toBeNull();
+  await video.scrollIntoViewIfNeeded();
+  await expect(video).toHaveAttribute("poster", /\/images\/framerelay\/reel\.webp$/);
 });
 
 test("toys reach the whole site and put it back exactly", async ({ page }, testInfo) => {

@@ -46,27 +46,31 @@ export default function ContactForm({ email }: { email: string }) {
     if (!el || !next) return;
     let cancelled = false;
     let stop: (() => void) | undefined;
-    void import("@/lib/lumen/springs").then(({ animate, Spring: SpringCtor }) => {
-      if (cancelled) return;
-      const spring = (height.current ??= new SpringCtor(
-        formHeight.current || next.offsetHeight,
-        "morph",
-        0.5,
-      ));
-      spring.target = next.offsetHeight;
-      el.style.height = `${spring.x}px`;
-      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      stop = animate((dt) => {
-        spring.step(dt, reduced);
-        if (spring.resting) {
-          spring.jump(spring.target);
-          el.style.height = "";
-          return false;
-        }
-        el.style.height = `${spring.x.toFixed(1)}px`;
-        return true;
+    void import("@/lib/lumen/springs")
+      .then(({ animate, Spring: SpringCtor }) => {
+        if (cancelled) return;
+        const spring = (height.current ??= new SpringCtor(
+          formHeight.current || next.offsetHeight,
+          "morph",
+          0.5,
+        ));
+        spring.target = next.offsetHeight;
+        el.style.height = `${spring.x}px`;
+        const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        stop = animate((dt) => {
+          spring.step(dt, reduced);
+          if (spring.resting) {
+            spring.jump(spring.target);
+            el.style.height = "";
+            return false;
+          }
+          el.style.height = `${spring.x.toFixed(1)}px`;
+          return true;
+        });
+      })
+      .catch(() => {
+        if (!cancelled) el.style.height = "";
       });
-    });
     (sent ? done.current : form.current)?.querySelector<HTMLElement>("[data-autofocus]")?.focus();
     return () => {
       cancelled = true;
