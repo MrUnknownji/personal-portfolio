@@ -1,4 +1,3 @@
-import Image from "next/image";
 import { PROFILE } from "@/data/profile";
 import { selectedProjects } from "@/data/projects";
 import { SITE_CONFIG } from "@/data/site";
@@ -110,13 +109,18 @@ export default function Letter() {
             </p>
             <div className="ld-stamp-wrap">
               <figure className="ld-stamp">
-                <Image
-                  src="/images/sandeep-cutout-640.webp"
-                  alt=""
-                  width={640}
-                  height={795}
-                  sizes="132px"
-                />
+                <picture>
+                  <source type="image/avif" srcSet="/images/sandeep-cutout-360.avif" />
+                  <img
+                    src="/images/sandeep-cutout-520.webp"
+                    alt=""
+                    width={360}
+                    height={447}
+                    loading="lazy"
+                    decoding="async"
+                    fetchPriority="low"
+                  />
+                </picture>
                 <figcaption>India · Full-stack</figcaption>
               </figure>
               <Postmark year={built.getFullYear()} />

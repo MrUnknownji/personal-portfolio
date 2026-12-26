@@ -6,7 +6,7 @@ import {
   validateContactRequest,
   type ContactFormFields,
 } from "@/lib/contactValidation";
-import { animate, Spring } from "@/lib/lumen/springs";
+import type { Spring } from "@/lib/lumen/springs";
 import { PaperLayers } from "./Paper";
 import { SoftLayers, softStyle } from "./Soft";
 import { haptic } from "./feedback";
@@ -31,18 +31,8 @@ export default function ContactForm({ email }: { email: string }) {
   const done = useRef<HTMLDivElement>(null);
   const height = useRef<Spring | null>(null);
 
-  // The form's height, kept by a ResizeObserver: it reports after layout, so the page load never
-  // waits on a forced layout just to remember a number.
+  // Captured right before switching states, avoiding any mount-time ResizeObserver work.
   const formHeight = useRef(0);
-  useEffect(() => {
-    const el = form.current;
-    if (!el) return;
-    const observer = new ResizeObserver(([entry]) => {
-      formHeight.current = entry.borderBoxSize?.[0]?.blockSize ?? formHeight.current;
-    });
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
 
   // Morph the sheet's height between the form and the confirmation on the morph spring.
   const first = useRef(true);
@@ -54,27 +44,33 @@ export default function ContactForm({ email }: { email: string }) {
     const el = sheet.current;
     const next = sent ? done.current : form.current;
     if (!el || !next) return;
-    const spring = (height.current ??= new Spring(
-      formHeight.current || next.offsetHeight,
-      "morph",
-      0.5,
-    ));
-    spring.target = next.offsetHeight;
-    el.style.height = `${spring.x}px`;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const stop = animate((dt) => {
-      spring.step(dt, reduced);
-      if (spring.resting) {
-        spring.jump(spring.target);
-        el.style.height = "";
-        return false;
-      }
-      el.style.height = `${spring.x.toFixed(1)}px`;
-      return true;
+    let cancelled = false;
+    let stop: (() => void) | undefined;
+    void import("@/lib/lumen/springs").then(({ animate, Spring: SpringCtor }) => {
+      if (cancelled) return;
+      const spring = (height.current ??= new SpringCtor(
+        formHeight.current || next.offsetHeight,
+        "morph",
+        0.5,
+      ));
+      spring.target = next.offsetHeight;
+      el.style.height = `${spring.x}px`;
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      stop = animate((dt) => {
+        spring.step(dt, reduced);
+        if (spring.resting) {
+          spring.jump(spring.target);
+          el.style.height = "";
+          return false;
+        }
+        el.style.height = `${spring.x.toFixed(1)}px`;
+        return true;
+      });
     });
     (sent ? done.current : form.current)?.querySelector<HTMLElement>("[data-autofocus]")?.focus();
     return () => {
-      stop();
+      cancelled = true;
+      stop?.();
     };
   }, [sent]);
 
@@ -108,6 +104,7 @@ export default function ContactForm({ email }: { email: string }) {
         );
         return;
       }
+      if (form.current) formHeight.current = form.current.offsetHeight;
       if (height.current && sheet.current) height.current.jump(sheet.current.offsetHeight);
       setSent(true);
       setValues(empty);

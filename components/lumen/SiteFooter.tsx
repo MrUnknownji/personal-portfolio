@@ -3,6 +3,7 @@ import { PROFILE } from "@/data/profile";
 import { SITE_CONFIG } from "@/data/site";
 import { SOCIAL_PROFILES } from "@/data/social";
 import CopyEmail from "./CopyEmail";
+import PrefetchLink from "./PrefetchLink";
 import { SoftLayers, softStyle } from "./Soft";
 
 const pages = [
@@ -49,9 +50,7 @@ export default function SiteFooter() {
             <ul>
               {pages.map((page) => (
                 <li key={page.href}>
-                  <Link href={page.href} prefetch={page.href === "/" ? false : null}>
-                    {page.label}
-                  </Link>
+                  <PrefetchLink href={page.href}>{page.label}</PrefetchLink>
                 </li>
               ))}
             </ul>

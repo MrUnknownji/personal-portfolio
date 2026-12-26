@@ -35,12 +35,12 @@ export function tornPolygon(seed: number, { top = 0, right = 0, bottom = 0, left
   const along = (amplitude: number, count: number) =>
     amplitude ? Array.from({ length: count + 1 }, (_, i) => i / count) : [0, 1];
 
-  for (const t of along(top, 48)) points.push(`${pct(t * 100)} ${px(bite(next, top))}`);
-  for (const t of along(right, 14))
+  for (const t of along(top, 32)) points.push(`${pct(t * 100)} ${px(bite(next, top))}`);
+  for (const t of along(right, 10))
     points.push(`calc(100% - ${px(bite(next, right))}) ${pct(t * 100)}`);
-  for (const t of along(bottom, 48))
+  for (const t of along(bottom, 32))
     points.push(`${pct(100 - t * 100)} calc(100% - ${px(bite(next, bottom))})`);
-  for (const t of along(left, 14)) points.push(`${px(bite(next, left))} ${pct(100 - t * 100)}`);
+  for (const t of along(left, 10)) points.push(`${px(bite(next, left))} ${pct(100 - t * 100)}`);
   return `polygon(${points.join(", ")})`;
 }
 

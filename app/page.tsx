@@ -38,6 +38,8 @@ const current = PROFILE.experience.find((entry) => "current" in entry && entry.c
 const studio = PROFILE.experience.find((entry) => entry.organization === "FrameRelay Studio");
 const PORTRAIT = {
   src: "/images/sandeep-cutout-640.webp",
+  avifSrc: "/images/sandeep-cutout-640.avif",
+  avifSrcSet: [360, 520, 640, 960].map((w) => `/images/sandeep-cutout-${w}.avif ${w}w`).join(", "),
   srcSet: [520, 640, 960].map((w) => `/images/sandeep-cutout-${w}.webp ${w}w`).join(", "),
   sizes: "(max-width: 435px) 72vw, (max-width: 860px) 313px, 359px",
 };
@@ -90,14 +92,15 @@ const profilePage = {
 };
 
 export default function Home() {
-  // The portrait is above the fold on desktop. On mobile the career summary comes first,
-  // so don't compete with text and font requests for a portrait farther down the page.
-  preload(PORTRAIT.src, {
+  // The portrait is above the fold on desktop and tablet. On narrow phones the career summary
+  // comes first, so don't compete with text and font requests for a portrait farther down the page.
+  preload(PORTRAIT.avifSrc, {
     as: "image",
-    imageSrcSet: PORTRAIT.srcSet,
+    type: "image/avif",
+    imageSrcSet: PORTRAIT.avifSrcSet,
     imageSizes: PORTRAIT.sizes,
     fetchPriority: "high",
-    media: "(min-width: 861px)",
+    media: "(min-width: 600px)",
   });
   return (
     <>
@@ -182,7 +185,8 @@ export default function Home() {
         <figure className="ld-portrait ld-soft" style={softStyle("signal", 12)}>
           <SoftLayers z={12} sheen={false} />
           <picture>
-            {/* The browser picks by rendered width and pixel density: 640 for most screens. */}
+            {/* The browser picks by rendered width and pixel density: AVIF first, WebP fallback. */}
+            <source type="image/avif" srcSet={PORTRAIT.avifSrcSet} sizes={PORTRAIT.sizes} />
             <img
               src={PORTRAIT.src}
               srcSet={PORTRAIT.srcSet}
@@ -204,7 +208,7 @@ export default function Home() {
       </section>
 
       {/* Work sits on the light table: the one dark band, so the screens carry the page. */}
-      <section id="work" className="ld-section ld-band ld-deferred" aria-labelledby="ld-work-title">
+      <section id="work" className="ld-section ld-band" aria-labelledby="ld-work-title">
         <div className="ld-wrap">
           <PinnedHead>
             <SectionHead sheet="02 · Work" id="ld-work-title" title="Work that holds up.">

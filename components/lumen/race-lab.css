@@ -1,0 +1,487 @@
+@layer ld-pages {
+  /* ---------- Two bids, one price ---------- */
+  .ld-rl {
+    display: grid;
+    gap: 22px;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .ld-rl-controls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 28px;
+  }
+  /* A row of choices with one marker that slides on the snap spring. */
+  .ld-seg-field {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+  }
+  .ld-seg {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    padding: 4px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--ld-graphite) 8%, transparent);
+    box-shadow: inset 0 1px 3px var(--ld-rim-dark);
+  }
+  .ld-seg-marker {
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    left: 4px;
+    width: calc((100% - 8px) / var(--n));
+    translate: calc(var(--i) * 100%) 0;
+    border-radius: 999px;
+    background: var(--ld-graphite);
+    box-shadow:
+      0 1px 2px var(--ld-ambient-near),
+      0 6px 14px -6px var(--ld-ambient);
+    transition: translate var(--ld-dur-snap) var(--ld-ease-snap);
+  }
+  .ld-seg button {
+    position: relative;
+    min-width: 0;
+    min-height: 40px;
+    padding: 6px 10px;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: var(--ld-graphite-2);
+    font:
+      600 14px/1.15 var(--ld-display),
+      ui-rounded,
+      sans-serif;
+    transition:
+      color 0.25s,
+      scale var(--ld-dur-snap) var(--ld-ease-snap);
+  }
+  .ld-seg button:hover {
+    color: var(--ld-graphite);
+  }
+  .ld-seg button[aria-checked="true"] {
+    color: var(--ld-paper);
+  }
+  .ld-seg button:active {
+    scale: 0.94;
+    transition-duration: 90ms;
+  }
+  .ld-seg-note {
+    min-height: 2.8em;
+    color: var(--ld-graphite-2);
+    font-size: 13.5px;
+  }
+
+  /* The bench: phones on the left, the server on the right, the network drawn between. */
+  .ld-bench {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(176px, 220px) minmax(64px, 1fr) minmax(172px, 212px);
+    grid-template-areas:
+      "a net server"
+      "b net server";
+    row-gap: 16px;
+    padding: 16px;
+    border: 1px solid var(--ld-line);
+    border-radius: 24px;
+    background:
+      radial-gradient(circle, var(--ld-line-strong) 1px, transparent 1.4px) 0 0 / 16px 16px,
+      color-mix(in srgb, var(--ld-graphite) 3%, transparent);
+  }
+  .ld-bench[data-orient="v"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto 112px auto;
+    grid-template-areas:
+      "a b"
+      "net net"
+      "server server";
+    column-gap: 10px;
+    row-gap: 0;
+    padding: 12px;
+  }
+  .ld-phone,
+  .ld-server {
+    display: grid;
+    align-content: start;
+    gap: 10px;
+    min-width: 0;
+    padding: 14px;
+    border: 1px solid var(--ld-line-strong);
+    border-radius: 18px;
+    background: var(--ld-paper);
+    box-shadow:
+      0 1px 2px var(--ld-ambient-near),
+      0 10px 24px -14px var(--ld-ambient);
+  }
+  .ld-phone[data-node="A"] {
+    grid-area: a;
+  }
+  .ld-phone[data-node="B"] {
+    grid-area: b;
+  }
+  .ld-phone header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 28px;
+  }
+  .ld-phone-id {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 9px;
+    background: var(--ld-graphite);
+    color: var(--ld-paper);
+    font:
+      600 14px/1 var(--ld-display),
+      ui-rounded,
+      sans-serif;
+  }
+  .ld-phone-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    color: var(--ld-graphite-2);
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+  .ld-phone-status[data-tone="good"] {
+    color: var(--ld-signal-ink);
+  }
+  .ld-phone-status[data-tone="bad"] {
+    color: var(--ld-warn);
+  }
+  .ld-phone-status[data-tone="wait"]::before {
+    content: "";
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .ld-bench[data-running="true"] .ld-phone-status[data-tone="wait"]::before {
+      animation: ld-wait 0.9s ease-in-out infinite alternate;
+    }
+  }
+  @keyframes ld-wait {
+    to {
+      opacity: 0.2;
+    }
+  }
+  .ld-phone-price {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .ld-phone-price b,
+  .ld-server-price {
+    font:
+      600 26px/1 var(--ld-display),
+      ui-rounded,
+      sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+  /* Signal bars that are also the control. Each bar is a 24px target; the bar inside is drawn. */
+  .ld-signal {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 6px 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--ld-line);
+  }
+  .ld-signal-bars {
+    display: flex;
+    align-items: stretch;
+    height: 32px;
+  }
+  .ld-signal-bars button {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    width: 24px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+  }
+  .ld-signal-bars button span {
+    width: 12px;
+    height: calc(var(--h) * 100%);
+    border-radius: 3px;
+    background: var(--ld-line-strong);
+    transform-origin: 50% 100%;
+    transition:
+      background-color 0.2s,
+      scale var(--ld-dur-snap) var(--ld-ease-snap);
+  }
+  .ld-signal-bars button[data-lit="true"] span {
+    background: var(--ld-signal-ink);
+  }
+  @media (hover: hover) {
+    .ld-signal-bars button:hover span {
+      scale: 1.12 1.1;
+    }
+  }
+  .ld-signal-bars button:active span {
+    scale: 1.2 0.8;
+    transition-duration: 90ms;
+  }
+  .ld-signal-bars button:focus-visible {
+    outline: 2px solid var(--ld-signal-ink);
+    outline-offset: 1px;
+  }
+  .ld-signal-read {
+    color: var(--ld-graphite-2);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .ld-signal-read b {
+    color: var(--ld-graphite);
+  }
+  .ld-server {
+    grid-area: server;
+    align-self: center;
+    gap: 8px;
+    border: 1.5px solid var(--ld-graphite);
+  }
+  .ld-bench[data-orient="v"] .ld-server {
+    justify-self: center;
+    width: min(100%, 260px);
+  }
+  .ld-server-price {
+    font-size: 34px;
+    animation: ld-pop var(--ld-dur-snap) var(--ld-ease-snap);
+  }
+  .ld-tally {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    min-height: 22px;
+  }
+  .ld-tally i {
+    width: 7px;
+    height: 22px;
+    border-radius: 3px;
+    background: var(--ld-graphite);
+    transform-origin: 50% 100%;
+    animation: ld-tally var(--ld-dur-snap) var(--ld-ease-snap);
+  }
+  .ld-tally i[data-lost="true"] {
+    background: var(--ld-warn);
+  }
+  @keyframes ld-tally {
+    from {
+      scale: 1 0;
+    }
+  }
+
+  /* The network: wires and the messages travelling on them. */
+  .ld-net {
+    grid-area: net;
+    position: relative;
+    min-width: 0;
+  }
+  .ld-net svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .ld-net-wire {
+    fill: none;
+    stroke: var(--ld-line-strong);
+    stroke-width: 2;
+    vector-effect: non-scaling-stroke;
+  }
+  .ld-bench[data-running="true"] .ld-net-wire {
+    stroke: color-mix(in srgb, var(--ld-graphite) 40%, transparent);
+  }
+  .ld-pkt {
+    position: absolute;
+    left: 0;
+    top: 0;
+    pointer-events: none;
+    will-change: transform;
+  }
+  .ld-net-loss {
+    position: absolute;
+    left: calc(var(--x) * 1%);
+    top: calc(var(--y) * 1%);
+    translate: -50% -50%;
+    pointer-events: none;
+  }
+  .ld-pkt {
+    z-index: 1;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: var(--ld-graphite);
+    color: var(--ld-paper);
+    box-shadow: 0 3px 10px -2px var(--ld-ambient);
+    font:
+      600 11.5px/1.2 var(--ld-text),
+      sans-serif;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    transition:
+      opacity 0.2s,
+      scale 0.2s;
+  }
+  .ld-pkt[data-kind="ack"] {
+    background: var(--ld-signal);
+    color: var(--ld-on-signal);
+  }
+  .ld-pkt[data-kind="reject"] {
+    background: var(--ld-warn);
+    color: var(--ld-paper);
+  }
+  .ld-pkt[data-kind="broadcast"] {
+    background: var(--ld-paper);
+    color: var(--ld-graphite);
+    box-shadow: inset 0 0 0 1px var(--ld-line-strong);
+  }
+  .ld-pkt[data-dropping="true"] {
+    opacity: 0.35;
+    scale: 0.7;
+  }
+  .ld-net-loss {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border: 1.5px solid var(--ld-warn);
+    border-radius: 50%;
+    background: var(--ld-paper);
+    color: var(--ld-warn);
+    font-size: 12px;
+    font-weight: 700;
+    animation: ld-pop var(--ld-dur-snap) var(--ld-ease-snap);
+  }
+
+  /* The run: one key, and a clock that marks every event as it happens. */
+  .ld-rl-run {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 14px 24px;
+  }
+  .ld-rl-clock {
+    display: grid;
+    gap: 8px;
+  }
+  .ld-rl-track {
+    position: relative;
+    height: 12px;
+    border-bottom: 1px solid var(--ld-line-strong);
+  }
+  .ld-rl-track i {
+    position: absolute;
+    bottom: -4px;
+    left: calc(var(--at) * 100%);
+    width: 7px;
+    height: 7px;
+    translate: -50% 0;
+    border-radius: 50%;
+    background: var(--ld-line-strong);
+    transition:
+      background-color 0.2s,
+      scale var(--ld-dur-snap) var(--ld-ease-snap);
+  }
+  .ld-rl-track i[data-seen="true"] {
+    background: var(--ld-graphite);
+    scale: 1.3;
+  }
+  .ld-rl-track i[data-seen="true"][data-tone="warn"] {
+    background: var(--ld-warn);
+  }
+  .ld-rl-track i[data-seen="true"][data-tone="good"] {
+    background: var(--ld-signal-ink);
+  }
+  .ld-rl-head {
+    position: absolute;
+    top: -4px;
+    bottom: -6px;
+    left: 0;
+    width: 2px;
+    margin-left: -1px;
+    border-radius: 2px;
+    background: var(--ld-signal-ink);
+    will-change: transform;
+  }
+  .ld-rl-out {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: 16px 28px;
+    align-items: start;
+  }
+  .ld-rl-verdict {
+    padding: 14px 16px;
+    border: 1px solid var(--ld-line-strong);
+    border-radius: 16px;
+    color: var(--ld-graphite-2);
+    font-size: 15px;
+    line-height: 1.45;
+    transition:
+      background-color 0.3s,
+      border-color 0.3s;
+  }
+  .ld-rl-verdict[data-verdict] {
+    color: var(--ld-graphite);
+    font-weight: 600;
+  }
+  .ld-rl-verdict[data-verdict="good"] {
+    border-color: var(--ld-signal-ink);
+    background: color-mix(in srgb, var(--ld-signal) 16%, transparent);
+  }
+  .ld-rl-verdict[data-verdict="bad"] {
+    border-color: var(--ld-warn);
+    background: color-mix(in srgb, var(--ld-warn) 12%, transparent);
+  }
+  .ld-rl-log {
+    display: grid;
+    max-height: 232px;
+    overflow-y: auto;
+    list-style: none;
+    font-size: 13px;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+  .ld-rl-log:empty {
+    display: none;
+  }
+  .ld-rl-log li {
+    display: grid;
+    grid-template-columns: 58px minmax(0, 1fr);
+    gap: 10px;
+    padding: 5px 0;
+    border-bottom: 1px solid var(--ld-line);
+  }
+  .ld-rl-log li .ld-anno {
+    padding-top: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+  .ld-rl-log li[data-tone="warn"] {
+    color: var(--ld-warn);
+  }
+  .ld-rl-log li[data-tone="good"] {
+    color: var(--ld-signal-ink);
+  }
+  @media (max-width: 760px) {
+    .ld-rl-controls,
+    .ld-rl-out,
+    .ld-rl-run {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .ld-rl-go {
+      justify-self: start;
+    }
+  }
+}

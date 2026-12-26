@@ -1,6 +1,14 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import {
+  memo,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from "react";
 import {
   RACE_START_PRICE,
   RACE_INCREMENT,
@@ -16,6 +24,7 @@ import {
 } from "@/components/lab/bidRace";
 import { haptic } from "./feedback";
 import { SoftLayers, softStyle } from "./Soft";
+import "./race-lab.css";
 
 /*
  * "Two bids, one price", drawn as a bench: two phones on the left, the server on the right,
@@ -146,8 +155,24 @@ function phoneStatus(result: RaceResult, bidder: BidderId, t: number, started: b
     : { text: "Told: bid too low", tone: "wait" };
 }
 
+/** Discrete timestamps where visible DOM structure/text changes, so rAF only triggers React then. */
+function collectMilestones(result: RaceResult): number[] {
+  const set = new Set<number>([0, result.duration]);
+  for (const p of result.packets) {
+    set.add(p.sendAt);
+    set.add(p.arriveAt);
+    if (p.droppedAt !== undefined) {
+      set.add(p.droppedAt);
+      if (p.droppedAt - 60 > p.sendAt) set.add(p.droppedAt - 60);
+    }
+  }
+  for (const h of result.history) set.add(h.at);
+  for (const e of result.events) set.add(e.at);
+  return [...set].sort((a, b) => a - b);
+}
+
 /** A row of choices with one sliding marker, chosen by click or arrow keys. */
-function Segmented<T extends string>({
+const Segmented = memo(function Segmented<T extends string>({
   label,
   options,
   value,
@@ -201,10 +226,15 @@ function Segmented<T extends string>({
       <p className="ld-seg-note">{options[index].note}</p>
     </div>
   );
-}
+}) as <T extends string>(props: {
+  label: string;
+  options: { id: T; label: string; note: string }[];
+  value: T;
+  onChange: (next: T) => void;
+}) => React.ReactElement;
 
 /** Signal bars that are also the control: tap a bar to set how good the phone's network is. */
-function SignalBars({
+const SignalBars = memo(function SignalBars({
   bidder,
   level,
   onChange,
@@ -251,55 +281,141 @@ function SignalBars({
       </span>
     </div>
   );
-}
+});
 
 export default function RaceLab() {
   const [levels, setLevels] = useState<Record<BidderId, number>>({ A: 2, B: 1 });
   const [mode, setMode] = useState<RaceMode>("overwrite");
   const [network, setNetwork] = useState<RaceNetwork>("reliable");
-  const [elapsed, setElapsed] = useState<number | null>(null);
+  // Milestone timestamp drives discrete React state; continuous motion runs on compositor refs.
+  const [milestone, setMilestone] = useState<number | null>(null);
   const [vertical, setVertical] = useState(false);
   const frame = useRef(0);
+  const liveTime = useRef(-1);
+  const netRef = useRef<HTMLDivElement>(null);
+  const netSize = useRef({ w: 0, h: 0 });
+  const trackRef = useRef<HTMLDivElement>(null);
+  const trackWidth = useRef(0);
+  const headRef = useRef<HTMLSpanElement>(null);
+  const clockRef = useRef<HTMLSpanElement>(null);
+  const pktRefs = useRef<Map<string, HTMLSpanElement>>(new Map());
 
   const latency = useMemo(() => ({ A: SIGNALS[levels.A].ms, B: SIGNALS[levels.B].ms }), [levels]);
   const result = useMemo(() => simulateRace(latency, mode, network), [latency, mode, network]);
+  const milestones = useMemo(() => collectMilestones(result), [result]);
   const wires = useMemo(() => wiresFor(vertical), [vertical]);
+  const wiresRef = useRef(wires);
+  const resultRef = useRef(result);
+
+  useEffect(() => {
+    wiresRef.current = wires;
+    resultRef.current = result;
+  }, [wires, result]);
 
   useEffect(() => {
     const query = window.matchMedia("(max-width: 640px)");
     const sync = () => setVertical(query.matches);
     sync();
     query.addEventListener("change", sync);
+    const netEl = netRef.current;
+    const trackEl = trackRef.current;
+    const observer =
+      typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver(() => {
+            if (netEl) netSize.current = { w: netEl.clientWidth, h: netEl.clientHeight };
+            if (trackEl) trackWidth.current = trackEl.clientWidth;
+          })
+        : null;
+    if (netEl) {
+      netSize.current = { w: netEl.clientWidth, h: netEl.clientHeight };
+      observer?.observe(netEl);
+    }
+    if (trackEl) {
+      trackWidth.current = trackEl.clientWidth;
+      observer?.observe(trackEl);
+    }
     return () => {
       query.removeEventListener("change", sync);
+      observer?.disconnect();
       cancelAnimationFrame(frame.current);
     };
   }, []);
 
-  const started = elapsed !== null;
-  const t = elapsed ?? -1;
+  const paintContinuous = (nowT: number) => {
+    const res = resultRef.current;
+    const w = wiresRef.current;
+    const { w: nw, h: nh } = netSize.current;
+    for (const [id, el] of pktRefs.current) {
+      const packet = res.packets.find((p) => p.id === id);
+      if (!packet) continue;
+      const at = packetAt(packet, nowT, w);
+      if (nw > 0 && nh > 0) {
+        el.style.left = "0px";
+        el.style.top = "0px";
+        el.style.transform = `translate3d(${((at.x * nw) / 100).toFixed(1)}px, ${((at.y * nh) / 100).toFixed(1)}px, 0) translate(-50%, -50%)`;
+      } else {
+        el.style.left = `${at.x}%`;
+        el.style.top = `${at.y}%`;
+        el.style.transform = "translate(-50%, -50%)";
+      }
+      el.dataset.dropping = String(packet.droppedAt !== undefined && packet.droppedAt - nowT < 60);
+    }
+    const progress = res.duration > 0 ? Math.min(1, Math.max(0, nowT / res.duration)) : 0;
+    if (headRef.current) {
+      if (trackWidth.current > 0) {
+        headRef.current.style.transform = `translate3d(${(progress * trackWidth.current).toFixed(1)}px, 0, 0)`;
+      } else {
+        headRef.current.style.left = `${progress * 100}%`;
+      }
+    }
+    if (clockRef.current) {
+      const rounded = Math.round(Math.min(Math.max(0, nowT), res.duration));
+      clockRef.current.textContent = `${rounded} ms · ×${SLOW_MOTION} slower`;
+    }
+  };
+
+  const started = milestone !== null;
+  const t = milestone ?? -1;
   const finished = started && t >= result.duration;
   const running = started && !finished;
 
   const reset = () => {
     cancelAnimationFrame(frame.current);
-    setElapsed(null);
+    liveTime.current = -1;
+    setMilestone(null);
+    if (headRef.current) headRef.current.style.transform = "translate3d(0px, 0, 0)";
+    if (clockRef.current) clockRef.current.textContent = `0 ms · ×${SLOW_MOTION} slower`;
   };
 
   const run = () => {
     cancelAnimationFrame(frame.current);
     haptic(10);
+    if (netRef.current) {
+      netSize.current = { w: netRef.current.clientWidth, h: netRef.current.clientHeight };
+    }
+    if (trackRef.current) trackWidth.current = trackRef.current.clientWidth;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setElapsed(result.duration);
+      liveTime.current = result.duration;
+      setMilestone(result.duration);
+      paintContinuous(result.duration);
       return;
     }
     const startedAt = performance.now();
+    let nextIdx = 1;
+    liveTime.current = 0;
+    setMilestone(0);
     const tick = (now: number) => {
       const next = Math.min(result.duration, (now - startedAt) / SLOW_MOTION);
-      setElapsed(next);
+      liveTime.current = next;
+      paintContinuous(next);
+      let crossed = -1;
+      while (nextIdx < milestones.length && milestones[nextIdx] <= next) {
+        crossed = milestones[nextIdx];
+        nextIdx += 1;
+      }
+      if (crossed >= 0) setMilestone(crossed);
       if (next < result.duration) frame.current = requestAnimationFrame(tick);
     };
-    setElapsed(0);
     frame.current = requestAnimationFrame(tick);
   };
 
@@ -319,6 +435,11 @@ export default function RaceLab() {
   const events = started ? result.events.filter((event) => event.at <= t) : [];
   const verdict = result.lostUpdates > 0 || result.selfOutbids > 0 ? "bad" : "good";
   const bid = rupees(RACE_START_PRICE + RACE_INCREMENT);
+
+  // Sync newly mounted in-flight packets right after a milestone render, before paint.
+  useLayoutEffect(() => {
+    if (started && liveTime.current >= 0) paintContinuous(liveTime.current);
+  }, [milestone, started, vertical]);
 
   return (
     <div className="ld-rl">
@@ -368,7 +489,7 @@ export default function RaceLab() {
           );
         })}
 
-        <div className="ld-net" aria-hidden="true">
+        <div className="ld-net" ref={netRef} aria-hidden="true">
           <svg viewBox="0 0 100 100" preserveAspectRatio="none">
             <path className="ld-net-wire" d={wirePath(wires.A)} />
             <path className="ld-net-wire" d={wirePath(wires.B)} />
@@ -391,10 +512,14 @@ export default function RaceLab() {
             return (
               <span
                 key={packet.id}
+                ref={(el) => {
+                  if (el) pktRefs.current.set(packet.id, el);
+                  else pktRefs.current.delete(packet.id);
+                }}
                 className="ld-pkt"
                 data-kind={packet.kind}
                 data-dropping={dropping}
-                style={{ "--x": at.x, "--y": at.y } as React.CSSProperties}
+                style={{ left: `${at.x}%`, top: `${at.y}%`, transform: "translate(-50%, -50%)" }}
               >
                 {packet.kind === "bid"
                   ? `${packet.requestId} ${rupees(packet.amount)}`
@@ -437,7 +562,7 @@ export default function RaceLab() {
           <span>{running ? "Bidding…" : finished ? "Run again ↺" : `Both bid ${bid} at once`}</span>
         </button>
         <div className="ld-rl-clock" aria-hidden="true">
-          <div className="ld-rl-track">
+          <div className="ld-rl-track" ref={trackRef}>
             {result.events.map((event) => (
               <i
                 key={`${event.at}-${event.text}`}
@@ -446,14 +571,9 @@ export default function RaceLab() {
                 style={{ "--at": event.at / result.duration } as React.CSSProperties}
               />
             ))}
-            <span
-              className="ld-rl-head"
-              style={
-                { "--at": started ? Math.min(1, t / result.duration) : 0 } as React.CSSProperties
-              }
-            />
+            <span ref={headRef} className="ld-rl-head" />
           </div>
-          <span className="ld-anno">
+          <span ref={clockRef} className="ld-anno">
             {started ? Math.round(Math.min(t, result.duration)) : 0} ms · ×{SLOW_MOTION} slower
           </span>
         </div>

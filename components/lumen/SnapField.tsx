@@ -4,6 +4,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { animate, Spring } from "@/lib/lumen/springs";
 import { SoftLayers, softStyle, type Body } from "./Soft";
 import { haptic } from "./feedback";
+import "./snap-field.css";
 
 const BEATS: { name: string; body: Body }[] = [
   { name: "Hook", body: "amber" },
@@ -60,9 +61,16 @@ export default function SnapField() {
     })),
   );
   const gridRef = useRef(grid);
+  const lastReadout = useRef("Six beats on a three-row grid");
   // Drags live in a ref: the readout re-renders the field on every move, and a drag kept in
   // render scope would be dropped mid-gesture, leaving the beat stuck where it was.
   const drags = useRef<(Drag | null)[]>([]);
+
+  const updateReadout = (next: string) => {
+    if (next === lastReadout.current) return;
+    lastReadout.current = next;
+    setReadout(next);
+  };
 
   const render = (index: number) => {
     const t = tiles.current[index];
@@ -111,7 +119,7 @@ export default function SnapField() {
       if (!landed && Math.hypot(t.x.x - t.x.target, t.y.x - t.y.target) < 3) {
         landed = true;
         haptic(10);
-        setReadout(`${BEATS[index].name} landed on ${zone(t.col, t.row)}`);
+        updateReadout(`${BEATS[index].name} landed on ${zone(t.col, t.row)}`);
       }
       if (t.x.resting && t.y.resting && t.rot.resting) {
         t.x.jump(t.x.target);
@@ -157,19 +165,23 @@ export default function SnapField() {
   }, []);
 
   // Each beat name is set as large as its tile allows, so long words like "Problem" shrink to
-  // fit instead of spilling past the rounded edge.
+  // fit instead of spilling past the rounded edge. Batch all reads before writes to avoid reflows.
   useLayoutEffect(() => {
-    const fit = () =>
-      wordEls.current.forEach((el) => {
-        if (!el) return;
-        el.style.fontSize = "";
+    const fit = () => {
+      const els = wordEls.current;
+      for (const el of els) if (el) el.style.fontSize = "";
+      const updates: [HTMLElement, string][] = [];
+      for (const el of els) {
+        if (!el) continue;
         const room = el.clientWidth;
         const natural = el.scrollWidth;
         if (natural > room) {
           const size = parseFloat(getComputedStyle(el).fontSize);
-          el.style.fontSize = `${Math.floor(((size * room * 0.98) / natural) * 10) / 10}px`;
+          updates.push([el, `${Math.floor(((size * room * 0.98) / natural) * 10) / 10}px`]);
         }
-      });
+      }
+      for (const [el, fontSize] of updates) el.style.fontSize = fontSize;
+    };
     fit();
     let live = true;
     document.fonts?.ready.then(() => live && fit());
@@ -245,7 +257,7 @@ export default function SnapField() {
       if (target && ghost.current) {
         ghost.current.style.translate = `${target[0] * cell}px ${target[1] * cell}px`;
         ghost.current.classList.add("is-on");
-        setReadout(
+        updateReadout(
           `${BEATS[index].name} → ${zone(target[0], target[1])} · ${Math.round(Math.hypot(target[0] * cell - nx, target[1] * cell - ny))} px to go`,
         );
       }
@@ -310,11 +322,11 @@ export default function SnapField() {
                 const col = t.col + step[0];
                 const row = t.row + step[1];
                 if (col < 0 || row < 0 || col >= gridRef.current.cols || row >= ROWS) {
-                  setReadout(`${beat.name} is at the edge of the grid`);
+                  updateReadout(`${beat.name} is at the edge of the grid`);
                   return;
                 }
                 if (occupied(col, row, index)) {
-                  setReadout(`${zone(col, row)} is taken`);
+                  updateReadout(`${zone(col, row)} is taken`);
                   return;
                 }
                 t.col = col;

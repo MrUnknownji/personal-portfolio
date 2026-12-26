@@ -88,6 +88,7 @@ export default function LabStudies() {
             style={{ viewTransitionName: `ld-study-${index}` }}
             aria-labelledby={titleId}
             onPointerEnter={() => void load(index)}
+            onTouchStart={() => void load(index)}
           >
             <div className="ld-lab-head">
               <span className="ld-anno">{study.anno}</span>

@@ -1,0 +1,3090 @@
+{
+  "schemaVersion": 1,
+  "harness": "scripts/benchmark-portfolio.mjs",
+  "baselineCommit": "ad3699d53ce38c1c079d30ce33ea48bcf6f390e2",
+  "nodeVersion": "v24.19.0",
+  "chromeVersion": "Google Chrome 158.0.8127.88",
+  "runsPerRoute": 5,
+  "originalLighthouseCiAfter": {
+    "home": {
+      "performance": 0.93,
+      "accessibility": 1,
+      "lcpMs": 2673,
+      "tbtMs": 228,
+      "cls": 0,
+      "scriptKb": 168
+    },
+    "myProjects": {
+      "performance": 0.93,
+      "accessibility": 1,
+      "lcpMs": 3106,
+      "tbtMs": 93,
+      "cls": 0,
+      "scriptKb": 163
+    }
+  },
+  "lighthouse": {
+    "baseline": {
+      "timestamp": "2026-12-25T21:55:00.695Z",
+      "commit": "ad3699d53ce38c1c079d30ce33ea48bcf6f390e2",
+      "host": {
+        "cpus": 4,
+        "cpuModel": "Intel(R) Core(TM) i5-6300U CPU @ 2.40GHz",
+        "totalMemMb": 15383,
+        "loadBefore": [
+          4.7,
+          4.55,
+          3.81
+        ],
+        "loadAfter": [
+          6.06,
+          5.71,
+          4.83
+        ],
+        "freeMemBeforeMb": 4139,
+        "freeMemAfterMb": 4097
+      },
+      "profiles": {
+        "mobile": {
+          "label": "Mobile (Slow 4G, 4x CPU, 412x823)",
+          "routes": {
+            "/": {
+              "median": {
+                "perfScore": 88,
+                "a11yScore": 100,
+                "fcpMs": 930.6,
+                "lcpMs": 3205.6,
+                "tbtMs": 283.5,
+                "cls": 0,
+                "siMs": 1066.3,
+                "ttiMs": 3572.3,
+                "ttfbMs": 9,
+                "maxPotentialFidMs": 278,
+                "bootupMs": 683.9,
+                "mainThreadMs": 1957,
+                "renderBlockingMs": 0,
+                "totalBytes": 410148,
+                "requestCount": 20,
+                "documentBytes": 31340,
+                "scriptBytes": 168852,
+                "stylesheetBytes": 20944,
+                "fontBytes": 94328,
+                "imageBytes": 93150,
+                "unusedCssBytes": 0,
+                "unusedJsBytes": 54201
+              },
+              "lcpMin": 2699.9,
+              "lcpMax": 3610.9,
+              "lcpRunsMs": [
+                3141.8,
+                3610.9,
+                3216.6,
+                2699.9,
+                3205.6
+              ],
+              "fcpRunsMs": [
+                943.2,
+                945.9,
+                921.3,
+                919.5,
+                930.6
+              ],
+              "tbtRunsMs": [
+                283.5,
+                338.5,
+                374,
+                276,
+                232.5
+              ],
+              "clsRuns": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "/my-projects": {
+              "median": {
+                "perfScore": 92,
+                "a11yScore": 100,
+                "fcpMs": 920.6,
+                "lcpMs": 3175.5,
+                "tbtMs": 115.5,
+                "cls": 0,
+                "siMs": 920.6,
+                "ttiMs": 3480,
+                "ttfbMs": 6,
+                "maxPotentialFidMs": 246,
+                "bootupMs": 640.5,
+                "mainThreadMs": 1476.8,
+                "renderBlockingMs": 0,
+                "totalBytes": 385828,
+                "requestCount": 27,
+                "documentBytes": 13519,
+                "scriptBytes": 169521,
+                "stylesheetBytes": 20944,
+                "fontBytes": 94328,
+                "imageBytes": 72492,
+                "unusedCssBytes": 0,
+                "unusedJsBytes": 30307
+              },
+              "lcpMin": 3130.3,
+              "lcpMax": 3243.8,
+              "lcpRunsMs": [
+                3130.3,
+                3175.5,
+                3200.9,
+                3159.4,
+                3243.8
+              ],
+              "fcpRunsMs": [
+                921.2,
+                914.3,
+                920.6,
+                915,
+                922.2
+              ],
+              "tbtRunsMs": [
+                86.5,
+                115.5,
+                116,
+                136.5,
+                92
+              ],
+              "clsRuns": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "/my-projects/9": {
+              "median": {
+                "perfScore": 91,
+                "a11yScore": 100,
+                "fcpMs": 922.8,
+                "lcpMs": 3162.1,
+                "tbtMs": 186.5,
+                "cls": 0,
+                "siMs": 922.8,
+                "ttiMs": 3346.2,
+                "ttfbMs": 6,
+                "maxPotentialFidMs": 252,
+                "bootupMs": 650.2,
+                "mainThreadMs": 1625.6,
+                "renderBlockingMs": 0,
+                "totalBytes": 344232,
+                "requestCount": 23,
+                "documentBytes": 16216,
+                "scriptBytes": 169521,
+                "stylesheetBytes": 20944,
+                "fontBytes": 94328,
+                "imageBytes": 30237,
+                "unusedCssBytes": 0,
+                "unusedJsBytes": 30673
+              },
+              "lcpMin": 2464,
+              "lcpMax": 3198.5,
+              "lcpRunsMs": [
+                2464,
+                3162.1,
+                2474.5,
+                3198.5,
+                3191.8
+              ],
+              "fcpRunsMs": [
+                1004,
+                916.3,
+                1002.8,
+                911.7,
+                922.8
+              ],
+              "tbtRunsMs": [
+                210,
+                186.5,
+                173.5,
+                184.7,
+                224
+              ],
+              "clsRuns": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "/my-projects/13": {
+              "median": {
+                "perfScore": 88,
+                "a11yScore": 100,
+                "fcpMs": 923.7,
+                "lcpMs": 2942.6,
+                "tbtMs": 225,
+                "cls": 0,
+                "siMs": 923.7,
+                "ttiMs": 3780.5,
+                "ttfbMs": 6,
+                "maxPotentialFidMs": 255,
+                "bootupMs": 697.5,
+                "mainThreadMs": 1814.6,
+                "renderBlockingMs": 0,
+                "totalBytes": 435905,
+                "requestCount": 25,
+                "documentBytes": 16945,
+                "scriptBytes": 169521,
+                "stylesheetBytes": 20944,
+                "fontBytes": 94328,
+                "imageBytes": 121181,
+                "unusedCssBytes": 0,
+                "unusedJsBytes": 30673
+              },
+              "lcpMin": 2838.8,
+              "lcpMax": 3657.5,
+              "lcpRunsMs": [
+                3657.5,
+                3574.1,
+                2942.6,
+                2838.8,
+                2867.9
+              ],
+              "fcpRunsMs": [
+                1036.8,
+                918,
+                988.5,
+                917.6,
+                923.7
+              ],
+              "tbtRunsMs": [
+                155.5,
+                225,
+                392.5,
+                267,
+                215
+              ],
+              "clsRuns": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "/#lab": {
+              "median": {
+                "perfScore": 87,
+                "a11yScore": 100,
+                "fcpMs": 933.3,
+                "lcpMs": 3255.5,
+                "tbtMs": 270.5,
+                "cls": 0,
+                "siMs": 2318.4,
+                "ttiMs": 3828.7,
+                "ttfbMs": 11,
+                "maxPotentialFidMs": 280,
+                "bootupMs": 907.8,
+                "mainThreadMs": 2709.4,
+                "renderBlockingMs": 0,
+                "totalBytes": 468927,
+                "requestCount": 31,
+                "documentBytes": 31340,
+                "scriptBytes": 183835,
+                "stylesheetBytes": 20944,
+                "fontBytes": 94328,
+                "imageBytes": 98647,
+                "unusedCssBytes": 0,
+                "unusedJsBytes": 28684
+              },
+              "lcpMin": 2413,
+              "lcpMax": 3382.9,
+              "lcpRunsMs": [
+                3368.5,
+                3382.9,
+                3255.5,
+                2738.4,
+                2413
+              ],
+              "fcpRunsMs": [
+                915,
+                933.3,
+                936.5,
+                918.7,
+                1057.5
+              ],
+              "tbtRunsMs": [
+                270.5,
+                878,
+                417.5,
+                269.5,
+                85
+              ],
+              "clsRuns": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          }
+        },
+        "tablet": {
+          "label": "Tablet (Slow 4G, 2x CPU, 768x1024)",
+          "routes": {
+            "/": {
+              "median": {
+                "perfScore": 77,
+                "a11yScore": 100,
+                "fcpMs": 944.7,
+                "lcpMs": 3533.8,
+                "tbtMs": 79.5,
+                "cls": 0,
+                "siMs": 1420.7,
+                "ttiMs": 3667.2,
+                "ttfbMs": 22,
+                "maxPotentialFidMs": 241,
+                "bootupMs": 396.6,
+                "mainThreadMs": 1275.5,
+                "renderBlockingMs": 0,
+                "totalBytes": 562690,
+                "requestCount": 20,
+                "documentBytes": 31340,
+                "scriptBytes": 168852,
+                "stylesheetBytes": 20944,
+                "fontBytes": 94328,
+                "imageBytes": 245692,
+                "unusedCssBytes": 0,
+                "unusedJsBytes": 54210
+              },
+              "lcpMin": 3168.8,
+              "lcpMax": 3622.9,
+              "lcpRunsMs": [
+                3168.8,
+                3533.8,
+                3622.9,
+                3516.2,
+                3552.2
+              ],
+              "fcpRunsMs": [
+                937.2,
+                916.5,
+                1040.5,
+                947.6,
+                944.7
+              ],
+              "tbtRunsMs": [
+                47,
+                30,
+                79.5,
+                394,
+                386.5
+              ],
+              "clsRuns": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "/my-projects": {
+              "median": {
+                "perfScore": 81,
+                "a11yScore": 100,
+                "fcpMs": 926.9,
+                "lcpMs": 3160.9,
+                "tbtMs": 49,
+                "cls": 0,
+                "siMs": 927.4,
+                "ttiMs": 3475.3,
+                "ttfbMs": 8,
+                "maxPotentialFidMs": 148,
+                "bootupMs": 596.7,
+                "mainThreadMs": 1217.6,
+                "renderBlockingMs": 0,
+                "totalBytes": 419628,
+                "requestCount": 33,
+                "documentBytes": 13519,
+                "scriptBytes": 169521,
+                "stylesheetBytes": 20944,
+                "fontBytes": 94328,
+                "imageBytes": 82453,
+                "unusedCssBytes": 0,
+                "unusedJsBytes": 30298
+              },
+              "lcpMin": 3063.9,
+              "lcpMax": 3228.7,
+              "lcpRunsMs": [
+                3063.9,
+                3228.7,
+                3147.3,
+                3160.9,
+                3189.1
+              ],
+              "fcpRunsMs": [
+                926.6,
+                962.5,
+                926.9,
+                921.3,
+                927.4
+              ],
+              "tbtRunsMs": [
+                81.5,
+                42.5,
+                70,
+                39.5,
+                49
+              ],
+              "clsRuns": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "/my-projects/9": {
+              "median": {
+                "perfScore": 81,
+                "a11yScore": 100,
+                "fcpMs": 927.3,
+                "lcpMs": 3264.4,
+                "tbtMs": 54.5,
+                "cls": 0,
+                "siMs": 927.3,
+                "ttiMs": 3531.1,
+                "ttfbMs": 8,
+                "maxPotentialFidMs": 137,
+                "bootupMs": 380.3,
+                "mainThreadMs": 1056.4,
+                "renderBlockingMs": 0,
+                "totalBytes": 416839,
+                "requestCount": 23,
+                "documentBytes": 16216,
+                "scriptBytes": 169521,
+                "stylesheetBytes": 20944,
+                "fontBytes": 94328,
+                "imageBytes": 102844,
+                "unusedCssBytes": 0,
+                "unusedJsBytes": 30665
+              },
+              "lcpMin": 3094.3,
+              "lcpMax": 3441,
+              "lcpRunsMs": [
+                3094.3,
+                3246.7,
+                3324.9,
+                3264.4,
+                3441
+              ],
+              "fcpRunsMs": [
+                941.6,
+                923.1,
+                925.3,
+                930.9,
+                927.3
+              ],
+              "tbtRunsMs": [
+                89.7,
+                33.5,
+                43.5,
+                54.5,
+                112.8
+              ],
+              "clsRuns": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          }
+        },
+        "desktop": {
+          "label": "Desktop (Preset: 40ms RTT, 10Mbps, 1x CPU, 1350x940)",
+          "routes": {
+            "/": {
+              "median": {
+                "perfScore": 100,
+                "a11yScore": 100,
+                "fcpMs": 276.3,
+                "lcpMs": 815.5,
+                "tbtMs": 33.5,
+                "cls": 0,
+                "siMs": 463.4,
+                "ttiMs": 822.4,
+                "ttfbMs": 12,
+                "maxPotentialFidMs": 89,
+                "bootupMs": 234.5,
+                "mainThreadMs": 689.6,
+                "renderBlockingMs": 0,
+                "totalBytes": 425294,
+                "requestCount": 21,
+                "documentBytes": 31340,
+                "scriptBytes": 168852,
+                "stylesheetBytes": 20944,
+                "fontBytes": 94328,
+                "imageBytes": 108296,
+                "unusedCssBytes": 0,
+                "unusedJsBytes": 54201
+              },
+              "lcpMin": 578.8,
+              "lcpMax": 870.9,
+              "lcpRunsMs": [
+                870.9,
+                834.9,
+                815.5,
+                578.8,
+                758.4
+              ],
+              "fcpRunsMs": [
+                290.8,
+                266.8,
+                276.3,
+                265.9,
+                291.4
+              ],
+              "tbtRunsMs": [
+                59,
+                101,
+                33.5,
+                23.6,
+                2.5
+              ],
+              "clsRuns": [
+                0,
+                0,
+                0.0002,
+                0,
+                0
+              ]
+            },
+            "/my-projects": {
+              "median": {
+                "perfScore": 99,
+                "a11yScore": 100,
+                "fcpMs": 291.6,
+                "lcpMs": 813.2,
+                "tbtMs": 83,
+                "cls": 0,
+                "siMs": 597.2,
+                "ttiMs": 871.1,
+                "ttfbMs": 21,
+                "maxPotentialFidMs": 148,
+                "bootupMs": 407,
+                "mainThreadMs": 1121.1,
+                "renderBlockingMs": 0,
+                "totalBytes": 408772,
+                "requestCount": 35,
+                "documentBytes": 13519,
+                "scriptBytes": 169521,
+                "stylesheetBytes": 20944,
+                "fontBytes": 94328,
+                "imageBytes": 59625,
+                "unusedCssBytes": 0,
+                "unusedJsBytes": 30298
+              },
+              "lcpMin": 743.6,
+              "lcpMax": 899.4,
+              "lcpRunsMs": [
+                857.4,
+                743.6,
+                899.4,
+                813.2,
+                762.4
+              ],
+              "fcpRunsMs": [
+                297,
+                267.7,
+                300.3,
+                291.6,
+                281.6
+              ],
+              "tbtRunsMs": [
+                83,
+                22,
+                135,
+                58.5,
+                130
+              ],
+              "clsRuns": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "/my-projects/9": {
+              "median": {
+                "perfScore": 100,
+                "a11yScore": 100,
+                "fcpMs": 274.1,
+                "lcpMs": 670.6,
+                "tbtMs": 7.5,
+                "cls": 0,
+                "siMs": 306.2,
+                "ttiMs": 729.4,
+                "ttfbMs": 7,
+                "maxPotentialFidMs": 64,
+                "bootupMs": 146.4,
+                "mainThreadMs": 454.2,
+                "renderBlockingMs": 0,
+                "totalBytes": 344809,
+                "requestCount": 23,
+                "documentBytes": 16216,
+                "scriptBytes": 169521,
+                "stylesheetBytes": 20944,
+                "fontBytes": 94328,
+                "imageBytes": 30814,
+                "unusedCssBytes": 0,
+                "unusedJsBytes": 30673
+              },
+              "lcpMin": 574.1,
+              "lcpMax": 970.6,
+              "lcpRunsMs": [
+                970.6,
+                670.6,
+                717.4,
+                669.2,
+                574.1
+              ],
+              "fcpRunsMs": [
+                313.1,
+                259.1,
+                274.9,
+                259.5,
+                274.1
+              ],
+              "tbtRunsMs": [
+                198,
+                6,
+                7.5,
+                18,
+                7
+              ],
+              "clsRuns": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "/my-projects/13": {
+              "median": {
+                "perfScore": 100,
+                "a11yScore": 100,
+                "fcpMs": 265.8,
+                "lcpMs": 673.2,
+                "tbtMs": 3,
+                "cls": 0,
+                "siMs": 339.6,
+                "ttiMs": 798.7,
+                "ttfbMs": 7,
+                "maxPotentialFidMs": 56,
+                "bootupMs": 148.3,
+                "mainThreadMs": 444.7,
+                "renderBlockingMs": 0,
+                "totalBytes": 425559,
+                "requestCount": 25,
+                "documentBytes": 16945,
+                "scriptBytes": 169521,
+                "stylesheetBytes": 20944,
+                "fontBytes": 94328,
+                "imageBytes": 110835,
+                "unusedCssBytes": 0,
+                "unusedJsBytes": 30673
+              },
+              "lcpMin": 610.2,
+              "lcpMax": 784.8,
+              "lcpRunsMs": [
+                655.6,
+                610.2,
+                784,
+                673.2,
+                784.8
+              ],
+              "fcpRunsMs": [
+                265.8,
+                265.9,
+                265.3,
+                275.9,
+                262.5
+              ],
+              "tbtRunsMs": [
+                1,
+                2,
+                8,
+                3,
+                42
+              ],
+              "clsRuns": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "/#lab": {
+              "median": {
+                "perfScore": 99,
+                "a11yScore": 100,
+                "fcpMs": 303.4,
+                "lcpMs": 782.2,
+                "tbtMs": 39.5,
+                "cls": 0,
+                "siMs": 885.4,
+                "ttiMs": 827.3,
+                "ttfbMs": 11,
+                "maxPotentialFidMs": 108,
+                "bootupMs": 295.2,
+                "mainThreadMs": 1010.5,
+                "renderBlockingMs": 0,
+                "totalBytes": 484550,
+                "requestCount": 32,
+                "documentBytes": 31340,
+                "scriptBytes": 183835,
+                "stylesheetBytes": 20944,
+                "fontBytes": 94328,
+                "imageBytes": 114289,
+                "unusedCssBytes": 0,
+                "unusedJsBytes": 28684
+              },
+              "lcpMin": 593.4,
+              "lcpMax": 895.2,
+              "lcpRunsMs": [
+                782.2,
+                593.4,
+                623.7,
+                839.7,
+                895.2
+              ],
+              "fcpRunsMs": [
+                303.4,
+                280.5,
+                332.5,
+                358.3,
+                294.4
+              ],
+              "tbtRunsMs": [
+                39.5,
+                18.5,
+                25.5,
+                64.5,
+                155
+              ],
+              "clsRuns": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          }
+        }
+      }
+    },
+    "after": {
+      "timestamp": "2026-12-25T22:37:29.696Z",
+      "commit": "ad3699d53ce38c1c079d30ce33ea48bcf6f390e2",
+      "host": {
+        "cpus": 4,
+        "cpuModel": "Intel(R) Core(TM) i5-6300U CPU @ 2.40GHz",
+        "totalMemMb": 15383,
+        "loadBefore": [
+          0.96,
+          1.16,
+          1.61
+        ],
+        "loadAfter": [
+          1.92,
+          1.55,
+          1.59
+        ],
+        "freeMemBeforeMb": 4687,
+        "freeMemAfterMb": 4574
+      },
+      "profiles": {
+        "mobile": {
+          "label": "Mobile (Slow 4G, 4x CPU, 412x823)",
+          "routes": {
+            "/": {
+              "median": {
+                "perfScore": 93,
+                "a11yScore": 100,
+                "fcpMs": 928.6,
+                "lcpMs": 2744.6,
+                "tbtMs": 205,
+                "cls": 0,
+                "siMs": 1014.7,
+                "ttiMs": 3342.4,
+                "ttfbMs": 10,
+                "maxPotentialFidMs": 214,
+                "bootupMs": 552.5,
+                "mainThreadMs": 1589.2,
+                "renderBlockingMs": 0,
+                "totalBytes": 392791,
+                "requestCount": 19,
+                "documentBytes": 29636,
+                "scriptBytes": 168477,
+                "stylesheetBytes": 15439,
+                "fontBytes": 94328,
+                "imageBytes": 83377,
+                "unusedCssBytes": 0,
+                "unusedJsBytes": 55453
+              },
+              "lcpMin": 2477.9,
+              "lcpMax": 3478.5,
+              "lcpRunsMs": [
+                2477.9,
+                2745.1,
+                2744.6,
+                3478.5,
+                2649.8
+              ],
+              "fcpRunsMs": [
+                1001,
+                968.9,
+                925.5,
+                928.6,
+                916.5
+              ],
+              "tbtRunsMs": [
+                169,
+                211.5,
+                205,
+                214,
+                113.7
+              ],
+              "clsRuns": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "/my-projects": {
+              "median": {
+                "perfScore": 93,
+                "a11yScore": 100,
+                "fcpMs": 922.9,
+                "lcpMs": 3094,
+                "tbtMs": 83,
+                "cls": 0,
+                "siMs": 922.9,
+                "ttiMs": 3138.3,
+                "ttfbMs": 6,
+                "maxPotentialFidMs": 210,
+                "bootupMs": 537,
+                "mainThreadMs": 1186.9,
+                "renderBlockingMs": 0,
+                "totalBytes": 325166,
+                "requestCount": 19,
+                "documentBytes": 13510,
+                "scriptBytes": 162631,
+                "stylesheetBytes": 15439,
+                "fontBytes": 94328,
+                "imageBytes": 37724,
+                "unusedCssBytes": 0,
+                "unusedJsBytes": 55484
+              },
+              "lcpMin": 3091.9,
+              "lcpMax": 3103.4,
+              "lcpRunsMs": [
+                3093.1,
+                3094,
+                3103.4,
+                3100.2,
+                3091.9
+              ],
+              "fcpRunsMs": [
+                920.7,
+                924.7,
+                922.9,
+                927,
+                921.3
+              ],
+              "tbtRunsMs": [
+                83.5,
+                81,
+                89,
+                81,
+                83
+              ],
+              "clsRuns": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "/my-projects/9": {
+              "median": {
+                "perfScore": 97,
+                "a11yScore": 100,
+                "fcpMs": 920.7,
+                "lcpMs": 2284.1,
+                "tbtMs": 143.5,
+                "cls": 0,
+                "siMs": 920.7,
+                "ttiMs": 3244,
+                "ttfbMs": 6,
+                "maxPotentialFidMs": 222,
+                "bootupMs": 521.6,
+                "mainThreadMs": 1306.3,
+                "renderBlockingMs": 0,
+                "totalBytes": 319136,
+                "requestCount": 19,
+                "documentBytes": 16091,
+                "scriptBytes": 161507,
+                "stylesheetBytes": 15439,
+                "fontBytes": 94328,
+                "imageBytes": 30237,
+                "unusedCssBytes": 0,
+                "unusedJsBytes": 55919
+              },
+              "lcpMin": 2280.1,
+              "lcpMax": 2479.6,
+              "lcpRunsMs": [
+                2289.9,
+                2281,
+                2479.6,
+                2284.1,
+                2280.1
+              ],
+              "fcpRunsMs": [
+                970.3,
+                920.7,
+                917.7,
+                922.8,
+                920.1
+              ],
+              "tbtRunsMs": [
+                167.5,
+                138,
+                144.1,
+                143.5,
+                130
+              ],
+              "clsRuns": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "/my-projects/13": {
+              "median": {
+                "perfScore": 94,
+                "a11yScore": 100,
+                "fcpMs": 922.7,
+                "lcpMs": 2734,
+                "tbtMs": 151.5,
+                "cls": 0,
+                "siMs": 922.7,
+                "ttiMs": 3261.2,
+                "ttfbMs": 6,
+                "maxPotentialFidMs": 217,
+                "bootupMs": 487.9,
+                "mainThreadMs": 1238.9,
+                "renderBlockingMs": 0,
+                "totalBytes": 330279,
+                "requestCount": 17,
+                "documentBytes": 16857,
+                "scriptBytes": 161507,
+                "stylesheetBytes": 15439,
+                "fontBytes": 94328,
+                "imageBytes": 40614,
+                "unusedCssBytes": 0,
+                "unusedJsBytes": 55928
+              },
+              "lcpMin": 2672.5,
+              "lcpMax": 3269.2,
+              "lcpRunsMs": [
+                3269.2,
+                2672.5,
+                2700.1,
+                2734,
+                3267
+              ],
+              "fcpRunsMs": [
+                924.8,
+                915.7,
+                915.4,
+                922.7,
+                927.3
+              ],
+              "tbtRunsMs": [
+                215.8,
+                128.7,
+                151.5,
+                80.7,
+                195.8
+              ],
+              "clsRuns": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "/#lab": {
+              "median": {
+                "perfScore": 93,
+                "a11yScore": 100,
+                "fcpMs": 915.2,
+                "lcpMs": 2651.4,
+                "tbtMs": 207,
+                "cls": 0,
+                "siMs": 2069.1,
+                "ttiMs": 3719.1,
+                "ttfbMs": 9,
+                "maxPotentialFidMs": 222,
+                "bootupMs": 822.4,
+                "mainThreadMs": 2291,
+                "renderBlockingMs": 0,
+                "totalBytes": 451556,
+                "requestCount": 30,
+                "documentBytes": 29634,
+                "scriptBytes": 183451,
+                "stylesheetBytes": 15439,
+                "fontBytes": 94328,
+                "imageBytes": 88874,
+                "unusedCssBytes": 0,
+                "unusedJsBytes": 29936
+              },
+              "lcpMin": 2454,
+              "lcpMax": 3573.4,
+              "lcpRunsMs": [
+                2454,
+                3573.4,
+                2649.6,
+                2651.6,
+                2651.4
+              ],
+              "fcpRunsMs": [
+                936,
+                926.6,
+                914.1,
+                915.2,
+                915.1
+              ],
+              "tbtRunsMs": [
+                207,
+                436,
+                190.5,
+                202.5,
+                274
+              ],
+              "clsRuns": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          }
+        },
+        "tablet": {
+          "label": "Tablet (Slow 4G, 2x CPU, 768x1024)",
+          "routes": {
+            "/": {
+              "median": {
+                "perfScore": 80,
+                "a11yScore": 100,
+                "fcpMs": 924.7,
+                "lcpMs": 3544.2,
+                "tbtMs": 46.6,
+                "cls": 0,
+                "siMs": 939.7,
+                "ttiMs": 3579.8,
+                "ttfbMs": 8,
+                "maxPotentialFidMs": 120,
+                "bootupMs": 288.8,
+                "mainThreadMs": 898.2,
+                "renderBlockingMs": 0,
+                "totalBytes": 464669,
+                "requestCount": 19,
+                "documentBytes": 29636,
+                "scriptBytes": 168477,
+                "stylesheetBytes": 15439,
+                "fontBytes": 94328,
+                "imageBytes": 155255,
+                "unusedCssBytes": 0,
+                "unusedJsBytes": 55453
+              },
+              "lcpMin": 2882.6,
+              "lcpMax": 3567.6,
+              "lcpRunsMs": [
+                3285.3,
+                3567.6,
+                3544.2,
+                3544.7,
+                2882.6
+              ],
+              "fcpRunsMs": [
+                922.5,
+                927.7,
+                923,
+                924.7,
+                939.7
+              ],
+              "tbtRunsMs": [
+                53.5,
+                46.6,
+                27,
+                42.2,
+                79
+              ],
+              "clsRuns": [
+                0,
+                0,
+                0,
+                0,
+                0.0002
+              ]
+            },
+            "/my-projects": {
+              "median": {
+                "perfScore": 82,
+                "a11yScore": 100,
+                "fcpMs": 926.6,
+                "lcpMs": 3101.1,
+                "tbtMs": 37,
+                "cls": 0,
+                "siMs": 926.6,
+                "ttiMs": 3201.1,
+                "ttfbMs": 4,
+                "maxPotentialFidMs": 124,
+                "bootupMs": 324.5,
+                "mainThreadMs": 743.7,
+                "renderBlockingMs": 0,
+                "totalBytes": 359934,
+                "requestCount": 23,
+                "documentBytes": 13510,
+                "scriptBytes": 162631,
+                "stylesheetBytes": 15439,
+                "fontBytes": 94328,
+                "imageBytes": 72492,
+                "unusedCssBytes": 0,
+                "unusedJsBytes": 55416
+              },
+              "lcpMin": 2739.7,
+              "lcpMax": 3199.2,
+              "lcpRunsMs": [
+                3101.1,
+                3170.5,
+                3010,
+                2739.7,
+                3199.2
+              ],
+              "fcpRunsMs": [
+                926.8,
+                926.6,
+                929.4,
+                926.4,
+                925.4
+              ],
+              "tbtRunsMs": [
+                43,
+                37,
+                33,
+                24.5,
+                45
+              ],
+              "clsRuns": [
+                0,
+                0,
+                0.0008,
+                0,
+                0
+              ]
+            },
+            "/my-projects/9": {
+              "median": {
+                "perfScore": 83,
+                "a11yScore": 100,
+                "fcpMs": 922.4,
+                "lcpMs": 2917.5,
+                "tbtMs": 33.5,
+                "cls": 0,
+                "siMs": 922.4,
+                "ttiMs": 3288.5,
+                "ttfbMs": 6,
+                "maxPotentialFidMs": 117,
+                "bootupMs": 269.8,
+                "mainThreadMs": 669.3,
+                "renderBlockingMs": 0,
+                "totalBytes": 361750,
+                "requestCount": 19,
+                "documentBytes": 16091,
+                "scriptBytes": 161507,
+                "stylesheetBytes": 15439,
+                "fontBytes": 94328,
+                "imageBytes": 72851,
+                "unusedCssBytes": 0,
+                "unusedJsBytes": 55860
+              },
+              "lcpMin": 2431.8,
+              "lcpMax": 3184.5,
+              "lcpRunsMs": [
+                2431.8,
+                3184.5,
+                2909.7,
+                3176.6,
+                2917.5
+              ],
+              "fcpRunsMs": [
+                921.2,
+                923.7,
+                926.5,
+                920.3,
+                922.4
+              ],
+              "tbtRunsMs": [
+                26.5,
+                33.5,
+                33.5,
+                35,
+                42
+              ],
+              "clsRuns": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          }
+        },
+        "desktop": {
+          "label": "Desktop (Preset: 40ms RTT, 10Mbps, 1x CPU, 1350x940)",
+          "routes": {
+            "/": {
+              "median": {
+                "perfScore": 100,
+                "a11yScore": 100,
+                "fcpMs": 279.3,
+                "lcpMs": 742.4,
+                "tbtMs": 3.7,
+                "cls": 0,
+                "siMs": 394.5,
+                "ttiMs": 752.9,
+                "ttfbMs": 8,
+                "maxPotentialFidMs": 61,
+                "bootupMs": 152,
+                "mainThreadMs": 443.5,
+                "renderBlockingMs": 0,
+                "totalBytes": 388667,
+                "requestCount": 20,
+                "documentBytes": 29636,
+                "scriptBytes": 168477,
+                "stylesheetBytes": 15439,
+                "fontBytes": 94328,
+                "imageBytes": 79253,
+                "unusedCssBytes": 0,
+                "unusedJsBytes": 55453
+              },
+              "lcpMin": 721.6,
+              "lcpMax": 750.5,
+              "lcpRunsMs": [
+                721.6,
+                733.9,
+                745.6,
+                742.4,
+                750.5
+              ],
+              "fcpRunsMs": [
+                279.6,
+                270.6,
+                279.3,
+                276.1,
+                285.6
+              ],
+              "tbtRunsMs": [
+                6,
+                3.7,
+                1,
+                3,
+                8
+              ],
+              "clsRuns": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "/my-projects": {
+              "median": {
+                "perfScore": 100,
+                "a11yScore": 100,
+                "fcpMs": 267,
+                "lcpMs": 697.6,
+                "tbtMs": 5.5,
+                "cls": 0,
+                "siMs": 289.1,
+                "ttiMs": 701.6,
+                "ttfbMs": 5,
+                "maxPotentialFidMs": 61,
+                "bootupMs": 142.4,
+                "mainThreadMs": 377.5,
+                "renderBlockingMs": 0,
+                "totalBytes": 319824,
+                "requestCount": 23,
+                "documentBytes": 13510,
+                "scriptBytes": 162631,
+                "stylesheetBytes": 15439,
+                "fontBytes": 94328,
+                "imageBytes": 32382,
+                "unusedCssBytes": 0,
+                "unusedJsBytes": 55475
+              },
+              "lcpMin": 692,
+              "lcpMax": 739.3,
+              "lcpRunsMs": [
+                697.6,
+                718.5,
+                739.3,
+                695.3,
+                692
+              ],
+              "fcpRunsMs": [
+                268.4,
+                267,
+                277.5,
+                262.9,
+                262
+              ],
+              "tbtRunsMs": [
+                2.5,
+                14,
+                16.5,
+                5.5,
+                4.5
+              ],
+              "clsRuns": [
+                0,
+                0,
+                0,
+                0.0003,
+                0
+              ]
+            },
+            "/my-projects/9": {
+              "median": {
+                "perfScore": 100,
+                "a11yScore": 100,
+                "fcpMs": 265.8,
+                "lcpMs": 683.7,
+                "tbtMs": 3,
+                "cls": 0,
+                "siMs": 287,
+                "ttiMs": 717.7,
+                "ttfbMs": 6,
+                "maxPotentialFidMs": 56,
+                "bootupMs": 132.1,
+                "mainThreadMs": 335.3,
+                "renderBlockingMs": 0,
+                "totalBytes": 319713,
+                "requestCount": 19,
+                "documentBytes": 16091,
+                "scriptBytes": 161507,
+                "stylesheetBytes": 15439,
+                "fontBytes": 94328,
+                "imageBytes": 30814,
+                "unusedCssBytes": 0,
+                "unusedJsBytes": 55860
+              },
+              "lcpMin": 674.9,
+              "lcpMax": 703.8,
+              "lcpRunsMs": [
+                687.8,
+                674.9,
+                683.7,
+                703.8,
+                681.3
+              ],
+              "fcpRunsMs": [
+                271.2,
+                262.6,
+                265.8,
+                267.2,
+                259.6
+              ],
+              "tbtRunsMs": [
+                2,
+                3,
+                3.5,
+                6.5,
+                1
+              ],
+              "clsRuns": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "/my-projects/13": {
+              "median": {
+                "perfScore": 100,
+                "a11yScore": 100,
+                "fcpMs": 263.5,
+                "lcpMs": 691.2,
+                "tbtMs": 3,
+                "cls": 0,
+                "siMs": 264.8,
+                "ttiMs": 757.2,
+                "ttfbMs": 6,
+                "maxPotentialFidMs": 56,
+                "bootupMs": 133.6,
+                "mainThreadMs": 342.3,
+                "renderBlockingMs": 0,
+                "totalBytes": 400500,
+                "requestCount": 21,
+                "documentBytes": 16857,
+                "scriptBytes": 161507,
+                "stylesheetBytes": 15439,
+                "fontBytes": 94328,
+                "imageBytes": 110835,
+                "unusedCssBytes": 0,
+                "unusedJsBytes": 55860
+              },
+              "lcpMin": 680.6,
+              "lcpMax": 740.1,
+              "lcpRunsMs": [
+                691.2,
+                740.1,
+                700.3,
+                691.2,
+                680.6
+              ],
+              "fcpRunsMs": [
+                264.8,
+                262.7,
+                264.8,
+                263.5,
+                259.7
+              ],
+              "tbtRunsMs": [
+                2,
+                8,
+                6.5,
+                3,
+                0.5
+              ],
+              "clsRuns": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "/#lab": {
+              "median": {
+                "perfScore": 100,
+                "a11yScore": 100,
+                "fcpMs": 271,
+                "lcpMs": 718.6,
+                "tbtMs": 4,
+                "cls": 0,
+                "siMs": 711.3,
+                "ttiMs": 746.4,
+                "ttfbMs": 7,
+                "maxPotentialFidMs": 61,
+                "bootupMs": 203.7,
+                "mainThreadMs": 689.6,
+                "renderBlockingMs": 0,
+                "totalBytes": 441916,
+                "requestCount": 30,
+                "documentBytes": 29634,
+                "scriptBytes": 183451,
+                "stylesheetBytes": 15439,
+                "fontBytes": 94328,
+                "imageBytes": 79253,
+                "unusedCssBytes": 0,
+                "unusedJsBytes": 30072
+              },
+              "lcpMin": 689.9,
+              "lcpMax": 736.4,
+              "lcpRunsMs": [
+                724.4,
+                736.4,
+                718.6,
+                689.9,
+                717.2
+              ],
+              "fcpRunsMs": [
+                290.2,
+                265.6,
+                254.9,
+                271,
+                273.5
+              ],
+              "tbtRunsMs": [
+                1.5,
+                7.2,
+                8,
+                1,
+                4
+              ],
+              "clsRuns": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "playwright": {
+    "baseline": {
+      "timestamp": "2026-12-25T21:36:52.328Z",
+      "host": {
+        "cpus": 4,
+        "cpuModel": "Intel(R) Core(TM) i5-6300U CPU @ 2.40GHz",
+        "totalMemMb": 15383,
+        "loadBefore": [
+          4.02,
+          4.26,
+          3.65
+        ],
+        "loadAfter": [
+          5.19,
+          4.63,
+          3.83
+        ],
+        "freeMemBeforeMb": 4257,
+        "freeMemAfterMb": 3780
+      },
+      "coldWarm": {
+        "desktop": {
+          "/": {
+            "cold": {
+              "ttfbMs": 31.4,
+              "dclMs": 568.7,
+              "loadMs": 679.5,
+              "fcpMs": 604,
+              "lcpMs": 604,
+              "lcpEl": "img",
+              "cls": 0,
+              "transferBytes": 383743,
+              "scriptTransferBytes": 156573,
+              "styleTransferBytes": 145981,
+              "imgTransferBytes": 50329,
+              "cachedCount": 1,
+              "resourceCount": 18,
+              "hydratedMs": 976.4
+            },
+            "warm": {
+              "ttfbMs": 6.3,
+              "dclMs": 106.6,
+              "loadMs": 137,
+              "fcpMs": 228,
+              "lcpMs": 228,
+              "lcpEl": "img",
+              "cls": 0,
+              "transferBytes": 300,
+              "scriptTransferBytes": 0,
+              "styleTransferBytes": 0,
+              "imgTransferBytes": 0,
+              "cachedCount": 18,
+              "resourceCount": 18,
+              "hydratedMs": 452.8
+            }
+          },
+          "/my-projects": {
+            "cold": {
+              "ttfbMs": 21,
+              "dclMs": 254,
+              "loadMs": 382.8,
+              "fcpMs": 336,
+              "lcpMs": 416,
+              "lcpEl": "img",
+              "cls": 0,
+              "transferBytes": 378524,
+              "scriptTransferBytes": 157192,
+              "styleTransferBytes": 119843,
+              "imgTransferBytes": 50199,
+              "cachedCount": 1,
+              "resourceCount": 34,
+              "hydratedMs": 662.8
+            },
+            "warm": {
+              "ttfbMs": 3.8,
+              "dclMs": 34.7,
+              "loadMs": 99.1,
+              "fcpMs": 140,
+              "lcpMs": 140,
+              "lcpEl": "img",
+              "cls": 0,
+              "transferBytes": 38539,
+              "scriptTransferBytes": 0,
+              "styleTransferBytes": 0,
+              "imgTransferBytes": 0,
+              "cachedCount": 23,
+              "resourceCount": 34,
+              "hydratedMs": 372.6
+            }
+          },
+          "/my-projects/9": {
+            "cold": {
+              "ttfbMs": 9,
+              "dclMs": 297.2,
+              "loadMs": 397.1,
+              "fcpMs": 332,
+              "lcpMs": 332,
+              "lcpEl": "img",
+              "cls": 0,
+              "transferBytes": 307804,
+              "scriptTransferBytes": 157192,
+              "styleTransferBytes": 126428,
+              "imgTransferBytes": 0,
+              "cachedCount": 1,
+              "resourceCount": 19,
+              "hydratedMs": 674.6
+            },
+            "warm": {
+              "ttfbMs": 4.6,
+              "dclMs": 67.2,
+              "loadMs": 137.7,
+              "fcpMs": 196,
+              "lcpMs": 196,
+              "lcpEl": "img",
+              "cls": 0,
+              "transferBytes": 8736,
+              "scriptTransferBytes": 0,
+              "styleTransferBytes": 0,
+              "imgTransferBytes": 0,
+              "cachedCount": 16,
+              "resourceCount": 19,
+              "hydratedMs": 420.2
+            }
+          },
+          "/my-projects/13": {
+            "cold": {
+              "ttfbMs": 11.8,
+              "dclMs": 433.8,
+              "loadMs": 1210.5,
+              "fcpMs": 484,
+              "lcpMs": 1272,
+              "lcpEl": "img",
+              "cls": 0,
+              "transferBytes": 342456,
+              "scriptTransferBytes": 157192,
+              "styleTransferBytes": 129679,
+              "imgTransferBytes": 0,
+              "cachedCount": 1,
+              "resourceCount": 20,
+              "hydratedMs": 1483.9
+            },
+            "warm": {
+              "ttfbMs": 2.9,
+              "dclMs": 31.8,
+              "loadMs": 104.1,
+              "fcpMs": 96,
+              "lcpMs": 96,
+              "lcpEl": "img",
+              "cls": 0,
+              "transferBytes": 8736,
+              "scriptTransferBytes": 0,
+              "styleTransferBytes": 0,
+              "imgTransferBytes": 0,
+              "cachedCount": 17,
+              "resourceCount": 20,
+              "hydratedMs": 378.1
+            }
+          },
+          "/quick": {
+            "cold": {
+              "ttfbMs": 18.2,
+              "dclMs": 104.3,
+              "loadMs": 287.3,
+              "fcpMs": 260,
+              "lcpMs": 260,
+              "lcpEl": "h1",
+              "cls": 0,
+              "transferBytes": 270688,
+              "scriptTransferBytes": 144195,
+              "styleTransferBytes": 114821,
+              "imgTransferBytes": 0,
+              "cachedCount": 1,
+              "resourceCount": 13,
+              "hydratedMs": 559.8
+            },
+            "warm": {
+              "ttfbMs": 2.6,
+              "dclMs": 117,
+              "loadMs": 123.5,
+              "fcpMs": 180,
+              "lcpMs": 180,
+              "lcpEl": "h1",
+              "cls": 0,
+              "transferBytes": 300,
+              "scriptTransferBytes": 0,
+              "styleTransferBytes": 0,
+              "imgTransferBytes": 0,
+              "cachedCount": 13,
+              "resourceCount": 13,
+              "hydratedMs": 426.7
+            }
+          },
+          "/motion": {
+            "cold": {
+              "ttfbMs": 30.9,
+              "dclMs": 246.3,
+              "loadMs": 313.5,
+              "fcpMs": 272,
+              "lcpMs": 272,
+              "lcpEl": "h1",
+              "cls": 0,
+              "transferBytes": 276027,
+              "scriptTransferBytes": 150739,
+              "styleTransferBytes": 114821,
+              "imgTransferBytes": 0,
+              "cachedCount": 1,
+              "resourceCount": 14,
+              "hydratedMs": 584.7
+            },
+            "warm": {
+              "ttfbMs": 2.5,
+              "dclMs": 42.6,
+              "loadMs": 103.3,
+              "fcpMs": 136,
+              "lcpMs": 136,
+              "lcpEl": "h1",
+              "cls": 0,
+              "transferBytes": 300,
+              "scriptTransferBytes": 0,
+              "styleTransferBytes": 0,
+              "imgTransferBytes": 0,
+              "cachedCount": 14,
+              "resourceCount": 14,
+              "hydratedMs": 382.8
+            }
+          }
+        },
+        "tablet": {
+          "/": {
+            "cold": {
+              "ttfbMs": 10.1,
+              "dclMs": 560.4,
+              "loadMs": 578.4,
+              "fcpMs": 428,
+              "lcpMs": 568,
+              "lcpEl": "img",
+              "cls": 0,
+              "transferBytes": 339920,
+              "scriptTransferBytes": 156573,
+              "styleTransferBytes": 114821,
+              "imgTransferBytes": 37666,
+              "cachedCount": 1,
+              "resourceCount": 17,
+              "hydratedMs": 860
+            },
+            "warm": {
+              "ttfbMs": 3.5,
+              "dclMs": 271.4,
+              "loadMs": 273.9,
+              "fcpMs": 184,
+              "lcpMs": 184,
+              "lcpEl": "img",
+              "cls": 0,
+              "transferBytes": 300,
+              "scriptTransferBytes": 0,
+              "styleTransferBytes": 0,
+              "imgTransferBytes": 0,
+              "cachedCount": 17,
+              "resourceCount": 17,
+              "hydratedMs": 548.5
+            }
+          },
+          "/my-projects": {
+            "cold": {
+              "ttfbMs": 5.2,
+              "dclMs": 275.6,
+              "loadMs": 450.9,
+              "fcpMs": 316,
+              "lcpMs": 316,
+              "lcpEl": "img",
+              "cls": 0,
+              "transferBytes": 368564,
+              "scriptTransferBytes": 157192,
+              "styleTransferBytes": 119843,
+              "imgTransferBytes": 50199,
+              "cachedCount": 1,
+              "resourceCount": 32,
+              "hydratedMs": 727.7
+            },
+            "warm": {
+              "ttfbMs": 4.1,
+              "dclMs": 135.3,
+              "loadMs": 204.9,
+              "fcpMs": 156,
+              "lcpMs": 156,
+              "lcpEl": "img",
+              "cls": 0,
+              "transferBytes": 28579,
+              "scriptTransferBytes": 0,
+              "styleTransferBytes": 0,
+              "imgTransferBytes": 0,
+              "cachedCount": 23,
+              "resourceCount": 32,
+              "hydratedMs": 479.8
+            }
+          },
+          "/my-projects/9": {
+            "cold": {
+              "ttfbMs": 11.2,
+              "dclMs": 451.1,
+              "loadMs": 460.7,
+              "fcpMs": 328,
+              "lcpMs": 328,
+              "lcpEl": "img",
+              "cls": 0,
+              "transferBytes": 311395,
+              "scriptTransferBytes": 157192,
+              "styleTransferBytes": 121327,
+              "imgTransferBytes": 8692,
+              "cachedCount": 1,
+              "resourceCount": 20,
+              "hydratedMs": 741.6
+            },
+            "warm": {
+              "ttfbMs": 2.7,
+              "dclMs": 188.4,
+              "loadMs": 188.6,
+              "fcpMs": 160,
+              "lcpMs": 160,
+              "lcpEl": "img",
+              "cls": 0,
+              "transferBytes": 8736,
+              "scriptTransferBytes": 0,
+              "styleTransferBytes": 0,
+              "imgTransferBytes": 0,
+              "cachedCount": 17,
+              "resourceCount": 20,
+              "hydratedMs": 462.8
+            }
+          },
+          "/my-projects/13": {
+            "cold": {
+              "ttfbMs": 11.2,
+              "dclMs": 339.9,
+              "loadMs": 484.5,
+              "fcpMs": 316,
+              "lcpMs": 316,
+              "lcpEl": "img",
+              "cls": 0,
+              "transferBytes": 373427,
+              "scriptTransferBytes": 157192,
+              "styleTransferBytes": 123312,
+              "imgTransferBytes": 37338,
+              "cachedCount": 1,
+              "resourceCount": 21,
+              "hydratedMs": 767.9
+            },
+            "warm": {
+              "ttfbMs": 3.4,
+              "dclMs": 218.5,
+              "loadMs": 219.4,
+              "fcpMs": 192,
+              "lcpMs": 192,
+              "lcpEl": "img",
+              "cls": 0,
+              "transferBytes": 8736,
+              "scriptTransferBytes": 0,
+              "styleTransferBytes": 0,
+              "imgTransferBytes": 0,
+              "cachedCount": 18,
+              "resourceCount": 21,
+              "hydratedMs": 494.4
+            }
+          },
+          "/quick": {
+            "cold": {
+              "ttfbMs": 4.7,
+              "dclMs": 430.2,
+              "loadMs": 431.3,
+              "fcpMs": 312,
+              "lcpMs": 312,
+              "lcpEl": "p",
+              "cls": 0,
+              "transferBytes": 270688,
+              "scriptTransferBytes": 144195,
+              "styleTransferBytes": 114821,
+              "imgTransferBytes": 0,
+              "cachedCount": 1,
+              "resourceCount": 13,
+              "hydratedMs": 714.3
+            },
+            "warm": {
+              "ttfbMs": 3.4,
+              "dclMs": 48.3,
+              "loadMs": 175.5,
+              "fcpMs": 156,
+              "lcpMs": 156,
+              "lcpEl": "p",
+              "cls": 0,
+              "transferBytes": 300,
+              "scriptTransferBytes": 0,
+              "styleTransferBytes": 0,
+              "imgTransferBytes": 0,
+              "cachedCount": 13,
+              "resourceCount": 13,
+              "hydratedMs": 446.8
+            }
+          },
+          "/motion": {
+            "cold": {
+              "ttfbMs": 10.9,
+              "dclMs": 175.7,
+              "loadMs": 407.9,
+              "fcpMs": 288,
+              "lcpMs": 288,
+              "lcpEl": "h1",
+              "cls": 0,
+              "transferBytes": 276027,
+              "scriptTransferBytes": 150739,
+              "styleTransferBytes": 114821,
+              "imgTransferBytes": 0,
+              "cachedCount": 1,
+              "resourceCount": 14,
+              "hydratedMs": 685.5
+            },
+            "warm": {
+              "ttfbMs": 3.8,
+              "dclMs": 57.4,
+              "loadMs": 179.1,
+              "fcpMs": 156,
+              "lcpMs": 156,
+              "lcpEl": "h1",
+              "cls": 0,
+              "transferBytes": 300,
+              "scriptTransferBytes": 0,
+              "styleTransferBytes": 0,
+              "imgTransferBytes": 0,
+              "cachedCount": 14,
+              "resourceCount": 14,
+              "hydratedMs": 454.9
+            }
+          }
+        },
+        "mobile": {
+          "/": {
+            "cold": {
+              "ttfbMs": 11,
+              "dclMs": 1061.5,
+              "loadMs": 1070.4,
+              "fcpMs": 548,
+              "lcpMs": 548,
+              "lcpEl": "p.ld-thesis",
+              "cls": 0,
+              "transferBytes": 338436,
+              "scriptTransferBytes": 156573,
+              "styleTransferBytes": 114821,
+              "imgTransferBytes": 36182,
+              "cachedCount": 1,
+              "resourceCount": 17,
+              "hydratedMs": 1385
+            },
+            "warm": {
+              "ttfbMs": 3.9,
+              "dclMs": 464.1,
+              "loadMs": 553.2,
+              "fcpMs": 176,
+              "lcpMs": 408,
+              "lcpEl": "p.ld-thesis",
+              "cls": 0.0015,
+              "transferBytes": 300,
+              "scriptTransferBytes": 0,
+              "styleTransferBytes": 0,
+              "imgTransferBytes": 0,
+              "cachedCount": 17,
+              "resourceCount": 17,
+              "hydratedMs": 829.7
+            }
+          },
+          "/my-projects": {
+            "cold": {
+              "ttfbMs": 6.2,
+              "dclMs": 421.2,
+              "loadMs": 741.4,
+              "fcpMs": 240,
+              "lcpMs": 436,
+              "lcpEl": "img",
+              "cls": 0,
+              "transferBytes": 307487,
+              "scriptTransferBytes": 151242,
+              "styleTransferBytes": 119843,
+              "imgTransferBytes": 23351,
+              "cachedCount": 1,
+              "resourceCount": 18,
+              "hydratedMs": 1039.1
+            },
+            "warm": {
+              "ttfbMs": 2.9,
+              "dclMs": 334.8,
+              "loadMs": 384.7,
+              "fcpMs": 200,
+              "lcpMs": 200,
+              "lcpEl": "img",
+              "cls": 0,
+              "transferBytes": 16723,
+              "scriptTransferBytes": 5950,
+              "styleTransferBytes": 0,
+              "imgTransferBytes": 0,
+              "cachedCount": 18,
+              "resourceCount": 22,
+              "hydratedMs": 660.7
+            }
+          },
+          "/my-projects/9": {
+            "cold": {
+              "ttfbMs": 9.3,
+              "dclMs": 470.8,
+              "loadMs": 810.9,
+              "fcpMs": 268,
+              "lcpMs": 488,
+              "lcpEl": "img",
+              "cls": 0,
+              "transferBytes": 293369,
+              "scriptTransferBytes": 150145,
+              "styleTransferBytes": 119843,
+              "imgTransferBytes": 7054,
+              "cachedCount": 1,
+              "resourceCount": 17,
+              "hydratedMs": 1106.4
+            },
+            "warm": {
+              "ttfbMs": 4,
+              "dclMs": 407.8,
+              "loadMs": 408,
+              "fcpMs": 240,
+              "lcpMs": 240,
+              "lcpEl": "img",
+              "cls": 0,
+              "transferBytes": 8736,
+              "scriptTransferBytes": 0,
+              "styleTransferBytes": 0,
+              "imgTransferBytes": 0,
+              "cachedCount": 17,
+              "resourceCount": 20,
+              "hydratedMs": 696.7
+            }
+          },
+          "/my-projects/13": {
+            "cold": {
+              "ttfbMs": 6.4,
+              "dclMs": 987.2,
+              "loadMs": 988.1,
+              "fcpMs": 436,
+              "lcpMs": 436,
+              "lcpEl": "p.ld-thesis",
+              "cls": 0,
+              "transferBytes": 319538,
+              "scriptTransferBytes": 150145,
+              "styleTransferBytes": 121665,
+              "imgTransferBytes": 0,
+              "cachedCount": 1,
+              "resourceCount": 17,
+              "hydratedMs": 1299.5
+            },
+            "warm": {
+              "ttfbMs": 3.1,
+              "dclMs": 383.8,
+              "loadMs": 459.4,
+              "fcpMs": 196,
+              "lcpMs": 196,
+              "lcpEl": "p.ld-thesis",
+              "cls": 0,
+              "transferBytes": 8736,
+              "scriptTransferBytes": 0,
+              "styleTransferBytes": 0,
+              "imgTransferBytes": 0,
+              "cachedCount": 17,
+              "resourceCount": 20,
+              "hydratedMs": 743
+            }
+          },
+          "/quick": {
+            "cold": {
+              "ttfbMs": 19.4,
+              "dclMs": 792.5,
+              "loadMs": 794.4,
+              "fcpMs": 480,
+              "lcpMs": 480,
+              "lcpEl": "p",
+              "cls": 0,
+              "transferBytes": 270688,
+              "scriptTransferBytes": 144195,
+              "styleTransferBytes": 114821,
+              "imgTransferBytes": 0,
+              "cachedCount": 1,
+              "resourceCount": 13,
+              "hydratedMs": 1092.2
+            },
+            "warm": {
+              "ttfbMs": 4.9,
+              "dclMs": 394.4,
+              "loadMs": 396.2,
+              "fcpMs": 296,
+              "lcpMs": 296,
+              "lcpEl": "p",
+              "cls": 0,
+              "transferBytes": 300,
+              "scriptTransferBytes": 0,
+              "styleTransferBytes": 0,
+              "imgTransferBytes": 0,
+              "cachedCount": 13,
+              "resourceCount": 13,
+              "hydratedMs": 676.3
+            }
+          },
+          "/motion": {
+            "cold": {
+              "ttfbMs": 10.7,
+              "dclMs": 734.7,
+              "loadMs": 739.9,
+              "fcpMs": 400,
+              "lcpMs": 448,
+              "lcpEl": "img",
+              "cls": 0,
+              "transferBytes": 307726,
+              "scriptTransferBytes": 150739,
+              "styleTransferBytes": 114821,
+              "imgTransferBytes": 31699,
+              "cachedCount": 1,
+              "resourceCount": 18,
+              "hydratedMs": 1037.6
+            },
+            "warm": {
+              "ttfbMs": 8.9,
+              "dclMs": 418,
+              "loadMs": 467.6,
+              "fcpMs": 256,
+              "lcpMs": 256,
+              "lcpEl": "img",
+              "cls": 0,
+              "transferBytes": 300,
+              "scriptTransferBytes": 0,
+              "styleTransferBytes": 0,
+              "imgTransferBytes": 0,
+              "cachedCount": 18,
+              "resourceCount": 18,
+              "hydratedMs": 745.5
+            }
+          }
+        }
+      },
+      "navigation": {
+        "desktop": {
+          "home_to_projects": 277.9,
+          "projects_to_case9": 180.2,
+          "case9_to_next": 219.9,
+          "back_to_home": 639.1,
+          "home_to_quick": 1140.8,
+          "quick_to_motion": 1005.2
+        },
+        "tablet": {
+          "home_to_projects": 530,
+          "projects_to_case9": 233.1,
+          "case9_to_next": 290.2,
+          "back_to_home": 765.5,
+          "home_to_quick": 1210.8,
+          "quick_to_motion": 1051.1
+        },
+        "mobile": {
+          "home_to_projects": 813.7,
+          "projects_to_case9": 400.6,
+          "case9_to_next": 664,
+          "back_to_home": 952.2,
+          "home_to_quick": 1333.8,
+          "quick_to_motion": 1182.9
+        }
+      },
+      "interactions": {
+        "desktop": {
+          "nightToggleMs": 141.4,
+          "mobileBounce": null,
+          "labSnapOpenMs": 753.8,
+          "labSnapDragFrames": {
+            "count": 49,
+            "avgMs": 16.67,
+            "fps": 60,
+            "p95Ms": 16.7,
+            "maxMs": 16.8,
+            "jankOver20ms": 0
+          },
+          "labRaceOpenMs": 809.1,
+          "labRaceRuleClickMs": 106.5,
+          "labRaceAnimFrames": {
+            "count": 62,
+            "avgMs": 16.67,
+            "fps": 60,
+            "p95Ms": 16.8,
+            "maxMs": 16.8,
+            "jankOver20ms": 0
+          },
+          "projectsFilterClickMs": 96.7,
+          "projectsSearchMs": 48.5
+        },
+        "tablet": {
+          "nightToggleMs": 198.3,
+          "mobileBounce": null,
+          "labSnapOpenMs": 910.6,
+          "labSnapDragFrames": {
+            "count": 50,
+            "avgMs": 16.67,
+            "fps": 60,
+            "p95Ms": 16.7,
+            "maxMs": 16.8,
+            "jankOver20ms": 0
+          },
+          "labRaceOpenMs": 895.8,
+          "labRaceRuleClickMs": 129.9,
+          "labRaceAnimFrames": {
+            "count": 60,
+            "avgMs": 16.94,
+            "fps": 59,
+            "p95Ms": 16.8,
+            "maxMs": 33.4,
+            "jankOver20ms": 1
+          },
+          "projectsFilterClickMs": 136.3,
+          "projectsSearchMs": 48.1
+        },
+        "mobile": {
+          "nightToggleMs": 446.3,
+          "mobileBounce": {
+            "portraitShiftPx": 0,
+            "frames": {
+              "count": 28,
+              "avgMs": 16.67,
+              "fps": 60,
+              "p95Ms": 16.7,
+              "maxMs": 16.8,
+              "jankOver20ms": 0
+            }
+          },
+          "labSnapOpenMs": 1060,
+          "labSnapDragFrames": {
+            "count": 57,
+            "avgMs": 16.67,
+            "fps": 60,
+            "p95Ms": 16.7,
+            "maxMs": 16.8,
+            "jankOver20ms": 0
+          },
+          "labRaceOpenMs": 1072.4,
+          "labRaceRuleClickMs": 215.1,
+          "labRaceAnimFrames": {
+            "count": 42,
+            "avgMs": 24.6,
+            "fps": 40.6,
+            "p95Ms": 50,
+            "maxMs": 66.6,
+            "jankOver20ms": 15
+          },
+          "projectsFilterClickMs": 247.1,
+          "projectsSearchMs": 65
+        }
+      },
+      "screenshots": [
+        ".shots-tmp/bench/baseline/screenshots/desktop-home-hero.png",
+        ".shots-tmp/bench/baseline/screenshots/desktop-home-hero-dark.png",
+        ".shots-tmp/bench/baseline/screenshots/desktop-home-lab.png",
+        ".shots-tmp/bench/baseline/screenshots/desktop-projects.png",
+        ".shots-tmp/bench/baseline/screenshots/desktop-case-study-9.png",
+        ".shots-tmp/bench/baseline/screenshots/tablet-home-hero.png",
+        ".shots-tmp/bench/baseline/screenshots/mobile-home-hero.png",
+        ".shots-tmp/bench/baseline/screenshots/mobile-home-lab.png",
+        ".shots-tmp/bench/baseline/screenshots/mobile-projects.png"
+      ]
+    },
+    "after": {
+      "timestamp": "2026-12-25T22:22:29.234Z",
+      "host": {
+        "cpus": 4,
+        "cpuModel": "Intel(R) Core(TM) i5-6300U CPU @ 2.40GHz",
+        "totalMemMb": 15383,
+        "loadBefore": [
+          1.66,
+          1.2,
+          1.67
+        ],
+        "loadAfter": [
+          1.58,
+          1.28,
+          1.67
+        ],
+        "freeMemBeforeMb": 4869,
+        "freeMemAfterMb": 4697
+      },
+      "coldWarm": {
+        "desktop": {
+          "/": {
+            "cold": {
+              "ttfbMs": 19.5,
+              "dclMs": 302,
+              "loadMs": 413,
+              "fcpMs": 340,
+              "lcpMs": 340,
+              "lcpEl": "img",
+              "cls": 0,
+              "transferBytes": 351232,
+              "scriptTransferBytes": 155428,
+              "styleTransferBytes": 122803,
+              "imgTransferBytes": 43844,
+              "cachedCount": 1,
+              "resourceCount": 17,
+              "hydratedMs": 689.8
+            },
+            "warm": {
+              "ttfbMs": 4.4,
+              "dclMs": 63.6,
+              "loadMs": 150.6,
+              "fcpMs": 196,
+              "lcpMs": 196,
+              "lcpEl": "img",
+              "cls": 0,
+              "transferBytes": 300,
+              "scriptTransferBytes": 0,
+              "styleTransferBytes": 0,
+              "imgTransferBytes": 0,
+              "cachedCount": 17,
+              "resourceCount": 17,
+              "hydratedMs": 422.1
+            }
+          },
+          "/my-projects": {
+            "cold": {
+              "ttfbMs": 15.5,
+              "dclMs": 190.8,
+              "loadMs": 308.6,
+              "fcpMs": 276,
+              "lcpMs": 324,
+              "lcpEl": "img",
+              "cls": 0,
+              "transferBytes": 301641,
+              "scriptTransferBytes": 149582,
+              "styleTransferBytes": 113875,
+              "imgTransferBytes": 25142,
+              "cachedCount": 1,
+              "resourceCount": 22,
+              "hydratedMs": 580.9
+            },
+            "warm": {
+              "ttfbMs": 6.1,
+              "dclMs": 97.3,
+              "loadMs": 97.9,
+              "fcpMs": 132,
+              "lcpMs": 132,
+              "lcpEl": "img",
+              "cls": 0,
+              "transferBytes": 300,
+              "scriptTransferBytes": 0,
+              "styleTransferBytes": 0,
+              "imgTransferBytes": 0,
+              "cachedCount": 22,
+              "resourceCount": 22,
+              "hydratedMs": 367
+            }
+          },
+          "/my-projects/9": {
+            "cold": {
+              "ttfbMs": 24,
+              "dclMs": 174.5,
+              "loadMs": 257.8,
+              "fcpMs": 212,
+              "lcpMs": 212,
+              "lcpEl": "img",
+              "cls": 0,
+              "transferBytes": 286725,
+              "scriptTransferBytes": 148458,
+              "styleTransferBytes": 122644,
+              "imgTransferBytes": 0,
+              "cachedCount": 1,
+              "resourceCount": 15,
+              "hydratedMs": 531.1
+            },
+            "warm": {
+              "ttfbMs": 3.6,
+              "dclMs": 39.4,
+              "loadMs": 82.6,
+              "fcpMs": 112,
+              "lcpMs": 112,
+              "lcpEl": "img",
+              "cls": 0,
+              "transferBytes": 300,
+              "scriptTransferBytes": 0,
+              "styleTransferBytes": 0,
+              "imgTransferBytes": 0,
+              "cachedCount": 15,
+              "resourceCount": 15,
+              "hydratedMs": 359.5
+            }
+          },
+          "/my-projects/13": {
+            "cold": {
+              "ttfbMs": 17.7,
+              "dclMs": 166.8,
+              "loadMs": 255.5,
+              "fcpMs": 200,
+              "lcpMs": 200,
+              "lcpEl": "img",
+              "cls": 0,
+              "transferBytes": 321414,
+              "scriptTransferBytes": 148458,
+              "styleTransferBytes": 125895,
+              "imgTransferBytes": 0,
+              "cachedCount": 1,
+              "resourceCount": 16,
+              "hydratedMs": 538.9
+            },
+            "warm": {
+              "ttfbMs": 4.5,
+              "dclMs": 46.1,
+              "loadMs": 90.4,
+              "fcpMs": 128,
+              "lcpMs": 128,
+              "lcpEl": "img",
+              "cls": 0,
+              "transferBytes": 300,
+              "scriptTransferBytes": 0,
+              "styleTransferBytes": 0,
+              "imgTransferBytes": 0,
+              "cachedCount": 16,
+              "resourceCount": 16,
+              "hydratedMs": 369.6
+            }
+          },
+          "/quick": {
+            "cold": {
+              "ttfbMs": 18.5,
+              "dclMs": 173.2,
+              "loadMs": 236.3,
+              "fcpMs": 204,
+              "lcpMs": 204,
+              "lcpEl": "h1",
+              "cls": 0,
+              "transferBytes": 265135,
+              "scriptTransferBytes": 142499,
+              "styleTransferBytes": 111037,
+              "imgTransferBytes": 0,
+              "cachedCount": 1,
+              "resourceCount": 13,
+              "hydratedMs": 507.6
+            },
+            "warm": {
+              "ttfbMs": 3.5,
+              "dclMs": 38.7,
+              "loadMs": 86.7,
+              "fcpMs": 108,
+              "lcpMs": 108,
+              "lcpEl": "h1",
+              "cls": 0,
+              "transferBytes": 300,
+              "scriptTransferBytes": 0,
+              "styleTransferBytes": 0,
+              "imgTransferBytes": 0,
+              "cachedCount": 13,
+              "resourceCount": 13,
+              "hydratedMs": 357.4
+            }
+          },
+          "/motion": {
+            "cold": {
+              "ttfbMs": 16.5,
+              "dclMs": 144.5,
+              "loadMs": 271.2,
+              "fcpMs": 228,
+              "lcpMs": 228,
+              "lcpEl": "h1",
+              "cls": 0,
+              "transferBytes": 353058,
+              "scriptTransferBytes": 149075,
+              "styleTransferBytes": 144988,
+              "imgTransferBytes": 48595,
+              "cachedCount": 1,
+              "resourceCount": 18,
+              "hydratedMs": 543.4
+            },
+            "warm": {
+              "ttfbMs": 1.9,
+              "dclMs": 37.9,
+              "loadMs": 85.3,
+              "fcpMs": 120,
+              "lcpMs": 120,
+              "lcpEl": "h1",
+              "cls": 0,
+              "transferBytes": 300,
+              "scriptTransferBytes": 0,
+              "styleTransferBytes": 0,
+              "imgTransferBytes": 0,
+              "cachedCount": 18,
+              "resourceCount": 18,
+              "hydratedMs": 362.3
+            }
+          }
+        },
+        "tablet": {
+          "/": {
+            "cold": {
+              "ttfbMs": 6.9,
+              "dclMs": 481.3,
+              "loadMs": 504.5,
+              "fcpMs": 352,
+              "lcpMs": 352,
+              "lcpEl": "img",
+              "cls": 0,
+              "transferBytes": 312410,
+              "scriptTransferBytes": 155428,
+              "styleTransferBytes": 122803,
+              "imgTransferBytes": 5022,
+              "cachedCount": 1,
+              "resourceCount": 16,
+              "hydratedMs": 790.4
+            },
+            "warm": {
+              "ttfbMs": 5.2,
+              "dclMs": 182,
+              "loadMs": 351,
+              "fcpMs": 352,
+              "lcpMs": 352,
+              "lcpEl": "img",
+              "cls": 0,
+              "transferBytes": 300,
+              "scriptTransferBytes": 0,
+              "styleTransferBytes": 0,
+              "imgTransferBytes": 0,
+              "cachedCount": 16,
+              "resourceCount": 16,
+              "hydratedMs": 623.7
+            }
+          },
+          "/my-projects": {
+            "cold": {
+              "ttfbMs": 6,
+              "dclMs": 239.9,
+              "loadMs": 406.2,
+              "fcpMs": 280,
+              "lcpMs": 280,
+              "lcpEl": "img",
+              "cls": 0,
+              "transferBytes": 301641,
+              "scriptTransferBytes": 149582,
+              "styleTransferBytes": 113875,
+              "imgTransferBytes": 25142,
+              "cachedCount": 1,
+              "resourceCount": 22,
+              "hydratedMs": 685.2
+            },
+            "warm": {
+              "ttfbMs": 2.9,
+              "dclMs": 133.4,
+              "loadMs": 150.3,
+              "fcpMs": 240,
+              "lcpMs": 240,
+              "lcpEl": "img",
+              "cls": 0,
+              "transferBytes": 300,
+              "scriptTransferBytes": 0,
+              "styleTransferBytes": 0,
+              "imgTransferBytes": 0,
+              "cachedCount": 22,
+              "resourceCount": 22,
+              "hydratedMs": 466.2
+            }
+          },
+          "/my-projects/9": {
+            "cold": {
+              "ttfbMs": 5.4,
+              "dclMs": 387.2,
+              "loadMs": 388.7,
+              "fcpMs": 260,
+              "lcpMs": 260,
+              "lcpEl": "img",
+              "cls": 0,
+              "transferBytes": 290316,
+              "scriptTransferBytes": 148458,
+              "styleTransferBytes": 117543,
+              "imgTransferBytes": 8692,
+              "cachedCount": 1,
+              "resourceCount": 16,
+              "hydratedMs": 676
+            },
+            "warm": {
+              "ttfbMs": 5.9,
+              "dclMs": 52.8,
+              "loadMs": 158.9,
+              "fcpMs": 124,
+              "lcpMs": 124,
+              "lcpEl": "img",
+              "cls": 0,
+              "transferBytes": 300,
+              "scriptTransferBytes": 0,
+              "styleTransferBytes": 0,
+              "imgTransferBytes": 0,
+              "cachedCount": 16,
+              "resourceCount": 16,
+              "hydratedMs": 433.5
+            }
+          },
+          "/my-projects/13": {
+            "cold": {
+              "ttfbMs": 11.2,
+              "dclMs": 451.9,
+              "loadMs": 460.2,
+              "fcpMs": 272,
+              "lcpMs": 272,
+              "lcpEl": "img",
+              "cls": 0,
+              "transferBytes": 352385,
+              "scriptTransferBytes": 148458,
+              "styleTransferBytes": 119528,
+              "imgTransferBytes": 37338,
+              "cachedCount": 1,
+              "resourceCount": 17,
+              "hydratedMs": 739.9
+            },
+            "warm": {
+              "ttfbMs": 2.9,
+              "dclMs": 143.6,
+              "loadMs": 214.4,
+              "fcpMs": 212,
+              "lcpMs": 212,
+              "lcpEl": "img",
+              "cls": 0,
+              "transferBytes": 300,
+              "scriptTransferBytes": 0,
+              "styleTransferBytes": 0,
+              "imgTransferBytes": 0,
+              "cachedCount": 17,
+              "resourceCount": 17,
+              "hydratedMs": 486.1
+            }
+          },
+          "/quick": {
+            "cold": {
+              "ttfbMs": 5.6,
+              "dclMs": 167.7,
+              "loadMs": 371,
+              "fcpMs": 388,
+              "lcpMs": 388,
+              "lcpEl": "p",
+              "cls": 0,
+              "transferBytes": 265135,
+              "scriptTransferBytes": 142499,
+              "styleTransferBytes": 111037,
+              "imgTransferBytes": 0,
+              "cachedCount": 1,
+              "resourceCount": 13,
+              "hydratedMs": 649.5
+            },
+            "warm": {
+              "ttfbMs": 2.4,
+              "dclMs": 73.8,
+              "loadMs": 175.6,
+              "fcpMs": 200,
+              "lcpMs": 200,
+              "lcpEl": "p",
+              "cls": 0,
+              "transferBytes": 300,
+              "scriptTransferBytes": 0,
+              "styleTransferBytes": 0,
+              "imgTransferBytes": 0,
+              "cachedCount": 13,
+              "resourceCount": 13,
+              "hydratedMs": 451.5
+            }
+          },
+          "/motion": {
+            "cold": {
+              "ttfbMs": 6.9,
+              "dclMs": 260.1,
+              "loadMs": 403.4,
+              "fcpMs": 288,
+              "lcpMs": 288,
+              "lcpEl": "img",
+              "cls": 0,
+              "transferBytes": 302211,
+              "scriptTransferBytes": 149075,
+              "styleTransferBytes": 122818,
+              "imgTransferBytes": 19918,
+              "cachedCount": 1,
+              "resourceCount": 18,
+              "hydratedMs": 680.7
+            },
+            "warm": {
+              "ttfbMs": 2.8,
+              "dclMs": 78.4,
+              "loadMs": 182.9,
+              "fcpMs": 208,
+              "lcpMs": 208,
+              "lcpEl": "img",
+              "cls": 0,
+              "transferBytes": 300,
+              "scriptTransferBytes": 0,
+              "styleTransferBytes": 0,
+              "imgTransferBytes": 0,
+              "cachedCount": 18,
+              "resourceCount": 18,
+              "hydratedMs": 465.8
+            }
+          }
+        },
+        "mobile": {
+          "/": {
+            "cold": {
+              "ttfbMs": 8.3,
+              "dclMs": 777.7,
+              "loadMs": 828.3,
+              "fcpMs": 448,
+              "lcpMs": 448,
+              "lcpEl": "p.ld-thesis",
+              "cls": 0,
+              "transferBytes": 312410,
+              "scriptTransferBytes": 155428,
+              "styleTransferBytes": 111037,
+              "imgTransferBytes": 16788,
+              "cachedCount": 1,
+              "resourceCount": 16,
+              "hydratedMs": 1125.1
+            },
+            "warm": {
+              "ttfbMs": 3.2,
+              "dclMs": 424.2,
+              "loadMs": 458.6,
+              "fcpMs": 220,
+              "lcpMs": 220,
+              "lcpEl": "p.ld-thesis",
+              "cls": 0,
+              "transferBytes": 300,
+              "scriptTransferBytes": 0,
+              "styleTransferBytes": 0,
+              "imgTransferBytes": 0,
+              "cachedCount": 16,
+              "resourceCount": 16,
+              "hydratedMs": 744.9
+            }
+          },
+          "/my-projects": {
+            "cold": {
+              "ttfbMs": 4.9,
+              "dclMs": 606.2,
+              "loadMs": 626.9,
+              "fcpMs": 336,
+              "lcpMs": 336,
+              "lcpEl": "img",
+              "cls": 0,
+              "transferBytes": 287808,
+              "scriptTransferBytes": 149582,
+              "styleTransferBytes": 113875,
+              "imgTransferBytes": 11309,
+              "cachedCount": 1,
+              "resourceCount": 18,
+              "hydratedMs": 922.2
+            },
+            "warm": {
+              "ttfbMs": 2.1,
+              "dclMs": 284.4,
+              "loadMs": 287.1,
+              "fcpMs": 184,
+              "lcpMs": 184,
+              "lcpEl": "img",
+              "cls": 0,
+              "transferBytes": 300,
+              "scriptTransferBytes": 0,
+              "styleTransferBytes": 0,
+              "imgTransferBytes": 0,
+              "cachedCount": 18,
+              "resourceCount": 18,
+              "hydratedMs": 564.2
+            }
+          },
+          "/my-projects/9": {
+            "cold": {
+              "ttfbMs": 4.8,
+              "dclMs": 681.6,
+              "loadMs": 683.7,
+              "fcpMs": 336,
+              "lcpMs": 336,
+              "lcpEl": "img",
+              "cls": 0,
+              "transferBytes": 287194,
+              "scriptTransferBytes": 148458,
+              "styleTransferBytes": 116059,
+              "imgTransferBytes": 7054,
+              "cachedCount": 1,
+              "resourceCount": 16,
+              "hydratedMs": 972.3
+            },
+            "warm": {
+              "ttfbMs": 3.5,
+              "dclMs": 223.7,
+              "loadMs": 307.2,
+              "fcpMs": 200,
+              "lcpMs": 200,
+              "lcpEl": "img",
+              "cls": 0,
+              "transferBytes": 300,
+              "scriptTransferBytes": 0,
+              "styleTransferBytes": 0,
+              "imgTransferBytes": 0,
+              "cachedCount": 16,
+              "resourceCount": 16,
+              "hydratedMs": 581.6
+            }
+          },
+          "/my-projects/13": {
+            "cold": {
+              "ttfbMs": 8.6,
+              "dclMs": 675.6,
+              "loadMs": 678.3,
+              "fcpMs": 348,
+              "lcpMs": 348,
+              "lcpEl": "p.ld-thesis",
+              "cls": 0,
+              "transferBytes": 313400,
+              "scriptTransferBytes": 148458,
+              "styleTransferBytes": 117881,
+              "imgTransferBytes": 0,
+              "cachedCount": 1,
+              "resourceCount": 16,
+              "hydratedMs": 967.3
+            },
+            "warm": {
+              "ttfbMs": 5.7,
+              "dclMs": 308.2,
+              "loadMs": 321.7,
+              "fcpMs": 204,
+              "lcpMs": 204,
+              "lcpEl": "p.ld-thesis",
+              "cls": 0,
+              "transferBytes": 300,
+              "scriptTransferBytes": 0,
+              "styleTransferBytes": 0,
+              "imgTransferBytes": 0,
+              "cachedCount": 16,
+              "resourceCount": 16,
+              "hydratedMs": 596.3
+            }
+          },
+          "/quick": {
+            "cold": {
+              "ttfbMs": 9.6,
+              "dclMs": 582.9,
+              "loadMs": 584,
+              "fcpMs": 328,
+              "lcpMs": 328,
+              "lcpEl": "p",
+              "cls": 0,
+              "transferBytes": 265135,
+              "scriptTransferBytes": 142499,
+              "styleTransferBytes": 111037,
+              "imgTransferBytes": 0,
+              "cachedCount": 1,
+              "resourceCount": 13,
+              "hydratedMs": 881.5
+            },
+            "warm": {
+              "ttfbMs": 3.5,
+              "dclMs": 250.4,
+              "loadMs": 252,
+              "fcpMs": 208,
+              "lcpMs": 208,
+              "lcpEl": "p",
+              "cls": 0,
+              "transferBytes": 300,
+              "scriptTransferBytes": 0,
+              "styleTransferBytes": 0,
+              "imgTransferBytes": 0,
+              "cachedCount": 13,
+              "resourceCount": 13,
+              "hydratedMs": 534
+            }
+          },
+          "/motion": {
+            "cold": {
+              "ttfbMs": 4.7,
+              "dclMs": 656.3,
+              "loadMs": 658.5,
+              "fcpMs": 368,
+              "lcpMs": 368,
+              "lcpEl": "img",
+              "cls": 0,
+              "transferBytes": 302211,
+              "scriptTransferBytes": 149075,
+              "styleTransferBytes": 122818,
+              "imgTransferBytes": 19918,
+              "cachedCount": 1,
+              "resourceCount": 18,
+              "hydratedMs": 951.6
+            },
+            "warm": {
+              "ttfbMs": 2.8,
+              "dclMs": 203,
+              "loadMs": 306.7,
+              "fcpMs": 180,
+              "lcpMs": 180,
+              "lcpEl": "img",
+              "cls": 0,
+              "transferBytes": 300,
+              "scriptTransferBytes": 0,
+              "styleTransferBytes": 0,
+              "imgTransferBytes": 0,
+              "cachedCount": 18,
+              "resourceCount": 18,
+              "hydratedMs": 581.3
+            }
+          }
+        }
+      },
+      "navigation": {
+        "desktop": {
+          "home_to_projects": 269.7,
+          "projects_to_case9": 166.7,
+          "case9_to_next": 233,
+          "back_to_home": 334.9,
+          "home_to_quick": 1548.2,
+          "quick_to_motion": 1016.7
+        },
+        "tablet": {
+          "home_to_projects": 387.7,
+          "projects_to_case9": 233.4,
+          "case9_to_next": 268.1,
+          "back_to_home": 351.1,
+          "home_to_quick": 1131.1,
+          "quick_to_motion": 1050.3
+        },
+        "mobile": {
+          "home_to_projects": 663.7,
+          "projects_to_case9": 350.8,
+          "case9_to_next": 504.3,
+          "back_to_home": 960.9,
+          "home_to_quick": 1316.7,
+          "quick_to_motion": 1233.9
+        }
+      },
+      "interactions": {
+        "desktop": {
+          "nightToggleMs": 105,
+          "mobileBounce": null,
+          "labSnapOpenMs": 755.3,
+          "labSnapDragFrames": {
+            "count": 49,
+            "avgMs": 16.67,
+            "fps": 60,
+            "p95Ms": 16.7,
+            "maxMs": 16.8,
+            "jankOver20ms": 0
+          },
+          "labRaceOpenMs": 785.6,
+          "labRaceRuleClickMs": 99.2,
+          "labRaceAnimFrames": {
+            "count": 62,
+            "avgMs": 16.67,
+            "fps": 60,
+            "p95Ms": 16.8,
+            "maxMs": 16.8,
+            "jankOver20ms": 0
+          },
+          "projectsFilterClickMs": 98.9,
+          "projectsSearchMs": 48.5
+        },
+        "tablet": {
+          "nightToggleMs": 172.2,
+          "mobileBounce": null,
+          "labSnapOpenMs": 897.9,
+          "labSnapDragFrames": {
+            "count": 50,
+            "avgMs": 16.67,
+            "fps": 60,
+            "p95Ms": 16.7,
+            "maxMs": 16.8,
+            "jankOver20ms": 0
+          },
+          "labRaceOpenMs": 850.6,
+          "labRaceRuleClickMs": 109,
+          "labRaceAnimFrames": {
+            "count": 58,
+            "avgMs": 16.95,
+            "fps": 59,
+            "p95Ms": 16.8,
+            "maxMs": 33.3,
+            "jankOver20ms": 1
+          },
+          "projectsFilterClickMs": 131.6,
+          "projectsSearchMs": 48.3
+        },
+        "mobile": {
+          "nightToggleMs": 303.3,
+          "mobileBounce": {
+            "portraitShiftPx": 0,
+            "frames": {
+              "count": 26,
+              "avgMs": 16.67,
+              "fps": 60,
+              "p95Ms": 16.7,
+              "maxMs": 16.8,
+              "jankOver20ms": 0
+            }
+          },
+          "labSnapOpenMs": 936.7,
+          "labSnapDragFrames": {
+            "count": 55,
+            "avgMs": 16.66,
+            "fps": 60,
+            "p95Ms": 16.7,
+            "maxMs": 16.7,
+            "jankOver20ms": 0
+          },
+          "labRaceOpenMs": 983.7,
+          "labRaceRuleClickMs": 194.6,
+          "labRaceAnimFrames": {
+            "count": 60,
+            "avgMs": 18.05,
+            "fps": 55.4,
+            "p95Ms": 33.3,
+            "maxMs": 66.7,
+            "jankOver20ms": 3
+          },
+          "projectsFilterClickMs": 207.6,
+          "projectsSearchMs": 89.9
+        }
+      },
+      "screenshots": [
+        ".shots-tmp/bench/after/screenshots/desktop-home-hero.png",
+        ".shots-tmp/bench/after/screenshots/desktop-home-hero-dark.png",
+        ".shots-tmp/bench/after/screenshots/desktop-home-lab.png",
+        ".shots-tmp/bench/after/screenshots/desktop-projects.png",
+        ".shots-tmp/bench/after/screenshots/desktop-case-study-9.png",
+        ".shots-tmp/bench/after/screenshots/tablet-home-hero.png",
+        ".shots-tmp/bench/after/screenshots/mobile-home-hero.png",
+        ".shots-tmp/bench/after/screenshots/mobile-home-lab.png",
+        ".shots-tmp/bench/after/screenshots/mobile-projects.png"
+      ]
+    }
+  }
+}

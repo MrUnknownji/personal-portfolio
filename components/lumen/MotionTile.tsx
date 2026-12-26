@@ -34,6 +34,8 @@ export default function MotionTile({
               src={`https://i.ytimg.com/vi/${id}/hq720.jpg`}
               alt=""
               fill
+              preload={index === 0}
+              fetchPriority={index === 0 ? "high" : "low"}
               sizes="(max-width: 760px) 92vw, 46vw"
             />
             <span className="ld-film-play">Play film</span>

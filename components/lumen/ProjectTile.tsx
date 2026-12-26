@@ -1,10 +1,11 @@
+import { memo } from "react";
 import Image from "next/image";
-import Link from "next/link";
 import type { ProjectSummary } from "@/types/Project";
+import PrefetchLink from "./PrefetchLink";
 import { SoftLayers, softStyle } from "./Soft";
 
 /** A project in the index: the whole tile opens the case study. */
-export default function ProjectTile({
+const ProjectTile = memo(function ProjectTile({
   project,
   index,
 }: {
@@ -12,7 +13,7 @@ export default function ProjectTile({
   index: number;
 }) {
   return (
-    <Link
+    <PrefetchLink
       href={`/my-projects/${project.id}`}
       className="ld-tile-card ld-soft"
       style={softStyle("sheet")}
@@ -24,9 +25,10 @@ export default function ProjectTile({
           src={project.image}
           alt=""
           fill
-          sizes="(max-width: 700px) 92vw, 380px"
+          sizes="(max-width: 700px) 92vw, (max-width: 1120px) 44vw, 380px"
+          preload={index === 0}
           loading={index === 0 ? "eager" : "lazy"}
-          fetchPriority={index === 0 ? "high" : undefined}
+          fetchPriority={index === 0 ? "high" : "low"}
         />
       </span>
       <span className="ld-tile-copy">
@@ -38,6 +40,8 @@ export default function ProjectTile({
         <span className="ld-tile-text">{project.shortDescription}</span>
         <span className="ld-tile-stack">{project.technologies.slice(0, 4).join(" · ")}</span>
       </span>
-    </Link>
+    </PrefetchLink>
   );
-}
+});
+
+export default ProjectTile;
