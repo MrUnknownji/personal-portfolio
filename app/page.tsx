@@ -194,7 +194,8 @@ export default function Home() {
               alt="Portrait of Sandeep Kumar"
               width={960}
               height={1193}
-              loading="eager"
+              fetchPriority="low"
+              loading="lazy"
               decoding="async"
             />
           </picture>
@@ -207,7 +208,7 @@ export default function Home() {
       </section>
 
       {/* Work sits on the light table: the one dark band, so the screens carry the page. */}
-      <section id="work" className="ld-section ld-band ld-deferred" aria-labelledby="ld-work-title">
+      <section id="work" className="ld-section ld-band" aria-labelledby="ld-work-title">
         <div className="ld-wrap">
           <PinnedHead>
             <SectionHead sheet="02 · Work" id="ld-work-title" title="Work that holds up.">

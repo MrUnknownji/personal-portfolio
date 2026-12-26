@@ -35,6 +35,14 @@ describe("performance architecture invariants", () => {
     }
   });
 
+  it("defers below-fold mobile hero portrait while preloading desktop and tablet AVIF", () => {
+    const home = read("app/page.tsx");
+    expect(home).toMatch(/preload\(PORTRAIT\.avifSrc,[\s\S]*media:\s*"\(min-width: 600px\)"/);
+    expect(home).toMatch(/alt="Portrait of Sandeep Kumar"[\s\S]*fetchPriority="low"/);
+    expect(home).toMatch(/alt="Portrait of Sandeep Kumar"[\s\S]*loading="lazy"/);
+    expect(home).not.toMatch(/id="work"[^>]*ld-deferred/);
+  });
+
   it("never marks un-fingerprinted public images as immutable in next.config.mjs", () => {
     const config = read("next.config.mjs");
     expect(config).toContain('source: "/images/:path*"');

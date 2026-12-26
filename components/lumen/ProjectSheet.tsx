@@ -53,7 +53,7 @@ export default function ProjectSheet({
               src={still}
               alt={`${project.title} website`}
               fill
-              sizes="(max-width: 600px) 92vw, (max-width: 900px) 75vw, 700px"
+              sizes="(max-width: 600px) calc(100vw - 84px), (max-width: 900px) 75vw, 700px"
               fetchPriority="low"
             />
           ) : project.showcaseLoop ? (
@@ -67,7 +67,7 @@ export default function ProjectSheet({
               src={project.image}
               alt={`${project.title} interface`}
               fill
-              sizes="(max-width: 600px) 92vw, (max-width: 900px) 75vw, 700px"
+              sizes="(max-width: 600px) calc(100vw - 84px), (max-width: 900px) 75vw, 700px"
               fetchPriority="low"
             />
           )}

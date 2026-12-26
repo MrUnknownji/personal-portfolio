@@ -348,13 +348,33 @@ test("lazy tweak styles and alternate fonts still apply when selected", async ({
   await page.getByRole("button", { name: "Reset all" }).click();
 });
 
-test("portrait uses crisp responsive AVIF without layout shift on tablet", async ({
+test("portrait defers on narrow phones and preloads crisp AVIF on tablet and desktop", async ({
   page,
 }, testInfo) => {
-  test.skip(testInfo.project.name.includes("mobile"), "Tablet viewport check");
-  await page.setViewportSize({ width: 768, height: 1024 });
+  const isMobile = testInfo.project.name.includes("mobile");
+  if (!isMobile) await page.setViewportSize({ width: 768, height: 1024 });
   await page.goto("/");
+
   const portrait = page.locator(".ld-portrait img");
+  await expect(portrait).toHaveAttribute("loading", "lazy");
+  await expect(portrait).toHaveAttribute("fetchpriority", "low");
+
+  const preloadState = await page.evaluate(() => {
+    const link = document.head.querySelector<HTMLLinkElement>('link[rel="preload"][as="image"]');
+    return {
+      exists: Boolean(link),
+      media: link?.media ?? "",
+      matches: link?.media ? window.matchMedia(link.media).matches : true,
+      type: link?.type ?? "",
+      fetchPriority: link?.getAttribute("fetchpriority") ?? "",
+    };
+  });
+  expect(preloadState.exists).toBe(true);
+  expect(preloadState.type).toBe("image/avif");
+  expect(preloadState.fetchPriority).toBe("high");
+  expect(preloadState.matches).toBe(!isMobile);
+
+  await portrait.scrollIntoViewIfNeeded();
   await expect(portrait).toBeVisible();
   await expect
     .poll(() => portrait.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0))

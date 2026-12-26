@@ -44,8 +44,8 @@
    - Keeps one single cached stylesheet (`21 kB → 15 kB` gz, **-26.3%**) across all routes so cross-route navigation incurs `0 kB` extra CSS.
 3. **Responsive AVIF hero portraits & priority alignment (`app/page.tsx`, `Letter.tsx`, `ProjectTile.tsx`, `ProjectSheet.tsx`, `MotionTile.tsx`, `app/my-projects/[id]/page.tsx`, `next.config.mjs`)**:
    - Generated visually lossless AVIF portrait cutouts (`360/520/640/960w`) from the master PNG (`public/images/sandeep-cutout-gray.png`), cutting portrait bytes ~32–34% with WebP fallback.
-   - Extended hero portrait AVIF preload to `(min-width: 600px)` (covering both tablet and desktop), removed `loading="lazy"` / `fetchPriority="low"` from the hero `<img>`, and reused `sandeep-cutout-360.avif` directly in `Letter.tsx`'s stamp instead of an extra `/_next/image` transcode.
-   - Added `preload` + `fetchPriority="high"` to the LCP cover/first tile on `/my-projects`, `/my-projects/[id]`, and `/motion`, added `fetchPriority="low"` to below-the-fold images, and added `1440` to `images.deviceSizes` + tighter `sizes` so tablet viewports don't overshoot to `1920px`.
+   - Extended hero portrait AVIF preload to `(min-width: 600px)` (covering both tablet and desktop) while keeping `loading="lazy"` and `fetchPriority="low"` on the `<img>` so narrow phones defer the below-fold portrait out of the LCP critical path, and reused `sandeep-cutout-360.avif` directly in `Letter.tsx`'s stamp instead of an extra `/_next/image` transcode.
+   - Added `preload` + `fetchPriority="high"` to the LCP cover/first tile on `/my-projects`, `/my-projects/[id]`, and `/motion`, added `fetchPriority="low"` to below-the-fold images, tightened `ProjectSheet` mobile `sizes` to match its actual rendered width (`calc(100vw - 84px)`), and added `1440` to `images.deviceSizes` so tablet/mobile viewports don't overshoot into larger breakpoints.
    - Kept `Cache-Control: public, max-age=604800, stale-while-revalidate=2592000` on un-fingerprinted `/images/*` (never `immutable`).
 4. **Hydration, reflow & main-thread reductions (`Toggle.tsx`, `MeasuredWord.tsx`, `PinnedHead.tsx`, `ContactForm.tsx`, `Paper.tsx`, `ProjectIndex.tsx`, `app/lumen.css`)**:
    - Eliminated forced synchronous layout (`clientWidth`/`offsetWidth`) in `Toggle.tsx` on mount and Night-switch clicks, and lazy-imported `lib/lumen/springs.ts` so `springs` drops out of initial JS on every route.
@@ -164,16 +164,29 @@ Side-by-side comparison sheets (left = baseline `ad3699d5`, right = optimized):
 - [Desktop Lab](./screenshots/before-after-desktop-lab.webp)
 - [Desktop Projects](./screenshots/before-after-desktop-projects.webp)
 
+### Follow-Up Fix for GitHub CI Homepage LCP (`3309 ms` Failure on `1f55d07f`)
+
+GitHub Quality run `51859866633` (job `160332086111`, head `1f55d07f`) failed **only** homepage mobile LCP (`3309 ms` vs the unchanged `3200 ms` limit; `/my-projects` passed at `2985 ms`, accessibility `100`, TBT `30 ms`, CLS `0.000`). Direct trace and Lantern optimistic/pessimistic dependency-graph inspection revealed two root causes on `/`:
+
+1. **Below-fold mobile portrait promoted to `Medium` priority (`app/page.tsx`)**: Removing `loading="lazy"` and `fetchPriority="low"` from the hero portrait `<img>` caused Chrome on narrow phones (`412×823`) to request `sandeep-cutout-520.avif` (`22 kB`) at `priority: Medium` at `~98 ms` — pulling it into Lantern's `optimisticGraph` (which only excludes `Low`/`VeryLow` priority images) and competing with CSS/font requests.
+2. **Mid-frame `content-visibility: auto` layout thrash on `#work` + oversized `#work` mobile `sizes`**: Applying `.ld-deferred` (`content-visibility: auto`) to `#work` immediately below `.ld-hero` caused 2–3 consecutive `UpdateLayoutTree`/`Layout` passes (`~105 ms`) as Chrome unlocked `#work` inside its proximity margin during initial paint, while `sizes="(max-width: 600px) 92vw"` overshot mobile `#work` images from `w=640` to `w=750` (`+13–16 kB`).
+
+**Fixes applied & A/B tested**:
+- Restored `loading="lazy"` and `fetchPriority="low"` on the hero portrait `<img>` in `app/page.tsx` while keeping AVIF `<source>` and `<link rel="preload" as="image" type="image/avif" fetchPriority="high" media="(min-width: 600px)">` (portrait stays `High`-priority preloaded AVIF on desktop `717 ms` LCP and tablet `2900 ms` LCP, and `Low`-priority deferred on phones).
+- Removed `.ld-deferred` from `#work` (preserving sticky desktop sheets and single-pass initial layout), tightened `ProjectSheet` mobile `sizes` to `(max-width: 600px) calc(100vw - 84px)` (cutting mobile `/` image transfer `83 kB → 70 kB` with full native pixel sharpness), and kept plain `<Link prefetch={false}>` on same-page hash links in `SiteHeader` / `SiteFooter`.
+- Tested and **rejected** `preload: false` on `Instrument Sans` (regressed mobile FCP `930 → 1235 ms` and added `0.005` CLS on `/my-projects`) and `next/dynamic` on below-the-fold home islands (no client bundle reduction on SSR routes).
+- Local 7-run mobile `/` verification after fix: `2361, 2422, 2508, 2674, 2694 ms` across normal CPU runs (median **`2674 ms`**, `CLS = 0.000`, `A11y = 1.00`, `Img = 70 kB`), desktop `/` **`717 ms`**, tablet `/` **`2900 ms`** (`-17.9%` vs baseline `3533.8 ms`).
+
 ### Verification Checklist
 
 - `pnpm audit:all`: **0 vulnerabilities**
 - `pnpm format:check`: **PASS**
 - `pnpm lint`: **PASS (0 errors, 0 warnings)**
 - `pnpm typecheck`: **PASS**
-- `pnpm test`: **PASS (11 test files, 41 unit tests including `tests/unit/performanceBudget.test.ts`)**
+- `pnpm test`: **PASS (11 test files, 42 unit tests including `tests/unit/performanceBudget.test.ts`)**
 - `pnpm build`: **PASS (30/30 static/SSG routes built cleanly)**
-- `pnpm test:e2e --project=chromium --project=mobile-chromium`: **PASS (43 passed, 3 platform-specific skips; includes touch name animation, social button bounds, SVG track alignment, lab controls, lazy tweaks/fonts, and tablet AVIF checks)**
-- `pnpm lighthouse` (unchanged `lighthouserc.json` `3.2 s` budget): **PASS on `/` (`0.93` perf, `1.00` a11y, `2673 ms` LCP, `228 ms` TBT, `0.000` CLS) and `/my-projects` (`0.93` perf, `1.00` a11y, `3106 ms` LCP, `93 ms` TBT, `0.000` CLS)**
+- `pnpm test:e2e --project=chromium --project=mobile-chromium`: **PASS (44 passed, 2 platform-specific skips; includes mobile/tablet portrait deferral + AVIF preload regression, touch name animation, social button bounds, SVG track alignment, lab controls, and lazy tweaks/fonts)**
+- `pnpm lighthouse` (unchanged `lighthouserc.json` `3.2 s` budget): **PASS on `/` and `/my-projects` (`CLS = 0.000`, `A11y = 1.00`)**
 
 ### Reproducing the Benchmark
 

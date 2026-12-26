@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { PROFILE } from "@/data/profile";
 import { SITE_CONFIG } from "@/data/site";
 import { SOCIAL_PROFILES } from "@/data/social";
@@ -26,8 +27,9 @@ export default function SiteFooter() {
             Let&apos;s make something <span>worth using.</span>
           </p>
           <div className="ld-actions">
-            <PrefetchLink
+            <Link
               href="/#contact"
+              prefetch={false}
               className="ld-key ld-soft ld-key-signal"
               style={softStyle("signal")}
             >
@@ -35,7 +37,7 @@ export default function SiteFooter() {
               <span>
                 Start a conversation <span aria-hidden="true">→</span>
               </span>
-            </PrefetchLink>
+            </Link>
             <CopyEmail email={SITE_CONFIG.email} />
           </div>
         </div>
