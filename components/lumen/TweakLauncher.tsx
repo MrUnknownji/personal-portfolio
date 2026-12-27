@@ -48,6 +48,8 @@ export default function TweakLauncher() {
   const desiredOpenRef = useRef(false);
   const intentSeqRef = useRef(0);
   const prevPathRef = useRef(pathname);
+  const launchRef = useRef<HTMLButtonElement>(null);
+  const wasOpenRef = useRef(false);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -129,6 +131,17 @@ export default function TweakLauncher() {
       });
   };
 
+  useEffect(() => {
+    if (wasOpenRef.current && !open) {
+      const active = document.activeElement;
+      const panelEl = document.getElementById("ldt-panel");
+      if (!active || active === document.body || (panelEl && panelEl.contains(active))) {
+        launchRef.current?.focus();
+      }
+    }
+    wasOpenRef.current = open;
+  }, [open]);
+
   const handlersRef = useRef({ toggle, close });
   useEffect(() => {
     handlersRef.current = { toggle, close };
@@ -154,8 +167,10 @@ export default function TweakLauncher() {
   return (
     <>
       <button
+        ref={launchRef}
         type="button"
         className="ldt-launch"
+        aria-label={count > 0 ? `Tweaks (${count} changed)` : "Tweaks"}
         aria-expanded={open}
         aria-controls="ldt-panel"
         onPointerEnter={warmPanel}
@@ -170,7 +185,7 @@ export default function TweakLauncher() {
           <circle cx="15" cy="15" r="2" />
         </svg>
         <span>Tweaks</span>
-        {count > 0 && <b aria-label={`${count} changed`}>{count}</b>}
+        {count > 0 && <b aria-hidden="true">{count}</b>}
       </button>
       {Extras && <Extras />}
       {Panel && <Panel open={open} onClose={close} />}

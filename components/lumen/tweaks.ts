@@ -563,6 +563,13 @@ const luminance = ([r, g, b]: number[]) =>
 const toHex = (values: number[]) =>
   `#${values.map((v) => Math.round(v).toString(16).padStart(2, "0")).join("")}`;
 
+const contrastRatio = (a: number, b: number) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+const ON_ACCENT_DARK = "#15170f";
+const ON_ACCENT_LIGHT = "#fbfcf7";
+const ON_ACCENT_DARK_LUM = luminance(rgb(ON_ACCENT_DARK));
+const ON_ACCENT_LIGHT_LUM = luminance(rgb(ON_ACCENT_LIGHT));
+const DARK_SHEET_LUM = luminance(rgb("#262923"));
+
 /** The accent darkened (same hue) until it reads as text on light paper, about 5.5:1. */
 export function accentInk(hex: string) {
   const base = rgb(hex);
@@ -570,8 +577,25 @@ export function accentInk(hex: string) {
   while (k > 0.05 && luminance(base.map((v) => v * k)) > 0.11) k -= 0.01;
   return toHex(base.map((v) => v * k));
 }
-/** Dark text on a light accent, light text on a dark one. */
-export const onAccent = (hex: string) => (luminance(rgb(hex)) > 0.36 ? "#15170f" : "#fbfcf7");
+/** The accent lightened (mixed toward white) until it reads on dark surfaces, >= 4.5:1. */
+export function accentInkDark(hex: string) {
+  const base = rgb(hex);
+  if (contrastRatio(luminance(base), DARK_SHEET_LUM) >= 4.5) return hex.toLowerCase();
+  let t = 0;
+  let mixed = base;
+  while (t < 1 && contrastRatio(luminance(mixed.map(Math.round)), DARK_SHEET_LUM) < 4.6) {
+    t = Math.min(1, t + 0.01);
+    mixed = base.map((v) => v + (255 - v) * t);
+  }
+  return toHex(mixed);
+}
+/** Dark text on a light accent, light text on a dark one, maximizing WCAG contrast. */
+export const onAccent = (hex: string) => {
+  const lum = luminance(rgb(hex));
+  return contrastRatio(lum, ON_ACCENT_DARK_LUM) >= contrastRatio(lum, ON_ACCENT_LIGHT_LUM)
+    ? ON_ACCENT_DARK
+    : ON_ACCENT_LIGHT;
+};
 
 export type Compiled = { v: Record<string, string>; a: Record<string, string> };
 
@@ -593,6 +617,7 @@ export function compile(settings: Settings): Compiled {
       const hex = String(value);
       v["--ldt-accent"] = hex;
       v["--ldt-accent-ink"] = accentInk(hex);
+      v["--ldt-accent-ink-dark"] = accentInkDark(hex);
       v["--ldt-on-accent"] = onAccent(hex);
     }
   }

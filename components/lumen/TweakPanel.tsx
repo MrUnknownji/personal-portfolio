@@ -16,7 +16,7 @@ import {
   type RangeControl,
   type Settings,
 } from "./tweaks";
-import { primeAudio } from "./audioPrime";
+import { dropAudio, primeAudio } from "./audioPrime";
 import "./tweak-panel.css";
 
 /* ---------- Settings store: one snapshot shared by every subscriber ---------- */
@@ -192,10 +192,8 @@ function ChoiceField({
 }) {
   return (
     <fieldset className="ldt-field" data-changed={reset ? true : undefined}>
-      <div className="ldt-row">
-        <legend>{control.label}</legend>
-        {reset}
-      </div>
+      <legend>{control.label}</legend>
+      {reset}
       <div className="ldt-seg" data-count={control.options.length}>
         {control.options.map(([option, label]) => (
           <label key={option}>
@@ -260,7 +258,13 @@ function ColorPicker({ value, set }: { value: string; set: (hex: string) => void
 
   // Opened near the bottom of the panel: bring the whole picker into view inside the panel.
   useEffect(() => {
-    area.current?.parentElement?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    const reduced =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    area.current?.parentElement?.scrollIntoView({
+      block: "nearest",
+      behavior: reduced ? "auto" : "smooth",
+    });
   }, []);
 
   // A swatch, preset or reset changed the colour from outside: follow it.
@@ -278,7 +282,8 @@ function ColorPicker({ value, set }: { value: string; set: (hex: string) => void
     set(hex);
   };
   const fromPointer = (event: React.PointerEvent) => {
-    const box = area.current!.getBoundingClientRect();
+    const box = area.current?.getBoundingClientRect();
+    if (!box || !box.width || !box.height) return;
     commit({
       ...hsv,
       s: clamp01((event.clientX - box.left) / box.width),
@@ -394,9 +399,9 @@ function ColorField({
   const [custom, setCustom] = useState(false);
   const isSwatch = control.swatches.some(([hex]) => hex === value.toLowerCase());
   return (
-    <fieldset className="ldt-field" data-changed={reset ? true : undefined}>
-      <div className="ldt-row">
-        <legend>{control.label}</legend>
+    <fieldset className="ldt-field ldt-field-color" data-changed={reset ? true : undefined}>
+      <legend>{control.label}</legend>
+      <div className="ldt-field-meta">
         {reset}
         <code>{value}</code>
       </div>
@@ -460,6 +465,8 @@ function Play({ onStart }: { onStart: () => void }) {
                 const { play } = await import("./play");
                 onStart();
                 await play(toy.id);
+              } catch {
+                if (toy.id === "party") dropAudio();
               } finally {
                 setBusy(false);
               }
@@ -487,6 +494,7 @@ export default function TweakPanel({ open, onClose }: { open: boolean; onClose: 
   const theme = useSyncExternalStore(subscribeTheme, readTheme, () => "system");
   const changedCount = CONTROLS.filter((control) => isChanged(control, values)).length;
   const panel = useRef<HTMLElement>(null);
+  const pasteBtn = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (open) panel.current?.focus();
@@ -543,41 +551,47 @@ export default function TweakPanel({ open, onClose }: { open: boolean; onClose: 
             isChanged(control, values),
           ).length;
           return (
-            <details key={group.id} className="ldt-group" open={group.id === "colour"}>
-              <summary>
-                {group.title}
-                {groupChanged > 0 && <b>{groupChanged}</b>}
-                {groupChanged > 0 && (
-                  <button
-                    type="button"
-                    className="ldt-group-reset"
-                    onClick={(event) => {
-                      event.preventDefault();
-                      const next = { ...values };
-                      for (const control of group.controls)
-                        if (control.key !== "theme") next[control.key] = DEFAULTS[control.key];
-                      store.set(next);
-                    }}
-                  >
-                    Reset
-                  </button>
-                )}
-              </summary>
-              <div className="ldt-fields">
-                {group.controls.map((control) => (
-                  <Field
-                    key={control.key}
-                    control={control}
-                    value={
-                      control.key === "theme"
-                        ? theme
-                        : (values[control.key] ?? DEFAULTS[control.key])
-                    }
-                    set={(value) => setValue(control.key, value)}
-                  />
-                ))}
-              </div>
-            </details>
+            <div
+              key={group.id}
+              className="ldt-group-wrap"
+              data-changed={groupChanged > 0 || undefined}
+            >
+              <details className="ldt-group" open={group.id === "colour"}>
+                <summary>
+                  {group.title}
+                  {groupChanged > 0 && <b>{groupChanged}</b>}
+                </summary>
+                <div className="ldt-fields">
+                  {group.controls.map((control) => (
+                    <Field
+                      key={control.key}
+                      control={control}
+                      value={
+                        control.key === "theme"
+                          ? theme
+                          : (values[control.key] ?? DEFAULTS[control.key])
+                      }
+                      set={(value) => setValue(control.key, value)}
+                    />
+                  ))}
+                </div>
+              </details>
+              {groupChanged > 0 && (
+                <button
+                  type="button"
+                  className="ldt-group-reset"
+                  aria-label={`Reset ${group.title}`}
+                  onClick={() => {
+                    const next = { ...values };
+                    for (const control of group.controls)
+                      if (control.key !== "theme") next[control.key] = DEFAULTS[control.key];
+                    store.set(next);
+                  }}
+                >
+                  Reset
+                </button>
+              )}
+            </div>
           );
         })}
       </div>
@@ -602,6 +616,7 @@ export default function TweakPanel({ open, onClose }: { open: boolean; onClose: 
                   setImporting(false);
                   setDraft("");
                   setNote("Settings applied");
+                  pasteBtn.current?.focus();
                 } catch {
                   setNote("That isn't valid JSON");
                 }
@@ -609,7 +624,13 @@ export default function TweakPanel({ open, onClose }: { open: boolean; onClose: 
             >
               Apply
             </button>
-            <button type="button" onClick={() => setImporting(false)}>
+            <button
+              type="button"
+              onClick={() => {
+                setImporting(false);
+                pasteBtn.current?.focus();
+              }}
+            >
               Cancel
             </button>
           </div>
@@ -630,7 +651,7 @@ export default function TweakPanel({ open, onClose }: { open: boolean; onClose: 
         >
           Copy
         </button>
-        <button type="button" onClick={() => setImporting((current) => !current)}>
+        <button ref={pasteBtn} type="button" onClick={() => setImporting((current) => !current)}>
           Paste
         </button>
         <button type="button" disabled={!changedCount} onClick={() => store.set({ ...DEFAULTS })}>

@@ -83,4 +83,39 @@ describe("performance architecture invariants", () => {
     expect(caseStudy).not.toContain("<video");
     expect(sheet).not.toContain("LoopVideo");
   });
+
+  it("caps imageSizes to 384 and includes a 960px deviceSize for tablet galleries", () => {
+    const config = read("next.config.mjs");
+    expect(config).toMatch(/deviceSizes:\s*\[[^\]]*\b960\b[^\]]*\]/);
+    expect(config).toMatch(/imageSizes:\s*\[384\]/);
+  });
+
+  it("uses the 760px two-column gallery breakpoint in case study image sizes", () => {
+    const caseStudy = read("app/my-projects/[id]/page.tsx");
+    expect(caseStudy).toMatch(/ld-shot-frame[\s\S]*sizes="[^"]*max-width:\s*760px[^"]*"/);
+  });
+
+  it("keeps PaperLayers on the client to avoid duplicating torn-edge polygons in RSC HTML", () => {
+    const paper = read("components/lumen/Paper.tsx");
+    expect(paper.trimStart().startsWith('"use client";')).toBe(true);
+  });
+
+  it("avoids preloading the home-only displayName font on secondary routes", () => {
+    const layout = read("app/layout.tsx");
+    expect(layout).toMatch(
+      /const displayName = localFont\(\{[\s\S]*?preload:\s*false[\s\S]*?\}\);/,
+    );
+  });
+
+  it("defers below-the-fold route prefetches via PrefetchLink on homepage sheets and BuildMap", () => {
+    const sheet = read("components/lumen/ProjectSheet.tsx");
+    const buildMap = read("components/lumen/BuildMap.tsx");
+    const home = read("app/page.tsx");
+    expect(sheet).toContain("PrefetchLink");
+    expect(sheet).not.toContain('from "next/link"');
+    expect(buildMap).toContain("PrefetchLink");
+    expect(buildMap).toMatch(/href="\/#lab"[^>]*prefetch=\{false\}/);
+    expect(home).toContain("PrefetchLink");
+    expect(home).not.toContain('from "next/link"');
+  });
 });

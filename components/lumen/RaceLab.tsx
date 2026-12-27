@@ -184,6 +184,7 @@ const Segmented = memo(function Segmented<T extends string>({
   onChange: (next: T) => void;
 }) {
   const index = options.findIndex((option) => option.id === value);
+  const labelId = `ld-seg-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const move = (event: KeyboardEvent, step: number) => {
     event.preventDefault();
@@ -193,13 +194,13 @@ const Segmented = memo(function Segmented<T extends string>({
   };
   return (
     <div className="ld-seg-field">
-      <span className="ld-anno" id={`ld-seg-${label}`}>
+      <span className="ld-anno" id={labelId}>
         {label}
       </span>
       <div
         className="ld-seg"
         role="radiogroup"
-        aria-labelledby={`ld-seg-${label}`}
+        aria-labelledby={labelId}
         style={{ "--i": index, "--n": options.length } as React.CSSProperties}
       >
         <span className="ld-seg-marker" aria-hidden="true" />
@@ -298,6 +299,8 @@ export default function RaceLab() {
   const trackWidth = useRef(0);
   const headRef = useRef<HTMLSpanElement>(null);
   const clockRef = useRef<HTMLSpanElement>(null);
+  const goRef = useRef<HTMLButtonElement>(null);
+  const wasRunningRef = useRef(false);
   const pktRefs = useRef<Map<string, HTMLSpanElement>>(new Map());
 
   const latency = useMemo(() => ({ A: SIGNALS[levels.A].ms, B: SIGNALS[levels.B].ms }), [levels]);
@@ -312,7 +315,7 @@ export default function RaceLab() {
   const resultRef = useRef(result);
   const packetsByIdRef = useRef(packetsById);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     wiresRef.current = wires;
     resultRef.current = result;
     packetsByIdRef.current = packetsById;
@@ -444,6 +447,19 @@ export default function RaceLab() {
     if (started && liveTime.current >= 0) paintContinuous(liveTime.current);
   }, [milestone, started, vertical]);
 
+  // Restore focus to the run button if disabling it mid-run dropped focus to document.body.
+  useEffect(() => {
+    if (
+      wasRunningRef.current &&
+      !running &&
+      finished &&
+      (!document.activeElement || document.activeElement === document.body)
+    ) {
+      goRef.current?.focus();
+    }
+    wasRunningRef.current = running;
+  }, [running, finished]);
+
   return (
     <div className="ld-rl">
       <div className="ld-rl-controls">
@@ -555,6 +571,7 @@ export default function RaceLab() {
 
       <div className="ld-rl-run">
         <button
+          ref={goRef}
           type="button"
           className="ld-key ld-soft ld-key-signal ld-rl-go"
           style={softStyle("signal")}

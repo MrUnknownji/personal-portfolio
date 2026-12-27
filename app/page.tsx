@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { preload } from "react-dom";
 import BuildMap from "@/components/lumen/BuildMap";
 import ContactForm from "@/components/lumen/ContactForm";
@@ -7,12 +6,13 @@ import LabStudies from "@/components/lumen/LabStudies";
 import Letter from "@/components/lumen/Letter";
 import MeasuredWord from "@/components/lumen/MeasuredWord";
 import PinnedHead from "@/components/lumen/PinnedHead";
+import PrefetchLink from "@/components/lumen/PrefetchLink";
 import ProjectSheet, { sheetTimeline } from "@/components/lumen/ProjectSheet";
 import ReplySlip from "@/components/lumen/ReplySlip";
 import { SoftLayers, softStyle } from "@/components/lumen/Soft";
 import { profileRoles } from "@/data/sections";
 import { PROFILE } from "@/data/profile";
-import { selectedProjects, toProjectSummary } from "@/data/projects";
+import { selectedProjects } from "@/data/projects";
 import { SITE_CONFIG } from "@/data/site";
 import { SOCIAL_PROFILES } from "@/data/social";
 import { SITE_URL, absolute } from "@/lib/siteUrl";
@@ -33,7 +33,7 @@ const featured = selectedProjects
   });
 const evidence = selectedProjects
   .filter((project) => project.showcaseVariant || project.category === "Engineering")
-  .map(toProjectSummary);
+  .map(({ id, title, technologies }) => ({ id, title, technologies }));
 const current = PROFILE.experience.find((entry) => "current" in entry && entry.current);
 const studio = PROFILE.experience.find((entry) => entry.organization === "FrameRelay Studio");
 const PORTRAIT = {
@@ -263,9 +263,9 @@ export default function Home() {
                   </li>
                 ))}
               </ol>
-              <Link className="ld-link-strong" href="/my-projects">
+              <PrefetchLink className="ld-link-strong" href="/my-projects">
                 All {selectedProjects.length} projects <span aria-hidden="true">→</span>
-              </Link>
+              </PrefetchLink>
             </nav>
             <div className="ld-sheets">
               {featured.map((project, index) => (
@@ -278,9 +278,9 @@ export default function Home() {
               ))}
             </div>
           </div>
-          <Link className="ld-link-strong ld-more" href="/my-projects">
+          <PrefetchLink className="ld-link-strong ld-more" href="/my-projects">
             Browse all {selectedProjects.length} projects <span aria-hidden="true">→</span>
-          </Link>
+          </PrefetchLink>
         </div>
       </section>
 
@@ -354,10 +354,10 @@ export default function Home() {
             <h3 className="ld-subhead">What I bring</h3>
             <div className="ld-roles">
               {profileRoles.map((role) => (
-                <Link key={role.name} href={role.href} className="ld-role">
+                <PrefetchLink key={role.name} href={role.href} className="ld-role">
                   <strong>{role.name}</strong>
                   <span className="ld-anno">{role.detail.replace(/\s*[↗▣]$/, "")}</span>
-                </Link>
+                </PrefetchLink>
               ))}
             </div>
             <h3 className="ld-subhead">Skills</h3>
@@ -385,9 +385,9 @@ export default function Home() {
               <a className="ld-link-strong" href={PROFILE.resumePath} download>
                 Download résumé (PDF) <span aria-hidden="true">↓</span>
               </a>
-              <Link className="ld-link-strong" href="/quick">
+              <PrefetchLink className="ld-link-strong" href="/quick">
                 View 1-page profile <span aria-hidden="true">→</span>
-              </Link>
+              </PrefetchLink>
             </div>
           </div>
         </div>

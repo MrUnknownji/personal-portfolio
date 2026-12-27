@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { SoftLayers, softStyle } from "./Soft";
 
@@ -17,12 +17,20 @@ export default function MotionTile({
   index: number;
 }) {
   const [playing, setPlaying] = useState(false);
+  const iframeRef = useRef<HTMLIFrameElement>(null);
+
+  useEffect(() => {
+    if (playing) iframeRef.current?.focus();
+  }, [playing]);
+
   return (
     <article className="ld-film ld-soft" style={softStyle("sheet")}>
       <SoftLayers sheen={false} />
       <div className="ld-film-screen">
         {playing ? (
           <iframe
+            ref={iframeRef}
+            tabIndex={0}
             src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1`}
             title={title}
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"

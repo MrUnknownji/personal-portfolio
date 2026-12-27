@@ -14,6 +14,10 @@ type Stop = () => void | Promise<void>;
 type Extra = { label: string; pressed?: boolean; onToggle: (pressed: boolean) => void };
 
 let active: { stop: Stop } | null = null;
+let stopping: Promise<void> | null = null;
+let launchSeq = 0;
+let launching = 0;
+let pendingToy: string | null = null;
 let pills: HTMLDivElement | null = null;
 let watch = 0;
 
@@ -27,7 +31,18 @@ export const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: r
 /* ---------- Shared pieces ---------- */
 
 function onEscape(event: KeyboardEvent) {
-  if (event.key === "Escape" && active) void putBack();
+  if (event.key !== "Escape") return;
+  const panel = document.getElementById("ldt-panel");
+  if (panel && !panel.hidden) return;
+  if (active || launching > 0) void cancelAndStop(true);
+}
+
+function syncEscapeListener() {
+  if (active || pills || launching > 0) {
+    window.addEventListener("keydown", onEscape);
+  } else {
+    window.removeEventListener("keydown", onEscape);
+  }
 }
 
 /**
@@ -42,7 +57,7 @@ function showPill(label: string, extra?: Extra, more: HTMLElement[] = []) {
   main.type = "button";
   main.className = "ldp-pill";
   main.textContent = label;
-  main.addEventListener("click", () => void putBack());
+  main.addEventListener("click", () => void cancelAndStop(true));
   pills.append(main);
   if (extra) {
     const toggle = document.createElement("button");
@@ -59,21 +74,31 @@ function showPill(label: string, extra?: Extra, more: HTMLElement[] = []) {
   }
   pills.append(...more);
   host().append(pills);
-  window.addEventListener("keydown", onEscape);
+  syncEscapeListener();
   // Following a link swaps the page underneath; a toy never outlives the page it was played on.
   const path = location.pathname;
   window.clearInterval(watch);
   watch = window.setInterval(() => {
-    if (location.pathname !== path) void putBack();
+    if (location.pathname !== path) void cancelAndStop(false);
   }, 300);
   return main;
 }
 
-function hidePill() {
+function hidePill(restoreOnBody = false) {
+  const hadPills = Boolean(pills);
+  const hadFocus = Boolean(pills && pills.contains(document.activeElement));
   pills?.remove();
   pills = null;
   window.clearInterval(watch);
-  window.removeEventListener("keydown", onEscape);
+  syncEscapeListener();
+  if (
+    hadFocus ||
+    (hadPills &&
+      restoreOnBody &&
+      (!document.activeElement || document.activeElement === document.body))
+  ) {
+    document.querySelector<HTMLElement>(".ldt-launch")?.focus({ preventScroll: true });
+  }
 }
 
 /** A canvas over the whole viewport, sized for the screen's pixel density (capped for speed). */
@@ -1066,15 +1091,24 @@ async function quake() {
   root.classList.remove("ldp-quake");
 }
 
-async function party() {
+async function party(seq: number, isCancelled: () => boolean) {
   let club: Awaited<ReturnType<typeof import("./party").startParty>>;
   try {
     const { startParty } = await import("./party");
+    if (isCancelled()) {
+      if (seq === launchSeq || pendingToy !== "party") dropAudio();
+      return;
+    }
     club = await startParty();
   } catch (error) {
     // The track was started in the click; don't leave it streaming with no party around it.
-    dropAudio();
+    if (seq === launchSeq || pendingToy !== "party") dropAudio();
+    if (isCancelled()) return;
     throw error;
+  }
+  if (isCancelled()) {
+    await club.stop();
+    return;
   }
   active = { stop: club.stop };
   showPill(
@@ -1086,20 +1120,60 @@ async function party() {
 
 /* ---------- Entry points ---------- */
 
+async function stopActive(restoreOnBody = false) {
+  while (stopping || active) {
+    if (stopping) {
+      await stopping;
+      continue;
+    }
+    const current = active;
+    active = null;
+    hidePill(restoreOnBody);
+    if (!current) break;
+    const task = Promise.resolve(current.stop()).finally(() => {
+      if (stopping === task) stopping = null;
+    });
+    stopping = task;
+    await task;
+  }
+}
+
+async function cancelAndStop(restoreOnBody = false) {
+  launchSeq++;
+  pendingToy = null;
+  dropAudio();
+  await stopActive(restoreOnBody);
+}
+
 export async function putBack() {
-  const current = active;
-  active = null;
-  hidePill();
-  if (current) await current.stop();
+  await cancelAndStop(false);
 }
 
 export async function play(name: string) {
-  await putBack();
-  if (name === "gravity") await gravity();
-  else if (name === "float") await zeroG();
-  else if (name === "snap") await snap();
-  else if (name === "burn") await burn();
-  else if (name === "quake") await quake();
-  else if (name === "party") await party();
-  pills?.querySelector<HTMLButtonElement>(".ldp-pill")?.focus({ preventScroll: true });
+  const seq = ++launchSeq;
+  const startPath = location.pathname;
+  pendingToy = name;
+  launching++;
+  syncEscapeListener();
+  const isCancelled = () => seq !== launchSeq || location.pathname !== startPath;
+  try {
+    await stopActive(false);
+    if (isCancelled()) {
+      if (name === "party" && (seq === launchSeq || pendingToy !== "party")) dropAudio();
+      return;
+    }
+    if (name === "gravity") await gravity();
+    else if (name === "float") await zeroG();
+    else if (name === "snap") await snap();
+    else if (name === "burn") await burn();
+    else if (name === "quake") await quake();
+    else if (name === "party") await party(seq, isCancelled);
+    if (!isCancelled()) {
+      pills?.querySelector<HTMLButtonElement>(".ldp-pill")?.focus({ preventScroll: true });
+    }
+  } finally {
+    if (seq === launchSeq) pendingToy = null;
+    launching--;
+    syncEscapeListener();
+  }
 }

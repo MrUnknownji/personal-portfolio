@@ -652,3 +652,120 @@ test("toys reach the whole site and put it back exactly", async ({ page }, testI
     await expect(page.locator("html")).toHaveAttribute("style", /--ldt-accent:\s*#7fe3b4/);
   }
 });
+
+test("accessibility and focus restoration cover RaceLab, modified TweakPanel, and ProjectIndex", async ({
+  page,
+}) => {
+  await page.goto("/", { waitUntil: "networkidle" });
+
+  // RaceLab segmented radiogroups resolve valid slugified aria-labelledby IDs.
+  await page.getByRole("button", { name: "Two bids, one price" }).click();
+  await expect(page.getByRole("radiogroup", { name: "Server rule" })).toBeVisible();
+  await expect(page.getByRole("radiogroup", { name: "Network trouble" })).toBeVisible();
+
+  // Modified TweakPanel has zero Axe violations (no nested-interactive) and restores focus on Escape.
+  const launch = page.getByRole("button", { name: /Tweaks/ });
+  await launch.click();
+  await expect(page.locator("#ldt-panel")).toBeVisible();
+  await page.locator("#ldt-panel .ldt-swatches label").nth(2).click();
+  await expect(page.getByRole("button", { name: "Reset Colour" })).toBeVisible();
+  await expect(page.getByRole("group", { name: "Accent" })).toBeVisible();
+
+  const axe = await new AxeBuilder({ page }).include("#ldt-panel").analyze();
+  expect(axe.violations).toEqual([]);
+
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#ldt-panel")).toBeHidden();
+  await expect(launch).toBeFocused();
+
+  // ProjectIndex Clear filters restores focus to #ld-project-search instead of dropping to body.
+  await page.goto("/my-projects", { waitUntil: "networkidle" });
+  const search = page.locator("#ld-project-search");
+  await search.fill("zzzzz-no-matching-project");
+  const clearBtn = page.getByRole("button", { name: "Clear filters" });
+  await expect(clearBtn).toBeVisible();
+  await clearBtn.click();
+  await expect(search).toBeFocused();
+});
+
+test("dark custom accent preserves Night switch contrast and offline Party click stays clean", async ({
+  page,
+}) => {
+  const pageErrors: string[] = [];
+  await page.addInitScript(() => {
+    const w = window as unknown as { __unhandled: string[] };
+    w.__unhandled = [];
+    window.addEventListener("unhandledrejection", (event) => {
+      w.__unhandled.push(String(event.reason));
+    });
+  });
+  page.on("pageerror", (error) => pageErrors.push(String(error)));
+
+  await page.goto("/", { waitUntil: "networkidle" });
+
+  // Apply dark custom accent #1e3a8a via Paste -> Apply and verify focus returns to Paste.
+  await page.getByRole("button", { name: /Tweaks/ }).click();
+  const pasteBtn = page.locator("#ldt-panel").getByRole("button", { name: "Paste" });
+  await pasteBtn.click();
+  await page.locator(".ldt-import textarea").fill(JSON.stringify({ accent: "#1e3a8a" }));
+  await page.locator(".ldt-import").getByRole("button", { name: "Apply" }).click();
+  await expect(pasteBtn).toBeFocused();
+  await expect(page.locator("html")).toHaveAttribute("style", /--ldt-accent-ink-dark:/);
+
+  // Close Tweaks, toggle Night, and confirm the moon knob icon stays dark (#15170f) on ivory.
+  await page.keyboard.press("Escape");
+  await page.getByRole("switch", { name: "Night" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-ld-theme", "dark");
+  await expect
+    .poll(() =>
+      page.locator(".ld-drop-knob").evaluate((el) => {
+        const style = getComputedStyle(el);
+        return { color: style.color, background: style.backgroundColor };
+      }),
+    )
+    .toEqual({ color: "rgb(21, 23, 15)", background: "rgb(255, 254, 246)" });
+
+  // Clicking Party while lazy chunks are offline must clean up without unhandled rejections.
+  await page.getByRole("button", { name: /Tweaks/ }).click();
+  await page.route("**/_next/static/chunks/**", (route) => route.abort("internetdisconnected"));
+  await page.locator('[data-toy="party"]').click();
+  await page.waitForTimeout(200);
+
+  const unhandled = await page.evaluate(
+    () => (window as unknown as { __unhandled: string[] }).__unhandled,
+  );
+  expect(pageErrors).toEqual([]);
+  expect(unhandled).toEqual([]);
+});
+
+test("tablet case study gallery requests w<=960 images instead of overshooting to w=1440", async ({
+  browser,
+  baseURL,
+}, testInfo) => {
+  test.skip(testInfo.project.name.includes("mobile"), "Tablet DPR sizing check");
+  const context = await browser.newContext({
+    baseURL,
+    viewport: { width: 768, height: 1024 },
+    deviceScaleFactor: 2,
+  });
+  try {
+    const page = await context.newPage();
+    const galleryWidths: number[] = [];
+    page.on("response", (res) => {
+      if (!res.url().includes("/_next/image")) return;
+      const u = new URL(res.url());
+      const src = u.searchParams.get("url") || "";
+      if (src.includes("/images/framerelay/") && !src.includes("reel.webp")) {
+        galleryWidths.push(Number(u.searchParams.get("w")));
+      }
+    });
+    await page.goto("/my-projects/13", { waitUntil: "networkidle" });
+    await page.locator(".ld-shot-frame").first().scrollIntoViewIfNeeded();
+    await expect.poll(() => galleryWidths.length).toBeGreaterThan(0);
+    for (const w of galleryWidths) {
+      expect(w).toBeLessThanOrEqual(960);
+    }
+  } finally {
+    await context.close();
+  }
+});

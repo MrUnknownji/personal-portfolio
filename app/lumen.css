@@ -476,7 +476,7 @@
       --ld-line: #e8eadf14;
       --ld-line-strong: #e8eadf33;
       --ld-key: #383b34;
-      --ld-signal-ink: var(--ld-signal);
+      --ld-signal-ink: var(--ldt-accent-ink-dark, var(--ld-signal));
       --ld-shadow: #00000073;
       --ld-ambient: #0000004d;
       --ld-ambient-near: #00000038;
@@ -499,7 +499,7 @@
     --ld-line: #e8eadf14;
     --ld-line-strong: #e8eadf33;
     --ld-key: #383b34;
-    --ld-signal-ink: var(--ld-signal);
+    --ld-signal-ink: var(--ldt-accent-ink-dark, var(--ld-signal));
     --ld-shadow: #00000073;
     --ld-ambient: #0000004d;
     --ld-ambient-near: #00000038;
@@ -555,12 +555,12 @@
     outline: 2px solid var(--ld-signal-ink);
     outline-offset: 4px;
   }
-  /* Selected text is always near-black on chartreuse, whatever colour or fill it had. */
+  /* Selected text uses the accent's high-contrast foreground so dark accents stay legible. */
   .ld ::selection {
     background: var(--ld-signal);
-    color: #10140a;
-    fill: #10140a;
-    -webkit-text-fill-color: #10140a;
+    color: var(--ld-on-signal);
+    fill: var(--ld-on-signal);
+    -webkit-text-fill-color: var(--ld-on-signal);
     -webkit-text-stroke-color: transparent;
     text-shadow: none;
   }
@@ -1144,7 +1144,7 @@
     transition: color 0.3s;
   }
   .ld-drop-icon[aria-checked="true"] .ld-drop-knob {
-    color: var(--ld-on-signal);
+    color: #15170f;
     background: #fffef6;
   }
   .ld-drop-knob svg {
@@ -1512,7 +1512,7 @@
     --ld-line: #e8eadf17;
     --ld-line-strong: #e8eadf36;
     --ld-key: #383b34;
-    --ld-signal-ink: var(--ld-signal);
+    --ld-signal-ink: var(--ldt-accent-ink-dark, var(--ld-signal));
     --ld-shadow: #00000073;
     --ld-ambient: #00000059;
     --ld-ambient-near: #0000003d;

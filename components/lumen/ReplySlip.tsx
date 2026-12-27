@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import CopyEmail from "./CopyEmail";
 import { haptic } from "./feedback";
 import { PaperLayers } from "./Paper";
@@ -34,9 +34,18 @@ export default function ReplySlip({
   const line = useRef<HTMLDivElement>(null);
   const scissors = useRef<HTMLButtonElement>(null);
   const cutRef = useRef<HTMLSpanElement>(null);
+  const replyLink = useRef<HTMLAnchorElement>(null);
   const grab = useRef<{ id: number; offset: number; startX: number } | null>(null);
   const at = useRef(0);
   const [cut, setCut] = useState(false);
+
+  useEffect(() => {
+    if (!cut) return;
+    const active = document.activeElement;
+    if (!active || active === document.body || active === scissors.current) {
+      replyLink.current?.focus();
+    }
+  }, [cut]);
 
   const place = (p: number) => {
     const el = line.current;
@@ -81,6 +90,7 @@ export default function ReplySlip({
             if (event.detail === 0) finish();
           }}
           onPointerDown={(event) => {
+            if (event.button !== 0) return;
             const el = line.current;
             if (!el) return;
             event.currentTarget.setPointerCapture(event.pointerId);
@@ -99,15 +109,16 @@ export default function ReplySlip({
             const el = line.current;
             if (!g || !el || g.id !== event.pointerId) return;
             const box = el.getBoundingClientRect();
+            if (!box.width) return;
             const x = Math.min(box.width, Math.max(0, event.clientX - box.left - g.offset));
             place(x / box.width);
           }}
           onPointerUp={(event) => {
             const g = grab.current;
             const el = line.current;
-            if (!g || !el) return;
+            if (!g || !el || g.id !== event.pointerId) return;
             const box = el.getBoundingClientRect();
-            const p = (event.clientX - box.left - g.offset) / box.width;
+            const p = box.width ? (event.clientX - box.left - g.offset) / box.width : 0;
             grab.current = null;
             if (p > 0.85 || Math.abs(event.clientX - g.startX) < 4) finish();
           }}
@@ -120,12 +131,14 @@ export default function ReplySlip({
       </div>
       <div className="ld-slip-reply ld-paper">
         <PaperLayers seed={53} edges={{ right: 2, bottom: 7, left: 2 }} />
-        <span className="ld-anno">
+        <span className="ld-anno" aria-live="polite">
           {cut ? "Cut out. Now send it." : "Reply slip · cut along the line"}
         </span>
         <p className="ld-slip-to">
           <span>To</span>
-          <a href={`mailto:${email}`}>{email}</a>
+          <a ref={replyLink} href={`mailto:${email}`}>
+            {email}
+          </a>
         </p>
         <div className="ld-actions">
           <a

@@ -27,6 +27,7 @@ const displayName = localFont({
   declarations: [{ prop: "font-stretch", value: "94% 125%" }],
   variable: "--ld-font-display-ch",
   display: "swap",
+  preload: false,
   adjustFontFallback: false,
   fallback: ["ld-name-fallback", "ui-rounded", "system-ui", "sans-serif"],
 });

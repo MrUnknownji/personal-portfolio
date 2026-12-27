@@ -1,6 +1,6 @@
 import Image from "next/image";
-import Link from "next/link";
 import type { ShowcaseProject } from "@/types/Project";
+import PrefetchLink from "./PrefetchLink";
 import { SoftLayers, softStyle } from "./Soft";
 
 const pad = (value: number) => String(value).padStart(2, "0");
@@ -88,7 +88,7 @@ export default function ProjectSheet({
           ))}
         </ul>
         <div className="ld-links">
-          <Link
+          <PrefetchLink
             href={caseStudy}
             className="ld-key ld-soft ld-key-signal ld-key-sm"
             style={softStyle("signal")}
@@ -97,7 +97,7 @@ export default function ProjectSheet({
             <span>
               Case study <span aria-hidden="true">→</span>
             </span>
-          </Link>
+          </PrefetchLink>
           {project.demoLink && (
             <a href={project.demoLink} target="_blank" rel="noopener noreferrer">
               Live site <span aria-hidden="true">↗</span>

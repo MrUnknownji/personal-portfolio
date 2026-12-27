@@ -261,7 +261,7 @@ export default async function CaseStudy({ params }: Props) {
                       alt={item.alt || `${project.title} screen ${position + 1}`}
                       fill
                       fetchPriority="low"
-                      sizes="(max-width: 900px) 92vw, 560px"
+                      sizes="(max-width: 665px) calc(100vw - 36px), (max-width: 760px) calc(50vw - 38px), (max-width: 950px) calc(100vw - 306px), (max-width: 1310px) calc(50vw - 185px), 345px"
                     />
                     <span className="ld-sr-only">Open full image</span>
                   </a>

@@ -30,6 +30,15 @@ export default function ContactForm({ email }: { email: string }) {
   const form = useRef<HTMLFormElement>(null);
   const done = useRef<HTMLDivElement>(null);
   const height = useRef<Spring | null>(null);
+  const focusFieldRef = useRef<FieldName | null>(null);
+
+  useEffect(() => {
+    if (!sending && !sent && focusFieldRef.current) {
+      const fieldName = focusFieldRef.current;
+      focusFieldRef.current = null;
+      form.current?.querySelector<HTMLElement>(`[name="${fieldName}"]`)?.focus();
+    }
+  }, [sending, sent, errors]);
 
   // Captured right before switching states, avoiding any mount-time ResizeObserver work.
   const formHeight = useRef(0);
@@ -103,9 +112,12 @@ export default function ContactForm({ email }: { email: string }) {
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) {
-        setErrors(
-          data.errors || { form: data.message || "Unable to send your message right now." },
-        );
+        const nextErrors: Errors = data.errors || {
+          form: data.message || "Unable to send your message right now.",
+        };
+        setErrors(nextErrors);
+        const firstInvalid = fields.find((field) => nextErrors[field.name]);
+        if (firstInvalid) focusFieldRef.current = firstInvalid.name;
         return;
       }
       if (form.current) formHeight.current = form.current.offsetHeight;
@@ -166,6 +178,7 @@ export default function ContactForm({ email }: { email: string }) {
                     {...shared}
                     type={field.type ?? "text"}
                     autoComplete={field.autoComplete}
+                    data-autofocus={field.name === "name" ? "" : undefined}
                     onChange={(event) => update(field.name, event.target.value)}
                   />
                 )}
