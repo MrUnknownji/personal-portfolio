@@ -27,14 +27,36 @@ export default function Toggle({
   const track = useRef<HTMLSpanElement>(null);
   const spring = useRef<Spring | null>(null);
   const travel = useRef(DEFAULT_TRAVEL);
+  const checkedRef = useRef(checked);
+  const animatingRef = useRef(false);
   const initialized = useRef(false);
+
+  useEffect(() => {
+    checkedRef.current = checked;
+  }, [checked]);
 
   useEffect(() => {
     const trackEl = track.current;
     if (!trackEl || typeof ResizeObserver === "undefined") return;
     const observer = new ResizeObserver(([entry]) => {
       const width = entry.borderBoxSize?.[0]?.inlineSize;
-      if (width) travel.current = Math.max(0, width - 24);
+      if (width) {
+        const nextTravel = Math.max(0, width - 24);
+        if (nextTravel !== travel.current) {
+          travel.current = nextTravel;
+          const nextTarget = checkedRef.current ? nextTravel : 0;
+          if (spring.current) {
+            if (animatingRef.current) {
+              spring.current.target = nextTarget;
+            } else {
+              spring.current.jump(nextTarget);
+            }
+          }
+          if (!animatingRef.current && checkedRef.current && knob.current) {
+            knob.current.style.transform = `translateX(${nextTravel.toFixed(2)}px) scale(1.000, 1.000)`;
+          }
+        }
+      }
     });
     observer.observe(trackEl);
     return () => observer.disconnect();
@@ -47,31 +69,50 @@ export default function Toggle({
       const stretch = Math.min(0.55, Math.abs(v) / 650);
       knobEl.style.transform = `translateX(${x.toFixed(2)}px) scale(${(1 + stretch).toFixed(3)}, ${(1 - stretch * 0.45).toFixed(3)})`;
     };
-    const target = checked ? travel.current : 0;
+    const currentTarget = () => (checked ? travel.current : 0);
     if (!initialized.current) {
       initialized.current = true;
-      render(target, 0);
+      render(currentTarget(), 0);
       return;
     }
     let cancelled = false;
     let stop: (() => void) | undefined;
-    void import("@/lib/lumen/springs").then(({ animate, Spring: SpringCtor }) => {
-      if (cancelled) return;
-      const s = (spring.current ??= new SpringCtor(checked ? 0 : travel.current, "snap"));
-      s.target = target;
-      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      stop = animate((dt) => {
-        s.step(dt, reduced);
-        if (s.resting) s.jump(s.target);
-        render(s.x, s.v);
-        return !s.resting;
+    void import("@/lib/lumen/springs")
+      .then(({ animate, Spring: SpringCtor }) => {
+        if (cancelled) return;
+        const s = (spring.current ??= new SpringCtor(checked ? 0 : travel.current, "snap"));
+        s.target = currentTarget();
+        const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        animatingRef.current = true;
+        stop = animate((dt) => {
+          s.step(dt, reduced);
+          if (s.resting) {
+            s.jump(s.target);
+            animatingRef.current = false;
+          }
+          render(s.x, s.v);
+          return !s.resting;
+        });
+      })
+      .catch(() => {
+        // Offline or chunk load failure: snap visually to the latest target so knob and state stay synced.
+        animatingRef.current = false;
+        if (!cancelled) {
+          const target = currentTarget();
+          spring.current?.jump(target);
+          render(target, 0);
+        }
       });
-    });
     return () => {
       cancelled = true;
+      animatingRef.current = false;
       stop?.();
     };
   }, [checked]);
+
+  const warmSprings = () => {
+    void import("@/lib/lumen/springs").catch(() => undefined);
+  };
 
   return (
     <button
@@ -80,6 +121,8 @@ export default function Toggle({
       aria-checked={checked}
       className={icon ? "ld-drop ld-drop-icon" : "ld-drop"}
       title={icon ? label : undefined}
+      onPointerEnter={warmSprings}
+      onFocus={warmSprings}
       onClick={() => {
         onChange(!checked);
         haptic(8);

@@ -46,6 +46,7 @@ export default function SnapField() {
   const wrap = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLDivElement>(null);
   const ghost = useRef<HTMLDivElement>(null);
+  const readoutEl = useRef<HTMLParagraphElement>(null);
   const tileEls = useRef<(HTMLDivElement | null)[]>([]);
   const wordEls = useRef<(HTMLElement | null)[]>([]);
   const [grid, setGrid] = useState({ cell: 96, cols: 8 });
@@ -62,14 +63,22 @@ export default function SnapField() {
   );
   const gridRef = useRef(grid);
   const lastReadout = useRef("Six beats on a three-row grid");
-  // Drags live in a ref: the readout re-renders the field on every move, and a drag kept in
-  // render scope would be dropped mid-gesture, leaving the beat stuck where it was.
+  const stops = useRef<((() => void) | undefined)[]>([]);
+  // Drags live in a ref so pointer gestures survive readout/label re-renders cleanly.
   const drags = useRef<(Drag | null)[]>([]);
 
   const updateReadout = (next: string) => {
+    if (readoutEl.current && readoutEl.current.textContent !== next) {
+      readoutEl.current.textContent = next;
+    }
     if (next === lastReadout.current) return;
     lastReadout.current = next;
     setReadout(next);
+  };
+
+  const stopTile = (index: number) => {
+    stops.current[index]?.();
+    stops.current[index] = undefined;
   };
 
   const render = (index: number) => {
@@ -103,6 +112,7 @@ export default function SnapField() {
   };
 
   const settle = (index: number) => {
+    stopTile(index);
     const t = tiles.current[index];
     const { cell } = gridRef.current;
     t.x.target = t.col * cell;
@@ -111,7 +121,7 @@ export default function SnapField() {
     setLabels((current) => current.map((label, i) => (i === index ? zone(t.col, t.row) : label)));
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let landed = false;
-    animate((dt) => {
+    stops.current[index] = animate((dt) => {
       t.x.step(dt, reduced);
       t.y.step(dt, reduced);
       t.rot.step(dt, reduced);
@@ -126,6 +136,7 @@ export default function SnapField() {
         t.y.jump(t.y.target);
         t.rot.jump(0);
         render(index);
+        stops.current[index] = undefined;
         return false;
       }
       return true;
@@ -137,6 +148,7 @@ export default function SnapField() {
   useLayoutEffect(() => {
     const el = wrap.current;
     if (!el) return;
+    const activeStops = stops.current;
     let lastWidth = 0;
     const layout = () => {
       const width = el.clientWidth - 24;
@@ -146,6 +158,7 @@ export default function SnapField() {
       const cols = Math.max(4, Math.min(12, Math.floor(width / cell)));
       gridRef.current = { cell, cols };
       tiles.current.forEach((t, i) => {
+        stopTile(i);
         if (t.col >= cols || occupied(t.col, t.row, i)) {
           const next = nearestFree(Math.min(t.col, cols - 1) * cell, t.row * cell, i);
           if (next) [t.col, t.row] = next;
@@ -160,7 +173,13 @@ export default function SnapField() {
     layout();
     const observer = new ResizeObserver(layout);
     observer.observe(el);
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      for (let i = 0; i < activeStops.length; i++) {
+        activeStops[i]?.();
+        activeStops[i] = undefined;
+      }
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- layout reads refs only
   }, []);
 
@@ -206,6 +225,7 @@ export default function SnapField() {
   const bindDrag = (index: number) => ({
     onPointerDown: (event: React.PointerEvent<HTMLDivElement>) => {
       if (event.button !== 0) return;
+      stopTile(index);
       const t = tiles.current[index];
       // A drag must never turn into a text selection: drop any selection already on the page.
       window.getSelection()?.removeAllRanges();
@@ -257,9 +277,9 @@ export default function SnapField() {
       if (target && ghost.current) {
         ghost.current.style.translate = `${target[0] * cell}px ${target[1] * cell}px`;
         ghost.current.classList.add("is-on");
-        updateReadout(
-          `${BEATS[index].name} → ${zone(target[0], target[1])} · ${Math.round(Math.hypot(target[0] * cell - nx, target[1] * cell - ny))} px to go`,
-        );
+        if (readoutEl.current) {
+          readoutEl.current.textContent = `${BEATS[index].name} → ${zone(target[0], target[1])} · ${Math.round(Math.hypot(target[0] * cell - nx, target[1] * cell - ny))} px to go`;
+        }
       }
     },
     onPointerUp: (event: React.PointerEvent<HTMLDivElement>) =>
@@ -353,7 +373,7 @@ export default function SnapField() {
       <p id="ld-beat-help" className="ld-sr-only">
         Drag a beat, or use the arrow keys to move it one cell.
       </p>
-      <p className="ld-readout ld-anno" aria-live="polite">
+      <p ref={readoutEl} className="ld-readout ld-anno" aria-live="polite">
         {readout}
       </p>
     </div>

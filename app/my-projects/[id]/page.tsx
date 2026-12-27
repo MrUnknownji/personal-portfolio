@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
+import LazyVideo from "@/components/lumen/LazyVideo";
 import PrefetchLink from "@/components/lumen/PrefetchLink";
 import { SoftLayers, softStyle } from "@/components/lumen/Soft";
 import { getProject, selectedProjects } from "@/data/projects";
@@ -177,7 +178,7 @@ export default async function CaseStudy({ params }: Props) {
               fill
               preload
               fetchPriority="high"
-              sizes="(max-width: 860px) 92vw, (max-width: 1240px) 90vw, 1160px"
+              sizes="(max-width: 600px) calc(100vw - 56px), (max-width: 1240px) calc(100vw - 80px), 1160px"
             />
           </span>
           <figcaption className="ld-anno">{project.title} · product overview</figcaption>
@@ -260,7 +261,7 @@ export default async function CaseStudy({ params }: Props) {
                       alt={item.alt || `${project.title} screen ${position + 1}`}
                       fill
                       fetchPriority="low"
-                      sizes="(max-width: 900px) 92vw, 560px"
+                      sizes="(max-width: 665px) calc(100vw - 36px), (max-width: 760px) calc(50vw - 38px), (max-width: 950px) calc(100vw - 306px), (max-width: 1310px) calc(50vw - 185px), 345px"
                     />
                     <span className="ld-sr-only">Open full image</span>
                   </a>
@@ -278,15 +279,11 @@ export default async function CaseStudy({ params }: Props) {
           <section className="ld-study-block" key={film.src} aria-label={film.title}>
             <h2 className="ld-study-label">Watch · {film.title}</h2>
             <figure className="ld-film-figure">
-              <video
-                controls
-                playsInline
-                preload="none"
+              <LazyVideo
+                src={film.src}
                 poster={film.poster}
-                aria-label={`${film.title}, ${project.title}`}
-              >
-                <source src={film.src} type="video/mp4" />
-              </video>
+                ariaLabel={`${film.title}, ${project.title}`}
+              />
               <figcaption>{film.caption}</figcaption>
             </figure>
           </section>

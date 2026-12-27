@@ -4,12 +4,17 @@ import { useState } from "react";
 import Link from "next/link";
 import { buildStages } from "@/data/sections";
 import type { ProjectSummary } from "@/types/Project";
+import PrefetchLink from "./PrefetchLink";
 
 const practices = new Set<string>(buildStages[0].tools);
 const labTools = new Set<string>(buildStages.find((stage) => stage.title === "Interaction")!.tools);
 
 /** From idea to shipped: pick a tool to light up the work that uses it. */
-export default function BuildMap({ projects }: { projects: ProjectSummary[] }) {
+export default function BuildMap({
+  projects,
+}: {
+  projects: Pick<ProjectSummary, "id" | "title" | "technologies">[];
+}) {
   const [selected, setSelected] = useState<string | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const active = preview ?? selected;
@@ -53,16 +58,16 @@ export default function BuildMap({ projects }: { projects: ProjectSummary[] }) {
         </p>
         <div className="ld-build-links">
           {projects.map((project) => (
-            <Link
+            <PrefetchLink
               key={project.id}
               href={`/my-projects/${project.id}`}
               data-related={related(project.technologies)}
             >
               {project.title}
               <span aria-hidden="true">↗</span>
-            </Link>
+            </PrefetchLink>
           ))}
-          <Link href="/#lab" data-related={!active || labTools.has(active)}>
+          <Link href="/#lab" prefetch={false} data-related={!active || labTools.has(active)}>
             The lab<span aria-hidden="true">↗</span>
           </Link>
         </div>

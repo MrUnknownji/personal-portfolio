@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * Paper with torn, slightly rough edges. The edge is a clip-path polygon from a seeded generator,
  * so it is the same on the server and the client and never changes between visits. The paper is

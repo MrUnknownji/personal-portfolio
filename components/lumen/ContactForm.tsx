@@ -30,6 +30,15 @@ export default function ContactForm({ email }: { email: string }) {
   const form = useRef<HTMLFormElement>(null);
   const done = useRef<HTMLDivElement>(null);
   const height = useRef<Spring | null>(null);
+  const focusFieldRef = useRef<FieldName | null>(null);
+
+  useEffect(() => {
+    if (!sending && !sent && focusFieldRef.current) {
+      const fieldName = focusFieldRef.current;
+      focusFieldRef.current = null;
+      form.current?.querySelector<HTMLElement>(`[name="${fieldName}"]`)?.focus();
+    }
+  }, [sending, sent, errors]);
 
   // Captured right before switching states, avoiding any mount-time ResizeObserver work.
   const formHeight = useRef(0);
@@ -46,27 +55,31 @@ export default function ContactForm({ email }: { email: string }) {
     if (!el || !next) return;
     let cancelled = false;
     let stop: (() => void) | undefined;
-    void import("@/lib/lumen/springs").then(({ animate, Spring: SpringCtor }) => {
-      if (cancelled) return;
-      const spring = (height.current ??= new SpringCtor(
-        formHeight.current || next.offsetHeight,
-        "morph",
-        0.5,
-      ));
-      spring.target = next.offsetHeight;
-      el.style.height = `${spring.x}px`;
-      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      stop = animate((dt) => {
-        spring.step(dt, reduced);
-        if (spring.resting) {
-          spring.jump(spring.target);
-          el.style.height = "";
-          return false;
-        }
-        el.style.height = `${spring.x.toFixed(1)}px`;
-        return true;
+    void import("@/lib/lumen/springs")
+      .then(({ animate, Spring: SpringCtor }) => {
+        if (cancelled) return;
+        const spring = (height.current ??= new SpringCtor(
+          formHeight.current || next.offsetHeight,
+          "morph",
+          0.5,
+        ));
+        spring.target = next.offsetHeight;
+        el.style.height = `${spring.x}px`;
+        const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        stop = animate((dt) => {
+          spring.step(dt, reduced);
+          if (spring.resting) {
+            spring.jump(spring.target);
+            el.style.height = "";
+            return false;
+          }
+          el.style.height = `${spring.x.toFixed(1)}px`;
+          return true;
+        });
+      })
+      .catch(() => {
+        if (!cancelled) el.style.height = "";
       });
-    });
     (sent ? done.current : form.current)?.querySelector<HTMLElement>("[data-autofocus]")?.focus();
     return () => {
       cancelled = true;
@@ -99,9 +112,12 @@ export default function ContactForm({ email }: { email: string }) {
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) {
-        setErrors(
-          data.errors || { form: data.message || "Unable to send your message right now." },
-        );
+        const nextErrors: Errors = data.errors || {
+          form: data.message || "Unable to send your message right now.",
+        };
+        setErrors(nextErrors);
+        const firstInvalid = fields.find((field) => nextErrors[field.name]);
+        if (firstInvalid) focusFieldRef.current = firstInvalid.name;
         return;
       }
       if (form.current) formHeight.current = form.current.offsetHeight;
@@ -162,6 +178,7 @@ export default function ContactForm({ email }: { email: string }) {
                     {...shared}
                     type={field.type ?? "text"}
                     autoComplete={field.autoComplete}
+                    data-autofocus={field.name === "name" ? "" : undefined}
                     onChange={(event) => update(field.name, event.target.value)}
                   />
                 )}

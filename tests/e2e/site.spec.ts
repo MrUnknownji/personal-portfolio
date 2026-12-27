@@ -190,6 +190,7 @@ test("lab cards open in place and close again", async ({ page }) => {
 test("a dragged beat lands on a free cell even while the readout updates", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "A storyboard grid" }).click();
+  await expect(page.locator(".ld-tile")).toHaveCount(6);
   // Pointer input goes to the view transition's overlay until the morph finishes.
   await expect(page.locator("html")).not.toHaveClass(/ld-vt-lab/);
   const beat = page.locator(".ld-tile").nth(5);
@@ -210,6 +211,7 @@ test("a dragged beat lands on a free cell even while the readout updates", async
 test("dragging a beat never selects its text", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "A storyboard grid" }).click();
+  await expect(page.locator(".ld-tile")).toHaveCount(6);
   await expect(page.locator("html")).not.toHaveClass(/ld-vt-lab/);
   const beat = page.locator(".ld-tile").nth(5);
   await beat.scrollIntoViewIfNeeded();
@@ -382,6 +384,220 @@ test("portrait defers on narrow phones and preloads crisp AVIF on tablet and des
   expect(await portrait.evaluate((img: HTMLImageElement) => img.currentSrc)).toMatch(/\.avif$/);
 });
 
+test("delayed web fonts keep hero layout shift well below 0.05 across devices", async ({
+  page,
+}) => {
+  await page.route("**/*.woff2", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 250));
+    await route.continue();
+  });
+  await page.addInitScript(() => {
+    const w = window as unknown as { __e2eCls: number };
+    w.__e2eCls = 0;
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries() as (PerformanceEntry & {
+        value?: number;
+        hadRecentInput?: boolean;
+      })[]) {
+        if (!entry.hadRecentInput && typeof entry.value === "number") w.__e2eCls += entry.value;
+      }
+    }).observe({ type: "layout-shift", buffered: true });
+  });
+  await page.goto("/", { waitUntil: "networkidle" });
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForTimeout(150);
+  const cls = await page.evaluate(() => (window as unknown as { __e2eCls: number }).__e2eCls);
+  expect(cls).toBeLessThan(0.05);
+});
+
+test("rapid viewport resizing keeps RaceLab playhead and SnapField tiles within bounds", async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(String(error)));
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 1200, height: 860 });
+  await page.goto("/");
+
+  await page.getByRole("button", { name: "Two bids, one price" }).click();
+  await page.getByRole("button", { name: /Both bid/ }).click();
+  await expect(page.locator(".ld-rl-verdict")).toContainText("lost update");
+
+  // Resize from desktop down to a narrow phone after a completed run.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const track = document.querySelector(".ld-rl-track")?.getBoundingClientRect();
+        const head = document.querySelector(".ld-rl-head")?.getBoundingClientRect();
+        if (!track || !head) return 999;
+        return Math.abs(head.left + head.width / 2 - track.right);
+      }),
+    )
+    .toBeLessThan(3);
+
+  await page.getByRole("button", { name: "A storyboard grid" }).click();
+  await expect(page.locator(".ld-tile")).toHaveCount(6);
+  for (const [width, height] of [
+    [900, 900],
+    [360, 740],
+    [1200, 860],
+  ]) {
+    await page.setViewportSize({ width, height });
+  }
+  const outOfBounds = await page.evaluate(() => {
+    const field = document.querySelector(".ld-field")?.getBoundingClientRect();
+    if (!field) return -1;
+    return [...document.querySelectorAll(".ld-tile")]
+      .map((tile) => tile.getBoundingClientRect())
+      .filter(
+        (rect) =>
+          rect.left < field.left - 2 ||
+          rect.right > field.right + 2 ||
+          rect.bottom > field.bottom + 2,
+      ).length;
+  });
+  expect(outOfBounds).toBe(0);
+  expect(errors).toEqual([]);
+});
+
+test("offline lazy chunk errors fail gracefully without poisoning retry once back online", async ({
+  page,
+}) => {
+  const pageErrors: string[] = [];
+  await page.addInitScript(() => {
+    const w = window as unknown as { __unhandled: string[] };
+    w.__unhandled = [];
+    window.addEventListener("unhandledrejection", (event) => {
+      w.__unhandled.push(String(event.reason));
+    });
+  });
+  page.on("pageerror", (error) => pageErrors.push(String(error)));
+
+  await page.goto("/", { waitUntil: "networkidle" });
+
+  let offline = true;
+  await page.route("**/_next/static/chunks/**", (route) => {
+    if (offline) return route.abort("internetdisconnected");
+    return route.continue();
+  });
+
+  // Night switch snaps visually even when the springs chunk cannot load.
+  const night = page.getByRole("switch", { name: "Night" });
+  await night.click();
+  await expect(page.locator("html")).toHaveAttribute("data-ld-theme", "dark");
+  await expect
+    .poll(() => page.locator(".ld-drop-knob").evaluate((el) => (el as HTMLElement).style.transform))
+    .toMatch(/translateX\(16/);
+
+  // Lab study shows a recoverable message offline, then opens cleanly after reconnecting.
+  const grid = page.getByRole("button", { name: "A storyboard grid" });
+  await grid.click();
+  await expect(page.locator(".ld-lab").first()).toContainText("Unable to load this study");
+
+  // Tweaks hover/click while offline produces no uncaught error.
+  const tweaks = page.getByRole("button", { name: /Tweaks/ });
+  await tweaks.click();
+  await expect(page.locator("#ldt-panel")).toHaveCount(0);
+
+  offline = false;
+  await grid.click();
+  await expect(grid).toHaveAttribute("aria-expanded", "true");
+  await expect(page.locator(".ld-tile")).toHaveCount(6);
+
+  const unhandled = await page.evaluate(
+    () => (window as unknown as { __unhandled: string[] }).__unhandled,
+  );
+  expect(pageErrors).toEqual([]);
+  expect(unhandled).toEqual([]);
+});
+
+test("case study defers below-the-fold film poster until scrolled near the player", async ({
+  page,
+}) => {
+  await page.goto("/my-projects/13", { waitUntil: "load" });
+  const video = page.locator(".ld-film-figure video");
+  await expect(video).toHaveCount(1);
+  expect(await video.getAttribute("poster")).toBeNull();
+  await video.scrollIntoViewIfNeeded();
+  await expect(video).toHaveAttribute("poster", /\/images\/framerelay\/reel\.webp$/);
+});
+
+test("delayed lazy chunks preserve toggle parity for Tweaks and Lab cards", async ({ page }) => {
+  const pageErrors: string[] = [];
+  page.on("pageerror", (error) => pageErrors.push(String(error)));
+
+  await page.goto("/", { waitUntil: "networkidle" });
+
+  // Delay all subsequent on-demand chunk fetches so double-toggles and Escape run while pending.
+  await page.route("**/_next/static/chunks/**", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    await route.continue();
+  });
+
+  // 1) TweakLauncher: double-click while chunk is pending must leave the panel closed.
+  const tweaksBtn = page.getByRole("button", { name: /Tweaks/ });
+  await tweaksBtn.click();
+  await tweaksBtn.click();
+  await page.waitForTimeout(500);
+  await expect(tweaksBtn).toHaveAttribute("aria-expanded", "false");
+  await expect(page.locator("#ldt-panel")).toBeHidden();
+
+  // Shift+T then Escape -> stays closed; then explicit click -> opens cleanly.
+  await page.keyboard.press("Shift+T");
+  await page.keyboard.press("Escape");
+  await expect(tweaksBtn).toHaveAttribute("aria-expanded", "false");
+  await expect(page.locator("#ldt-panel")).toBeHidden();
+  await tweaksBtn.click();
+  await expect(page.getByRole("complementary", { name: "Tweaks and toys" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(tweaksBtn).toHaveAttribute("aria-expanded", "false");
+  await expect(page.locator("#ldt-panel")).toBeHidden();
+
+  // 2) LabStudies: double-click SnapField while pending -> stays closed; click Snap then Race -> opens Race.
+  const snapBtn = page.getByRole("button", { name: "A storyboard grid" });
+  const raceBtn = page.getByRole("button", { name: "Two bids, one price" });
+  await snapBtn.scrollIntoViewIfNeeded();
+  await snapBtn.click();
+  await snapBtn.click();
+  await page.waitForTimeout(500);
+  await expect(snapBtn).toHaveAttribute("aria-expanded", "false");
+  await expect(page.locator(".ld-tile")).toHaveCount(0);
+
+  await snapBtn.click();
+  await raceBtn.click();
+  await expect(raceBtn).toHaveAttribute("aria-expanded", "true");
+  await expect(snapBtn).toHaveAttribute("aria-expanded", "false");
+  await expect(page.getByRole("button", { name: /Both bid/ })).toBeVisible();
+
+  // Navigating away mid-interaction never leaves ld-vt-lab stuck.
+  await page.locator('.ld-nav a[href="/my-projects"]').click();
+  await expect(page.getByRole("heading", { level: 1, name: "Selected work." })).toBeVisible();
+  await expect(page.locator("html")).not.toHaveClass(/ld-vt-lab/);
+  expect(pageErrors).toEqual([]);
+});
+
+test("night toggle settles at updated track width if resized mid-animation", async ({ page }) => {
+  await page.goto("/", { waitUntil: "networkidle" });
+  const night = page.getByRole("switch", { name: "Night" });
+  await night.hover();
+  await page.waitForTimeout(100);
+  await night.click();
+  // Resize the track mid-spring-animation from 40px to 64px (expected travel = 40px).
+  await page.evaluate(() => {
+    const track = document.querySelector<HTMLElement>(".ld-drop-track");
+    if (track) track.style.width = "64px";
+  });
+  await expect
+    .poll(() =>
+      page.locator(".ld-drop-knob").evaluate((el) => {
+        const match = /translateX\(([-\d.]+)px\)/.exec((el as HTMLElement).style.transform);
+        return match ? Number(match[1]) : -1;
+      }),
+    )
+    .toBeCloseTo(40, 0);
+});
+
 test("toys reach the whole site and put it back exactly", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name.includes("mobile"), "Desktop toy check");
   await page.goto("/");
@@ -434,5 +650,122 @@ test("toys reach the whole site and put it back exactly", async ({ page }, testI
     ).toHaveCount(0);
     await expect.poll(touched).toBe(before);
     await expect(page.locator("html")).toHaveAttribute("style", /--ldt-accent:\s*#7fe3b4/);
+  }
+});
+
+test("accessibility and focus restoration cover RaceLab, modified TweakPanel, and ProjectIndex", async ({
+  page,
+}) => {
+  await page.goto("/", { waitUntil: "networkidle" });
+
+  // RaceLab segmented radiogroups resolve valid slugified aria-labelledby IDs.
+  await page.getByRole("button", { name: "Two bids, one price" }).click();
+  await expect(page.getByRole("radiogroup", { name: "Server rule" })).toBeVisible();
+  await expect(page.getByRole("radiogroup", { name: "Network trouble" })).toBeVisible();
+
+  // Modified TweakPanel has zero Axe violations (no nested-interactive) and restores focus on Escape.
+  const launch = page.getByRole("button", { name: /Tweaks/ });
+  await launch.click();
+  await expect(page.locator("#ldt-panel")).toBeVisible();
+  await page.locator("#ldt-panel .ldt-swatches label").nth(2).click();
+  await expect(page.getByRole("button", { name: "Reset Colour" })).toBeVisible();
+  await expect(page.getByRole("group", { name: "Accent" })).toBeVisible();
+
+  const axe = await new AxeBuilder({ page }).include("#ldt-panel").analyze();
+  expect(axe.violations).toEqual([]);
+
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#ldt-panel")).toBeHidden();
+  await expect(launch).toBeFocused();
+
+  // ProjectIndex Clear filters restores focus to #ld-project-search instead of dropping to body.
+  await page.goto("/my-projects", { waitUntil: "networkidle" });
+  const search = page.locator("#ld-project-search");
+  await search.fill("zzzzz-no-matching-project");
+  const clearBtn = page.getByRole("button", { name: "Clear filters" });
+  await expect(clearBtn).toBeVisible();
+  await clearBtn.click();
+  await expect(search).toBeFocused();
+});
+
+test("dark custom accent preserves Night switch contrast and offline Party click stays clean", async ({
+  page,
+}) => {
+  const pageErrors: string[] = [];
+  await page.addInitScript(() => {
+    const w = window as unknown as { __unhandled: string[] };
+    w.__unhandled = [];
+    window.addEventListener("unhandledrejection", (event) => {
+      w.__unhandled.push(String(event.reason));
+    });
+  });
+  page.on("pageerror", (error) => pageErrors.push(String(error)));
+
+  await page.goto("/", { waitUntil: "networkidle" });
+
+  // Apply dark custom accent #1e3a8a via Paste -> Apply and verify focus returns to Paste.
+  await page.getByRole("button", { name: /Tweaks/ }).click();
+  const pasteBtn = page.locator("#ldt-panel").getByRole("button", { name: "Paste" });
+  await pasteBtn.click();
+  await page.locator(".ldt-import textarea").fill(JSON.stringify({ accent: "#1e3a8a" }));
+  await page.locator(".ldt-import").getByRole("button", { name: "Apply" }).click();
+  await expect(pasteBtn).toBeFocused();
+  await expect(page.locator("html")).toHaveAttribute("style", /--ldt-accent-ink-dark:/);
+
+  // Close Tweaks, toggle Night, and confirm the moon knob icon stays dark (#15170f) on ivory.
+  await page.keyboard.press("Escape");
+  await page.getByRole("switch", { name: "Night" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-ld-theme", "dark");
+  await expect
+    .poll(() =>
+      page.locator(".ld-drop-knob").evaluate((el) => {
+        const style = getComputedStyle(el);
+        return { color: style.color, background: style.backgroundColor };
+      }),
+    )
+    .toEqual({ color: "rgb(21, 23, 15)", background: "rgb(255, 254, 246)" });
+
+  // Clicking Party while lazy chunks are offline must clean up without unhandled rejections.
+  await page.getByRole("button", { name: /Tweaks/ }).click();
+  await page.route("**/_next/static/chunks/**", (route) => route.abort("internetdisconnected"));
+  await page.locator('[data-toy="party"]').click();
+  await page.waitForTimeout(200);
+
+  const unhandled = await page.evaluate(
+    () => (window as unknown as { __unhandled: string[] }).__unhandled,
+  );
+  expect(pageErrors).toEqual([]);
+  expect(unhandled).toEqual([]);
+});
+
+test("tablet case study gallery requests w<=960 images instead of overshooting to w=1440", async ({
+  browser,
+  baseURL,
+}, testInfo) => {
+  test.skip(testInfo.project.name.includes("mobile"), "Tablet DPR sizing check");
+  const context = await browser.newContext({
+    baseURL,
+    viewport: { width: 768, height: 1024 },
+    deviceScaleFactor: 2,
+  });
+  try {
+    const page = await context.newPage();
+    const galleryWidths: number[] = [];
+    page.on("response", (res) => {
+      if (!res.url().includes("/_next/image")) return;
+      const u = new URL(res.url());
+      const src = u.searchParams.get("url") || "";
+      if (src.includes("/images/framerelay/") && !src.includes("reel.webp")) {
+        galleryWidths.push(Number(u.searchParams.get("w")));
+      }
+    });
+    await page.goto("/my-projects/13", { waitUntil: "networkidle" });
+    await page.locator(".ld-shot-frame").first().scrollIntoViewIfNeeded();
+    await expect.poll(() => galleryWidths.length).toBeGreaterThan(0);
+    for (const w of galleryWidths) {
+      expect(w).toBeLessThanOrEqual(960);
+    }
+  } finally {
+    await context.close();
   }
 });

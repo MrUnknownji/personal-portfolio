@@ -6,6 +6,61 @@
 
 @layer ld-reset, ld-base, ld-parts, ld-pages, ld-tweaks;
 
+/* Cross-platform metric-matched fallbacks so real-network font swaps keep line wraps and hero
+   geometry stable on Linux, Android, iOS, macOS, and Windows (avoiding Arial-only misses). */
+@font-face {
+  font-family: "ld-name-fallback";
+  src:
+    local("Arial"), local("Liberation Sans"), local("Roboto"), local("Helvetica Neue"),
+    local("Noto Sans"), local("DejaVu Sans");
+  size-adjust: 100%;
+  ascent-override: 97.4%;
+  descent-override: 23.6%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "ld-display-fallback";
+  src:
+    local("Arial"), local("Liberation Sans"), local("Roboto"), local("Helvetica Neue"),
+    local("Noto Sans"), local("DejaVu Sans");
+  size-adjust: 102.84%;
+  ascent-override: 94.71%;
+  descent-override: 22.95%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "ld-text-fallback";
+  src:
+    local("Arial"), local("Liberation Sans"), local("Roboto"), local("Helvetica Neue"),
+    local("Noto Sans"), local("DejaVu Sans");
+  font-weight: 400;
+  size-adjust: 103.22%;
+  ascent-override: 93.97%;
+  descent-override: 24.22%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "ld-text-fallback";
+  src:
+    local("Arial"), local("Liberation Sans"), local("Roboto"), local("Helvetica Neue"),
+    local("Noto Sans"), local("DejaVu Sans");
+  font-weight: 500 700;
+  size-adjust: 94.5%;
+  ascent-override: 102.6%;
+  descent-override: 26.45%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "ld-anno-fallback";
+  src:
+    local("Arial"), local("Liberation Sans"), local("Roboto"), local("Helvetica Neue"),
+    local("Noto Sans"), local("DejaVu Sans");
+  size-adjust: 79.9%;
+  ascent-override: 121.4%;
+  descent-override: 31.29%;
+  line-gap-override: 0%;
+}
+
 /* Registered so scroll timelines can animate them (the work rail's active sheet). */
 @property --ld-rail-a {
   syntax: "<number>";
@@ -113,7 +168,300 @@
     --ld-envelope: #ebe4d1;
     --ld-envelope-in: #cfc6ae;
     --ld-paper-cast: #2b2f2029;
+    /* Static spring easings from lib/lumen/springs.ts (guarded by tests/unit/lumen.test.ts). */
+    --ld-ease-settle: linear(
+      0,
+      0.0359,
+      0.1102,
+      0.2035,
+      0.3032,
+      0.4005,
+      0.4908,
+      0.5723,
+      0.6442,
+      0.7052,
+      0.7573,
+      0.8015,
+      0.8387,
+      0.8687,
+      0.8937,
+      0.9143,
+      0.9312,
+      0.9446,
+      0.9555,
+      0.9645,
+      0.9717,
+      0.9774,
+      0.9819,
+      0.9856,
+      0.9886,
+      0.9909,
+      0.9928,
+      0.9943,
+      0.9955,
+      0.9964,
+      0.9972,
+      0.9978,
+      1
+    );
+    --ld-dur-settle: 667ms;
+    --ld-ease-snap: linear(
+      0,
+      0.0871,
+      0.2697,
+      0.4929,
+      0.714,
+      0.901,
+      1.0366,
+      1.1219,
+      1.162,
+      1.1663,
+      1.1438,
+      1.1088,
+      1.0704,
+      1.0348,
+      1.0062,
+      0.9869,
+      0.9758,
+      0.9718,
+      0.973,
+      0.9779,
+      0.9842,
+      0.9906,
+      0.9962,
+      1.0005,
+      1.0032,
+      1.0045,
+      1.0048,
+      1.0043,
+      1.0033,
+      1.0022,
+      1.0012,
+      1.0003,
+      1
+    );
+    --ld-dur-snap: 650ms;
+    --ld-ease-morph: linear(
+      0,
+      0.0348,
+      0.1139,
+      0.2177,
+      0.3315,
+      0.4453,
+      0.5525,
+      0.6491,
+      0.733,
+      0.8037,
+      0.8617,
+      0.9078,
+      0.9436,
+      0.9703,
+      0.9896,
+      1.0029,
+      1.0115,
+      1.0164,
+      1.0187,
+      1.0191,
+      1.0182,
+      1.0166,
+      1.0146,
+      1.0124,
+      1.0102,
+      1.0082,
+      1.0063,
+      1.0048,
+      1.0035,
+      1.0024,
+      1.0016,
+      1.0009,
+      1
+    );
+    --ld-dur-morph: 550ms;
+    --ld-ease-drift: linear(
+      0,
+      0.0449,
+      0.1537,
+      0.298,
+      0.4552,
+      0.6085,
+      0.7468,
+      0.8633,
+      0.9553,
+      1.0225,
+      1.0672,
+      1.0928,
+      1.1029,
+      1.1016,
+      1.0924,
+      1.0784,
+      1.0624,
+      1.0462,
+      1.0312,
+      1.0182,
+      1.0078,
+      0.9999,
+      0.9945,
+      0.9911,
+      0.9895,
+      0.9893,
+      0.99,
+      0.9913,
+      0.9929,
+      0.9946,
+      0.9962,
+      0.9977,
+      1
+    );
+    --ld-dur-drift: 1667ms;
     color-scheme: light;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :root {
+      --ld-ease-settle: linear(
+        0,
+        0.0359,
+        0.1101,
+        0.2033,
+        0.3028,
+        0.3998,
+        0.4899,
+        0.5713,
+        0.6431,
+        0.7039,
+        0.756,
+        0.8002,
+        0.8374,
+        0.8675,
+        0.8925,
+        0.9131,
+        0.9301,
+        0.9436,
+        0.9547,
+        0.9637,
+        0.971,
+        0.9768,
+        0.9814,
+        0.9852,
+        0.9882,
+        0.9906,
+        0.9925,
+        0.994,
+        0.9953,
+        0.9962,
+        0.997,
+        0.9976,
+        1
+      );
+      --ld-dur-settle: 667ms;
+      --ld-ease-snap: linear(
+        0,
+        0.044,
+        0.1257,
+        0.2254,
+        0.33,
+        0.4312,
+        0.5243,
+        0.6055,
+        0.6749,
+        0.7341,
+        0.784,
+        0.8256,
+        0.86,
+        0.8879,
+        0.91,
+        0.9279,
+        0.9426,
+        0.9544,
+        0.9639,
+        0.9715,
+        0.9774,
+        0.982,
+        0.9858,
+        0.9888,
+        0.9912,
+        0.9931,
+        0.9945,
+        0.9957,
+        0.9966,
+        0.9973,
+        0.9979,
+        0.9983,
+        1
+      );
+      --ld-dur-snap: 450ms;
+      --ld-ease-morph: linear(
+        0,
+        0.0357,
+        0.112,
+        0.2072,
+        0.3077,
+        0.4054,
+        0.4959,
+        0.577,
+        0.648,
+        0.7091,
+        0.761,
+        0.8046,
+        0.8409,
+        0.871,
+        0.8957,
+        0.9159,
+        0.9324,
+        0.9456,
+        0.9563,
+        0.965,
+        0.972,
+        0.9776,
+        0.9821,
+        0.9858,
+        0.9887,
+        0.991,
+        0.9928,
+        0.9943,
+        0.9955,
+        0.9964,
+        0.9972,
+        0.9977,
+        1
+      );
+      --ld-dur-morph: 567ms;
+      --ld-ease-drift: linear(
+        0,
+        0.0266,
+        0.0869,
+        0.1663,
+        0.2535,
+        0.3416,
+        0.426,
+        0.5045,
+        0.5756,
+        0.6388,
+        0.6945,
+        0.7426,
+        0.7842,
+        0.8197,
+        0.8498,
+        0.8753,
+        0.8967,
+        0.9146,
+        0.9296,
+        0.942,
+        0.9524,
+        0.9609,
+        0.968,
+        0.9738,
+        0.9786,
+        0.9825,
+        0.9857,
+        0.9884,
+        0.9905,
+        0.9923,
+        0.9937,
+        0.9949,
+        1
+      );
+      --ld-dur-drift: 1283ms;
+    }
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-ld-theme="light"]) {
@@ -128,14 +476,13 @@
       --ld-line: #e8eadf14;
       --ld-line-strong: #e8eadf33;
       --ld-key: #383b34;
-      --ld-signal-ink: var(--ld-signal);
+      --ld-signal-ink: var(--ldt-accent-ink-dark, var(--ld-signal));
       --ld-shadow: #00000073;
       --ld-ambient: #0000004d;
       --ld-ambient-near: #00000038;
       --ld-rim-light: #ffffff1c;
       --ld-rim-dark: #00000066;
       --ld-sheen: #ffffff12;
-      --ld-warn: #ff9c7a;
       --ld-warn: #ff9c7a;
       color-scheme: dark;
     }
@@ -152,13 +499,14 @@
     --ld-line: #e8eadf14;
     --ld-line-strong: #e8eadf33;
     --ld-key: #383b34;
-    --ld-signal-ink: var(--ld-signal);
+    --ld-signal-ink: var(--ldt-accent-ink-dark, var(--ld-signal));
     --ld-shadow: #00000073;
     --ld-ambient: #0000004d;
     --ld-ambient-near: #00000038;
     --ld-rim-light: #ffffff1c;
     --ld-rim-dark: #00000066;
     --ld-sheen: #ffffff12;
+    --ld-warn: #ff9c7a;
     color-scheme: dark;
   }
 
@@ -207,12 +555,12 @@
     outline: 2px solid var(--ld-signal-ink);
     outline-offset: 4px;
   }
-  /* Selected text is always near-black on chartreuse, whatever colour or fill it had. */
+  /* Selected text uses the accent's high-contrast foreground so dark accents stay legible. */
   .ld ::selection {
     background: var(--ld-signal);
-    color: #10140a;
-    fill: #10140a;
-    -webkit-text-fill-color: #10140a;
+    color: var(--ld-on-signal);
+    fill: var(--ld-on-signal);
+    -webkit-text-fill-color: var(--ld-on-signal);
     -webkit-text-stroke-color: transparent;
     text-shadow: none;
   }
@@ -796,7 +1144,7 @@
     transition: color 0.3s;
   }
   .ld-drop-icon[aria-checked="true"] .ld-drop-knob {
-    color: var(--ld-on-signal);
+    color: #15170f;
     background: #fffef6;
   }
   .ld-drop-knob svg {
@@ -1164,7 +1512,7 @@
     --ld-line: #e8eadf17;
     --ld-line-strong: #e8eadf36;
     --ld-key: #383b34;
-    --ld-signal-ink: var(--ld-signal);
+    --ld-signal-ink: var(--ldt-accent-ink-dark, var(--ld-signal));
     --ld-shadow: #00000073;
     --ld-ambient: #00000059;
     --ld-ambient-near: #0000003d;
@@ -3245,6 +3593,7 @@
   }
   .ld-film-figure video {
     width: 100%;
+    aspect-ratio: 16 / 9;
     border-radius: 18px;
     background: #000;
   }

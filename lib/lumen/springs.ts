@@ -131,5 +131,9 @@ export function animate(actor: Actor) {
   }
   return () => {
     actors.delete(actor);
+    if (!actors.size && frame) {
+      cancelAnimationFrame(frame);
+      frame = 0;
+    }
   };
 }

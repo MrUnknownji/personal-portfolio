@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type ComponentType } from "react";
+import { useEffect, useRef, useState, type ComponentType } from "react";
 import { flushSync } from "react-dom";
 
 type Study = {
@@ -29,12 +29,20 @@ const STUDIES: Study[] = [
 ];
 
 // Each study is only fetched when someone shows interest in its card.
+// Failed loads clear their slot so retrying after a transient offline drop succeeds cleanly.
 const loaders = [
   () => import("./SnapField").then((module) => module.default as ComponentType),
   () => import("./RaceLab").then((module) => module.default as ComponentType),
 ];
 const loaded: (Promise<ComponentType> | null)[] = [null, null];
-const load = (index: number) => (loaded[index] ??= loaders[index]());
+const load = (index: number) =>
+  (loaded[index] ??= loaders[index]().catch((error) => {
+    loaded[index] = null;
+    throw error;
+  }));
+const warm = (index: number) => {
+  void load(index).catch(() => undefined);
+};
 
 /**
  * Two lab cards. Opening one morphs it to full width with a view transition: the browser
@@ -43,11 +51,53 @@ const load = (index: number) => (loaded[index] ??= loaders[index]());
 export default function LabStudies() {
   const [open, setOpen] = useState<number | null>(null);
   const [studies, setStudies] = useState<(ComponentType | null)[]>([null, null]);
+  const [failedIndex, setFailedIndex] = useState<number | null>(null);
   const cards = useRef<(HTMLElement | null)[]>([]);
+  const mountedRef = useRef(true);
+  // Synchronously tracks the latest toggle intent even while an async chunk load is pending.
+  const desiredOpenRef = useRef<number | null>(null);
+  const openRef = useRef<number | null>(null);
+  const toggleSeq = useRef(0);
+  const activeTransitions = useRef(0);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      desiredOpenRef.current = null;
+      toggleSeq.current += 1;
+      if (activeTransitions.current > 0) {
+        activeTransitions.current = 0;
+        document.documentElement.classList.remove("ld-vt-lab");
+      }
+    };
+  }, []);
 
   const toggle = async (index: number) => {
-    const next = open === index ? null : index;
-    const Study = next !== null && !studies[next] ? await load(next) : null;
+    const seq = ++toggleSeq.current;
+    const next = desiredOpenRef.current === index ? null : index;
+    desiredOpenRef.current = next;
+    setFailedIndex(null);
+
+    let Study: ComponentType | null = null;
+    if (next !== null && !studies[next]) {
+      try {
+        Study = await load(next);
+      } catch {
+        if (mountedRef.current && seq === toggleSeq.current) {
+          desiredOpenRef.current = openRef.current;
+          setFailedIndex(next);
+        }
+        return;
+      }
+      if (!mountedRef.current || seq !== toggleSeq.current) return;
+    }
+
+    if (openRef.current === next && !(Study && next !== null && !studies[next])) {
+      return;
+    }
+
+    openRef.current = next;
     const apply = () => {
       if (Study && next !== null)
         setStudies((current) => current.map((item, i) => (i === next ? Study : item)));
@@ -59,16 +109,24 @@ export default function LabStudies() {
       return;
     }
     const root = document.documentElement;
+    activeTransitions.current += 1;
     root.classList.add("ld-vt-lab");
-    const transition = document.startViewTransition(() => flushSync(apply));
-    transition.finished.finally(() => {
-      root.classList.remove("ld-vt-lab");
-      const card = cards.current[next ?? index];
-      const header = parseFloat(getComputedStyle(root).getPropertyValue("--ld-header")) || 64;
-      if (card && card.getBoundingClientRect().top < header) {
-        card.scrollIntoView({ block: "start", behavior: reduced ? "auto" : "smooth" });
-      }
+    const transition = document.startViewTransition(() => {
+      if (!mountedRef.current) return;
+      flushSync(apply);
     });
+    transition.finished
+      .catch(() => undefined)
+      .finally(() => {
+        activeTransitions.current = Math.max(0, activeTransitions.current - 1);
+        if (activeTransitions.current === 0) root.classList.remove("ld-vt-lab");
+        if (!mountedRef.current || seq !== toggleSeq.current) return;
+        const card = cards.current[next ?? index];
+        const header = parseFloat(getComputedStyle(root).getPropertyValue("--ld-header")) || 64;
+        if (card && card.getBoundingClientRect().top < header) {
+          card.scrollIntoView({ block: "start", behavior: reduced ? "auto" : "smooth" });
+        }
+      });
   };
 
   return (
@@ -87,8 +145,8 @@ export default function LabStudies() {
             data-state={state}
             style={{ viewTransitionName: `ld-study-${index}` }}
             aria-labelledby={titleId}
-            onPointerEnter={() => void load(index)}
-            onTouchStart={() => void load(index)}
+            onPointerEnter={() => warm(index)}
+            onTouchStart={() => warm(index)}
           >
             <div className="ld-lab-head">
               <span className="ld-anno">{study.anno}</span>
@@ -98,14 +156,20 @@ export default function LabStudies() {
                   className="ld-lab-toggle"
                   aria-expanded={state === "open"}
                   aria-controls={bodyId}
-                  onFocus={() => void load(index)}
+                  onFocus={() => warm(index)}
                   onClick={() => void toggle(index)}
                 >
                   <span>{study.title}</span>
                   <span className="ld-lab-icon" aria-hidden="true" />
                 </button>
               </h3>
-              <p>{state === "open" ? study.hint : study.text}</p>
+              <p>
+                {failedIndex === index
+                  ? "Unable to load this study right now. Check your connection and try again."
+                  : state === "open"
+                    ? study.hint
+                    : study.text}
+              </p>
             </div>
             {state === "rest" && (
               <div className="ld-lab-preview" aria-hidden="true">

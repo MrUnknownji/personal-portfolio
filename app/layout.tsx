@@ -7,17 +7,19 @@ import { DEFAULTS, EARLY_SCRIPT, compile } from "@/components/lumen/tweaks";
 import { PROFILE } from "@/data/profile";
 import { SITE_CONFIG } from "@/data/site";
 import { SOCIAL_PROFILES } from "@/data/social";
-import { springCssVariables } from "@/lib/lumen/springs";
 import { SITE_URL, absolute } from "@/lib/siteUrl";
 import "./lumen.css";
 
 // The two faces every page uses, self-hosted, subsetted to rendered characters, and instanced to
-// the exact axes/weights each role needs (see app/fonts/README.md).
+// the exact axes/weights each role needs (see app/fonts/README.md). Each uses a cross-platform
+// metric-matched fallback in lumen.css so real-network font swaps never reflow the hero.
 const display = localFont({
   src: "./fonts/fredoka-display.woff2",
   weight: "600",
   variable: "--ld-font-display",
   display: "swap",
+  adjustFontFallback: false,
+  fallback: ["ld-display-fallback", "ui-rounded", "system-ui", "sans-serif"],
 });
 const displayName = localFont({
   src: "./fonts/fredoka-name.woff2",
@@ -25,18 +27,25 @@ const displayName = localFont({
   declarations: [{ prop: "font-stretch", value: "94% 125%" }],
   variable: "--ld-font-display-ch",
   display: "swap",
+  preload: false,
+  adjustFontFallback: false,
+  fallback: ["ld-name-fallback", "ui-rounded", "system-ui", "sans-serif"],
 });
 const text = localFont({
   src: "./fonts/instrument-sans-text.woff2",
   weight: "400 700",
   variable: "--ld-font-text",
   display: "swap",
+  adjustFontFallback: false,
+  fallback: ["ld-text-fallback", "Helvetica Neue", "Arial", "system-ui", "sans-serif"],
 });
 const anno = localFont({
   src: "./fonts/instrument-sans-anno.woff2",
   weight: "600",
   variable: "--ld-font-anno",
   display: "swap",
+  adjustFontFallback: false,
+  fallback: ["ld-anno-fallback", "Arial", "system-ui", "sans-serif"],
 });
 
 const title = `${SITE_CONFIG.name} · Full-stack developer`;
@@ -101,13 +110,6 @@ export const viewport: Viewport = {
   ],
 };
 
-const toCss = (variables: Record<string, string>) =>
-  Object.entries(variables)
-    .map(([key, value]) => `${key}:${value}`)
-    .join(";");
-
-// Springs become CSS easings once, on the server. Reduced motion gets critically damped ones.
-const springStyles = `:root{${toCss(springCssVariables())}}@media (prefers-reduced-motion: reduce){:root{${toCss(springCssVariables(true))}}}`;
 const themeScript = `try{var t=localStorage.getItem("ld-theme");if(t==="dark"||t==="light")document.documentElement.dataset.ldTheme=t}catch(e){}`;
 // The site's chosen look, written on <html> by the server so it is there before the first paint.
 const initial = compile(DEFAULTS);
@@ -191,7 +193,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           className={`ld ${display.variable} ${displayName.variable} ${text.variable} ${anno.variable}`}
         >
           <script dangerouslySetInnerHTML={{ __html: themeScript + EARLY_SCRIPT }} />
-          <style dangerouslySetInnerHTML={{ __html: springStyles }} />
           <script
             type="application/ld+json"
             // "<" is escaped so no string in the data can close the script element.

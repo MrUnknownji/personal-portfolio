@@ -40,6 +40,7 @@ export default function ProjectIndex({ projects }: { projects: ProjectSummary[] 
     setCategory("All");
     setQuery("");
     setTechnology(null);
+    search.current?.focus();
   };
 
   return (
