@@ -277,7 +277,7 @@ describe("Toggle resize during active spring animation", () => {
       <Toggle label="Night" checked={false} onChange={() => {}} />,
     );
     const knob = container.querySelector<HTMLElement>(".ld-drop-knob")!;
-    expect(knob.style.transform).toContain("translateX(0.00px)");
+    expect(knob.style.transform).toMatch(/translateX\(0(?:\.00)?px\)/);
 
     // Flip checked -> true to start the spring animation toward 16px (40 - 24).
     await act(async () => {
@@ -310,6 +310,6 @@ describe("Toggle resize during active spring animation", () => {
       guard += 1;
     }
 
-    expect(knob.style.transform).toMatch(/^translateX\(40\.00px\)/);
+    expect(knob.style.transform).toMatch(/^translateX\(40(?:\.00)?px\)/);
   });
 });
