@@ -262,4 +262,75 @@ describe("play resilience", () => {
     expect(clubStop).toHaveBeenCalledTimes(1);
     expect(document.querySelector(".ldp-pills")).toBeNull();
   });
+
+  it("primeAudio sets audio.crossOrigin = 'anonymous' strictly before assigning src and creating MediaElementAudioSourceNode", async () => {
+    const order: string[] = [];
+    let assignedCrossOrigin: string | null = null;
+    let assignedSrc = "";
+
+    class MockAudio {
+      preload = "";
+      loop = false;
+      private _crossOrigin: string | null = null;
+      private _src = "";
+
+      get crossOrigin() {
+        return this._crossOrigin;
+      }
+      set crossOrigin(value: string | null) {
+        this._crossOrigin = value;
+        assignedCrossOrigin = value;
+        order.push(`crossOrigin=${value}`);
+      }
+      get src() {
+        return this._src;
+      }
+      set src(value: string) {
+        this._src = value;
+        assignedSrc = value;
+        order.push("src");
+      }
+      canPlayType() {
+        return "probably";
+      }
+      play() {
+        order.push("play");
+        return Promise.resolve();
+      }
+      pause() {}
+      removeAttribute() {}
+      load() {}
+    }
+
+    class MockAudioContext {
+      createMediaElementSource(el: unknown) {
+        order.push(`createMediaElementSource(crossOrigin=${(el as MockAudio).crossOrigin})`);
+        return { connect: vi.fn() };
+      }
+      resume() {
+        return Promise.resolve();
+      }
+      close() {
+        return Promise.resolve();
+      }
+    }
+
+    vi.doUnmock("@/components/lumen/audioPrime");
+    vi.stubGlobal("Audio", MockAudio);
+    vi.stubGlobal("AudioContext", MockAudioContext);
+
+    const { primeAudio, takeAudio, dropAudio } = await import("@/components/lumen/audioPrime");
+    primeAudio();
+    const taken = takeAudio();
+    expect(taken).not.toBeNull();
+    expect(assignedCrossOrigin).toBe("anonymous");
+    expect(assignedSrc).toMatch(/^https:\/\/res\.cloudinary\.com\/dfwgprzxo\/video\/upload\//);
+    expect(order.indexOf("crossOrigin=anonymous")).toBeGreaterThanOrEqual(0);
+    expect(order.indexOf("crossOrigin=anonymous")).toBeLessThan(order.indexOf("src"));
+    expect(order.indexOf("src")).toBeLessThan(
+      order.indexOf("createMediaElementSource(crossOrigin=anonymous)"),
+    );
+    dropAudio();
+    vi.unstubAllGlobals();
+  });
 });

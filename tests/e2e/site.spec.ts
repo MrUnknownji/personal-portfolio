@@ -911,3 +911,122 @@ test("home stays at scroll top on initial load and routes emit zero Next.js warn
 
   expect(issues).toEqual([]);
 });
+
+test("party streams cross-origin Cloudinary audio with nonzero Web Audio analyser samples across track switches", async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name.includes("mobile"), "Desktop Web Audio Party check");
+  test.setTimeout(45_000);
+
+  // Instrument Audio + AnalyserNode before page scripts run so we observe real PCM energy,
+  // crossOrigin setting, and track switching without mutating app code.
+  await page.addInitScript(() => {
+    const state = {
+      crossOriginBeforeSrc: [] as Array<string | null>,
+      srcs: [] as string[],
+      maxFreqByte: 0,
+      maxFreqByTrack: {} as Record<string, number>,
+      currentSrc: "",
+    };
+    (window as unknown as { __partyAudioProbe: typeof state }).__partyAudioProbe = state;
+
+    const origSrc = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, "src");
+    if (origSrc?.set) {
+      Object.defineProperty(HTMLMediaElement.prototype, "src", {
+        configurable: true,
+        get() {
+          return origSrc.get?.call(this);
+        },
+        set(val: string) {
+          state.crossOriginBeforeSrc.push(this.crossOrigin);
+          state.srcs.push(val);
+          state.currentSrc = val;
+          return origSrc.set!.call(this, val);
+        },
+      });
+    }
+
+    const origGetFreq = AnalyserNode.prototype.getByteFrequencyData;
+    AnalyserNode.prototype.getByteFrequencyData = function (array: Uint8Array<ArrayBuffer>) {
+      origGetFreq.call(this, array);
+      let peak = 0;
+      for (let i = 0; i < array.length; i += 1) {
+        if (array[i] > peak) peak = array[i];
+      }
+      if (peak > state.maxFreqByte) state.maxFreqByte = peak;
+      if (state.currentSrc) {
+        state.maxFreqByTrack[state.currentSrc] = Math.max(
+          state.maxFreqByTrack[state.currentSrc] ?? 0,
+          peak,
+        );
+      }
+    };
+  });
+
+  const corsOrCspIssues: string[] = [];
+  page.on("console", (msg) => {
+    const text = msg.text();
+    if (/cors|outputs zeroes|content security policy|refused to/i.test(text)) {
+      corsOrCspIssues.push(`${msg.type()}: ${text}`);
+    }
+  });
+
+  await page.goto("/", { waitUntil: "networkidle" });
+  await page.getByRole("button", { name: /Tweaks/ }).click();
+  await page.locator('[data-toy="party"]').click();
+  await expect(page.getByRole("button", { name: "Stop the party" })).toBeVisible();
+
+  // Wait for first Cloudinary track to decode and produce nonzero Web Audio spectrum samples.
+  await expect
+    .poll(
+      () =>
+        page.evaluate(
+          () =>
+            (window as unknown as { __partyAudioProbe: { maxFreqByte: number } }).__partyAudioProbe
+              .maxFreqByte,
+        ),
+      { timeout: 15_000 },
+    )
+    .toBeGreaterThan(0);
+
+  // Switch to the next track and confirm the second Cloudinary track also yields nonzero samples.
+  const nextBtn = page.getByRole("button", { name: /^Now playing .+\. Play the next track/ });
+  await nextBtn.click();
+
+  await expect
+    .poll(
+      () =>
+        page.evaluate(() => {
+          const probe = (
+            window as unknown as {
+              __partyAudioProbe: { srcs: string[]; maxFreqByTrack: Record<string, number> };
+            }
+          ).__partyAudioProbe;
+          const unique = [...new Set(probe.srcs.filter((s) => s.includes("res.cloudinary.com")))];
+          if (unique.length < 2) return 0;
+          return probe.maxFreqByTrack[unique[1]] ?? 0;
+        }),
+      { timeout: 15_000 },
+    )
+    .toBeGreaterThan(0);
+
+  const probe = await page.evaluate(
+    () =>
+      (
+        window as unknown as {
+          __partyAudioProbe: {
+            crossOriginBeforeSrc: Array<string | null>;
+            srcs: string[];
+            maxFreqByTrack: Record<string, number>;
+          };
+        }
+      ).__partyAudioProbe,
+  );
+  expect(probe.srcs.length).toBeGreaterThanOrEqual(2);
+  for (const co of probe.crossOriginBeforeSrc) {
+    expect(co).toBe("anonymous");
+  }
+  expect(corsOrCspIssues).toEqual([]);
+
+  await page.getByRole("button", { name: "Stop the party" }).click();
+});

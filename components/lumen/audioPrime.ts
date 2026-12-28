@@ -24,6 +24,9 @@ export function primeAudio() {
   try {
     const audio = new Audio();
     const track = savedTrack();
+    // Tracks stream from Cloudinary CDN; CORS must be enabled before assigning `src` so
+    // MediaElementAudioSourceNode outputs audible samples instead of CORS-zeroed silence.
+    audio.crossOrigin = "anonymous";
     audio.preload = "auto";
     audio.loop = true;
     audio.src = trackSource(TRACKS[track], audio);
