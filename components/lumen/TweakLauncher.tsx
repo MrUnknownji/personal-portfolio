@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ComponentType } from "react";
+import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
 import { CHANGE_EVENT, STORE_KEY } from "./tweakKeys";
 
@@ -188,7 +189,12 @@ export default function TweakLauncher() {
         {count > 0 && <b aria-hidden="true">{count}</b>}
       </button>
       {Extras && <Extras />}
-      {Panel && <Panel open={open} onClose={close} />}
+      {Panel &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <Panel open={open} onClose={close} />,
+          document.querySelector(".ld") ?? document.body,
+        )}
     </>
   );
 }

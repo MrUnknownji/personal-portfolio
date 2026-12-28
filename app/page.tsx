@@ -2,6 +2,7 @@ import { preload } from "react-dom";
 import BuildMap from "@/components/lumen/BuildMap";
 import ContactForm from "@/components/lumen/ContactForm";
 import CopyEmail from "@/components/lumen/CopyEmail";
+import CruxLogCard from "@/components/lumen/CruxLogCard";
 import LabStudies from "@/components/lumen/LabStudies";
 import Letter from "@/components/lumen/Letter";
 import MeasuredWord from "@/components/lumen/MeasuredWord";
@@ -110,7 +111,7 @@ export default function Home() {
       />
       <section className="ld-hero ld-wrap" aria-labelledby="ld-home-title">
         <div className="ld-hero-head">
-          <span className="ld-anno">01 · Full-stack developer</span>
+          <span className="ld-anno">01 · Full-stack engineer · Web, Android &amp; Motion</span>
           <h1 id="ld-home-title" className="ld-display">
             <span className="ld-sr-only">{SITE_CONFIG.name}</span>
             <span className="ld-word" aria-hidden="true">
@@ -132,6 +133,12 @@ export default function Home() {
                 Explore selected work <span aria-hidden="true">↓</span>
               </span>
             </a>
+            <a className="ld-key ld-soft" style={softStyle("key")} href="#contact">
+              <SoftLayers />
+              <span>
+                Contact / hire <span aria-hidden="true">→</span>
+              </span>
+            </a>
             <a
               className="ld-key ld-soft"
               style={softStyle("key")}
@@ -151,6 +158,13 @@ export default function Home() {
               <a href={SOCIAL_PROFILES.linkedin.href} target="_blank" rel="noopener noreferrer">
                 LinkedIn <span aria-hidden="true">↗</span>
               </a>
+              <a
+                href={SOCIAL_PROFILES.cruxlogYouTube.href}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                CruxLog <span aria-hidden="true">↗</span>
+              </a>
             </div>
           </div>
           <dl className="ld-tblock">
@@ -163,7 +177,7 @@ export default function Home() {
               <dd>{PROFILE.openTo}</dd>
             </div>
             <div>
-              <dt className="ld-anno">Client build</dt>
+              <dt className="ld-anno">Client &amp; studio</dt>
               <dd>
                 <a href="https://framerelaystudio.com/" target="_blank" rel="noopener noreferrer">
                   {studio?.organization}
@@ -171,14 +185,14 @@ export default function Home() {
               </dd>
             </div>
             <div>
-              <dt className="ld-anno">Based in</dt>
-              <dd>{PROFILE.location}</dd>
+              <dt className="ld-anno">Products &amp; channel</dt>
+              <dd>
+                <a href="#ld-sheet-14">Vani</a> · <a href="#ld-cruxlog">CruxLog</a>
+              </dd>
             </div>
             <div>
-              <dt className="ld-anno">Education</dt>
-              <dd>
-                {PROFILE.education[0].title}, {PROFILE.education[0].institution}
-              </dd>
+              <dt className="ld-anno">Based in</dt>
+              <dd>{PROFILE.location}</dd>
             </div>
           </dl>
         </div>
@@ -200,7 +214,7 @@ export default function Home() {
             />
           </picture>
           <figcaption className="ld-portrait-notes" aria-hidden="true">
-            <span data-note="developer">01 · Developer</span>
+            <span data-note="developer">01 · Engineering</span>
             <span data-note="motion">02 · Motion</span>
             <span data-note="systems">03 · Systems</span>
           </figcaption>
@@ -212,17 +226,17 @@ export default function Home() {
         <div className="ld-wrap">
           <PinnedHead>
             <SectionHead sheet="02 · Work" id="ld-work-title" title="Work that holds up.">
-              Real-time bidding, a motion studio&apos;s website built for a client, a
-              paired-wallpaper product, and an end-to-end store. Every number is counted from the
-              project&apos;s repository or its live site.
+              Client delivery for FrameRelay Studio, Clearleaf Android products (Vani and Mirror
+              Wallpapers), real-time web systems, and CruxLog visual explainers. Every figure is
+              counted from the repository or live site.
             </SectionHead>
             <dl className="ld-facts ld-work-sum">
               <div>
-                <dt>products built end to end</dt>
+                <dt>shipped &amp; active builds</dt>
                 <dd>{selectedProjects.length}</dd>
               </div>
               <div>
-                <dt>automated tests across the repos</dt>
+                <dt>automated tests across repos</dt>
                 <dd>{testCount}</dd>
               </div>
               <div>
@@ -263,6 +277,11 @@ export default function Home() {
                   </li>
                 ))}
               </ol>
+              <a className="ld-rail-extra" href="#ld-cruxlog">
+                <span className="ld-rail-num">05</span>
+                <span className="ld-rail-name">CruxLog</span>
+                <span className="ld-anno">YouTube &amp; IG</span>
+              </a>
               <PrefetchLink className="ld-link-strong" href="/my-projects">
                 All {selectedProjects.length} projects <span aria-hidden="true">→</span>
               </PrefetchLink>
@@ -278,17 +297,11 @@ export default function Home() {
               ))}
             </div>
           </div>
+          <CruxLogCard />
           <PrefetchLink className="ld-link-strong ld-more" href="/my-projects">
             Browse all {selectedProjects.length} projects <span aria-hidden="true">→</span>
           </PrefetchLink>
         </div>
-      </section>
-
-      <section id="lab" className="ld-section ld-wrap ld-deferred" aria-labelledby="ld-lab-title">
-        <SectionHead sheet="03 · Lab" id="ld-lab-title" title="The lab.">
-          Small working studies. Open one to try it.
-        </SectionHead>
-        <LabStudies />
       </section>
 
       <section
@@ -296,11 +309,9 @@ export default function Home() {
         className="ld-section ld-wrap ld-deferred"
         aria-labelledby="ld-about-title"
       >
-        <SectionHead
-          sheet="04 · About"
-          id="ld-about-title"
-          title="I like building things that explain themselves."
-        />
+        <SectionHead sheet="03 · About" id="ld-about-title" title="Built for production.">
+          {PROFILE.aboutSummary}
+        </SectionHead>
         <div className="ld-about">
           <div>
             <h3 className="ld-subhead">Experience</h3>
@@ -318,16 +329,13 @@ export default function Home() {
                         {entry.highlights.map((highlight) => (
                           <li key={highlight.text}>
                             {highlight.href ? (
-                              <a
-                                href={
-                                  highlight.href.startsWith("/") ? highlight.href : highlight.href
-                                }
-                                {...(highlight.href.startsWith("http")
-                                  ? { target: "_blank", rel: "noopener noreferrer" }
-                                  : {})}
-                              >
-                                {highlight.text}
-                              </a>
+                              highlight.href.startsWith("/") ? (
+                                <PrefetchLink href={highlight.href}>{highlight.text}</PrefetchLink>
+                              ) : (
+                                <a href={highlight.href} target="_blank" rel="noopener noreferrer">
+                                  {highlight.text}
+                                </a>
+                              )
                             ) : (
                               highlight.text
                             )}
@@ -351,7 +359,7 @@ export default function Home() {
             </ol>
           </div>
           <div>
-            <h3 className="ld-subhead">What I bring</h3>
+            <h3 className="ld-subhead">What I deliver</h3>
             <div className="ld-roles">
               {profileRoles.map((role) => (
                 <PrefetchLink key={role.name} href={role.href} className="ld-role">
@@ -360,14 +368,14 @@ export default function Home() {
                 </PrefetchLink>
               ))}
             </div>
-            <h3 className="ld-subhead">Skills</h3>
+            <h3 className="ld-subhead">Core stack</h3>
             <div className="ld-tablewrap">
               <table className="ld-parts">
                 <thead>
                   <tr>
                     <th scope="col">Item</th>
-                    <th scope="col">Group</th>
-                    <th scope="col">Parts</th>
+                    <th scope="col">Area</th>
+                    <th scope="col">Tools</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -393,25 +401,33 @@ export default function Home() {
         </div>
       </section>
 
+      <section id="lab" className="ld-section ld-wrap ld-deferred" aria-labelledby="ld-lab-title">
+        <SectionHead
+          sheet="04 · Interactive studies"
+          id="ld-lab-title"
+          title="Engineering studies."
+        >
+          Two working browser simulations behind the systems above: server-authoritative bid race
+          handling and constrained storyboard layout. Open either card to inspect.
+        </SectionHead>
+        <LabStudies />
+      </section>
+
       <section
         id="build"
         className="ld-section ld-wrap ld-deferred"
         aria-labelledby="ld-build-title"
       >
-        <SectionHead sheet="05 · Process" id="ld-build-title" title="From idea to shipped.">
-          Follow a tool to the work that uses it.
+        <SectionHead sheet="05 · Process" id="ld-build-title" title="Architecture & stack map.">
+          Select any practice or tool to trace which shipped builds rely on it.
         </SectionHead>
         <BuildMap projects={evidence} />
       </section>
 
       <section id="contact" className="ld-section ld-wrap" aria-labelledby="ld-contact-title">
-        <SectionHead
-          sheet="06 · Contact"
-          id="ld-contact-title"
-          title="Have an idea? Let's build it."
-        >
-          Hiring for a full-stack or frontend role, or building something interesting? Email is the
-          fastest way to reach me, or leave a note and I&apos;ll write back.
+        <SectionHead sheet="06 · Contact" id="ld-contact-title" title="Hiring or planning a build?">
+          Reach out directly for full-stack/frontend roles, client web and motion engineering, or a
+          code walkthrough of private repositories. Email is fastest, or leave a note below.
         </SectionHead>
         <Letter />
         <div className="ld-reply">

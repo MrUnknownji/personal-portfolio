@@ -17,40 +17,110 @@ export type ProjectStory = {
 };
 
 export const projectStories: Partial<Record<number, ProjectStory>> = {
-  9: {
-    contribution: "Auction interface and real-time product flow",
-    scope: "Bidder and seller views, live auction rooms, and proxy auto-bidding",
-    constraint: "A bid loses meaning if the visible price and the auction state disagree.",
+  13: {
+    contribution:
+      "Website and motion-pipeline developer/operator for founder Sunil Kumar (front end, back end, Remotion pipeline, tests)",
+    scope: "Studio website, film pipeline, free component, pricing, and intake",
+    constraint:
+      "The site has to show off motion on a fast laptop without punishing a budget phone, a slow connection, or a visitor who prefers less motion.",
     decision:
-      "The server is the only place a bid is accepted. It checks status, end time, and the minimum increment, resolves competing auto-bids, and only then broadcasts the new price to the auction's Socket.io room, so every screen shows the same authoritative number.",
+      "Quality is decided twice: once at start from device signals, and again while the page runs, from measured frame times. Every tier shows the same content; only the scene behind it changes.",
     evidence: [
-      "The auction detail screen brings the current offer and bid action together.",
-      "The dashboard and notifications show how bidding activity carries into account views.",
-      "The live demo and source code let visitors inspect the implemented flow.",
+      "The live site (framerelaystudio.com): open it on a laptop and on a phone, or add ?static=1, to inspect the quality tiers.",
+      "The studio reel on this page is rendered from Remotion code, cut to measured beats of its score.",
+      "27 automated tests cover pricing, packaging, music timing, and the two motion kits.",
+    ],
+    takeaway: "Motion earns its place only when it can step aside.",
+    pipelineHeading: ["One film,", "brief to delivery"],
+    gallery: [
+      { match: "butterfly-wing", caption: "Opening / painted wing, then the meadow" },
+      { match: "meadow scene", caption: "WebGL2 / the world behind the copy" },
+      { match: "Halden", caption: "Concept film / one-tap approval" },
+      { match: "Pulseboard", caption: "Concept film / a shared insight" },
+    ],
+    pipeline: [
+      { title: "Brief", detail: "A fixed scope and price, agreed before any work starts." },
+      { title: "Storyboard", detail: "Frames approved by the client before animation." },
+      {
+        title: "Compositions",
+        detail: "Each scene is a React component in Remotion, with shared timing and tokens.",
+      },
+      {
+        title: "Score",
+        detail: "A frame map moves key actions onto measured downbeats of the music.",
+      },
+      { title: "Render", detail: "16:9, 1:1, and 9:16 from the same source." },
+      {
+        title: "QA",
+        detail: "Scripted checks for decoding, loudness, clipping, and fades before delivery.",
+      },
+    ],
+  },
+  14: {
+    contribution:
+      "End-to-end Android and curriculum engineering for Clearleaf (Java shell, offline engine, voice cache, sync, and test suites)",
+    scope:
+      "9-chapter Hindi/English Sanskrit course, IndicF5 offline audio, themes, widgets, and Play release 1.5.0 (under review)",
+    constraint:
+      "Learners need authentic Sanskrit pronunciation and responsive lessons offline on budget Android phones, without shipping a bloated runtime or leaking personal data.",
+    decision:
+      "Pair a zero-framework WebView curriculum engine with focused native Java bridges for a 150 MB LRU Opus voice cache, local reminders, 4-tier Material You widgets, and fail-closed Play/Supabase verification.",
+    evidence: [
+      "1.5.0 release screenshots (submitted and currently under Google Play review) show English/Hindi tracks, quizzes, dark practice, and IndicF5 voice settings.",
+      "The separate next-update preview frame shows locally tested 1.6 visual refinements without conflating them with the submitted 1.5.0 release.",
+      "10 automated verification scripts check curriculum integrity, sandhi matching, browser behavior, security, and offline reliability.",
     ],
     takeaway:
-      "Real-time feedback is only useful when people can tell what changed and what remains authoritative.",
-    sourceMap: [
+      "Offline reliability and truthful release discipline matter as much as curriculum depth on mobile.",
+    pipelineHeading: ["One lesson,", "offline to cloud"],
+    gallery: [
       {
-        path: "app/api/bids/route.ts",
-        role: "Validates every bid (status, end time, ownership, minimum increment) and resolves proxy auto-bids.",
+        match: "1.5.0 release learn path",
+        caption: "1.5.0 (under Play review) / English & Hindi learn paths",
       },
       {
-        path: "server/socket.ts",
-        role: "Standalone Socket.io server: auction rooms, bid broadcasts, and the periodic auction-status updater.",
+        match: "1.5.0 active Sanskrit lesson",
+        caption: "1.5.0 (under Play review) / interactive quiz & dark practice hub",
       },
-      { path: "lib/db/Bid.ts", role: "Mongoose bid model, including the maximum auto-bid amount." },
       {
-        path: "tests/unit/bid.test.ts",
-        role: "Tests the bid API route, including the single-round-trip update of the previous winner.",
+        match: "1.5.0 theme customization",
+        caption: "1.5.0 (under Play review) / themes & IndicF5 voice settings",
+      },
+      {
+        match: "next update locally tested",
+        caption: "Next update (locally tested) / updated Shuka welcome & practice",
       },
     ],
-    gallery: [
-      { match: "Auction Details View", caption: "Auction detail / price and bid context" },
-      { match: "Web Dashboard", caption: "Dashboard / auction activity" },
+    pipeline: [
       {
-        match: "Create Auction Step 1",
-        caption: "Auction creation / the other side of the marketplace",
+        title: "Course bundle",
+        detail:
+          "9 chapters and 506 lessons load locally from packaged assets with zero network wait.",
+      },
+      {
+        title: "Sandhi matcher",
+        detail:
+          "engine.js validates answers across Hindi/English prompts and IAST/Devanagari forms.",
+      },
+      {
+        title: "Voice cache",
+        detail:
+          "VoiceCache.java serves cached IndicF5 Opus clips from R2 or falls back to phone TTS.",
+      },
+      {
+        title: "Local state",
+        detail:
+          "Progress, weak words, and streak freezes persist locally first so offline sessions never block.",
+      },
+      {
+        title: "Optional sync",
+        detail:
+          "Signed-in learners sync XP and progress through Supabase with conflict-safe convergence.",
+      },
+      {
+        title: "Release checks",
+        detail:
+          "10 automated verification suites gate content, security, and browser behavior before AAB builds.",
       },
     ],
   },
@@ -105,6 +175,43 @@ export const projectStories: Partial<Record<number, ProjectStory>> = {
       { match: "mobile discovery", caption: "Discovery / finding a paired design" },
       { match: "AI generation workspace", caption: "Creation / admin generation workflow" },
       { match: "generation reliability", caption: "Operations / reliability and cost" },
+    ],
+  },
+  9: {
+    contribution: "Auction interface and real-time product flow",
+    scope: "Bidder and seller views, live auction rooms, and proxy auto-bidding",
+    constraint: "A bid loses meaning if the visible price and the auction state disagree.",
+    decision:
+      "The server is the only place a bid is accepted. It checks status, end time, and the minimum increment, resolves competing auto-bids, and only then broadcasts the new price to the auction's Socket.io room, so every screen shows the same authoritative number.",
+    evidence: [
+      "The auction detail screen brings the current offer and bid action together.",
+      "The dashboard and notifications show how bidding activity carries into account views.",
+      "The live demo and source code let visitors inspect the implemented flow.",
+    ],
+    takeaway:
+      "Real-time feedback is only useful when people can tell what changed and what remains authoritative.",
+    sourceMap: [
+      {
+        path: "app/api/bids/route.ts",
+        role: "Validates every bid (status, end time, ownership, minimum increment) and resolves proxy auto-bids.",
+      },
+      {
+        path: "server/socket.ts",
+        role: "Standalone Socket.io server: auction rooms, bid broadcasts, and the periodic auction-status updater.",
+      },
+      { path: "lib/db/Bid.ts", role: "Mongoose bid model, including the maximum auto-bid amount." },
+      {
+        path: "tests/unit/bid.test.ts",
+        role: "Tests the bid API route, including the single-round-trip update of the previous winner.",
+      },
+    ],
+    gallery: [
+      { match: "Auction Details View", caption: "Auction detail / price and bid context" },
+      { match: "Web Dashboard", caption: "Dashboard / auction activity" },
+      {
+        match: "Create Auction Step 1",
+        caption: "Auction creation / the other side of the marketplace",
+      },
     ],
   },
   10: {
@@ -208,71 +315,13 @@ export const projectStories: Partial<Record<number, ProjectStory>> = {
       { match: "Batch Image Processing", caption: "Batch / applying work to more than one image" },
     ],
   },
-  1: {
-    contribution: "Mobile listening interface and playback flow",
-    scope: "Local music discovery, playback, and notification controls",
-    constraint:
-      "A local music player must keep playback understandable across the main screen and Android notification controls.",
-    decision:
-      "AudioVibes centers the now-playing state and carries it through playlists and notification controls, with motion used to acknowledge playback changes.",
-    evidence: [
-      "The now-playing screen shows the core listening interaction.",
-      "Playlist and notification screens show how playback stays available outside one view.",
-      "The source code documents the React Native implementation.",
-    ],
-    takeaway:
-      "Mobile polish depends on maintaining clear state across screens and system surfaces.",
-    gallery: [
-      { match: "Now Playing Screen", caption: "Playback / the active track" },
-      { match: "Playlist View", caption: "Library / finding the next track" },
-      { match: "Notification Player", caption: "System / playback outside the app" },
-    ],
-  },
-  13: {
-    contribution: "Website developer for the studio: front end, back end, film pipeline, and tests",
-    scope: "Studio website, film pipeline, free component, pricing, and intake",
-    constraint:
-      "The site has to show off motion on a fast laptop without punishing a budget phone, a slow connection, or a visitor who prefers less motion.",
-    decision:
-      "Quality is decided twice: once at start from device signals, and again while the page runs, from measured frame times. Every tier shows the same content; only the scene behind it changes.",
-    evidence: [
-      "The live site: open it on a laptop and on a phone, or add ?static=1, to see the tiers.",
-      "The studio reel on this page is rendered from Remotion code, cut to measured beats of its score.",
-      "27 automated tests cover pricing, packaging, music timing, and the two motion kits.",
-    ],
-    takeaway: "Motion earns its place only when it can step aside.",
-    pipelineHeading: ["One film,", "brief to delivery"],
-    gallery: [
-      { match: "butterfly-wing", caption: "Opening / painted wing, then the meadow" },
-      { match: "meadow scene", caption: "WebGL2 / the world behind the copy" },
-      { match: "Halden", caption: "Concept film / one-tap approval" },
-      { match: "Pulseboard", caption: "Concept film / a shared insight" },
-    ],
-    pipeline: [
-      { title: "Brief", detail: "A fixed scope and price, agreed before any work starts." },
-      { title: "Storyboard", detail: "Frames approved by the client before animation." },
-      {
-        title: "Compositions",
-        detail: "Each scene is a React component in Remotion, with shared timing and tokens.",
-      },
-      {
-        title: "Score",
-        detail: "A frame map moves key actions onto measured downbeats of the music.",
-      },
-      { title: "Render", detail: "16:9, 1:1, and 9:16 from the same source." },
-      {
-        title: "QA",
-        detail: "Scripted checks for decoding, loudness, clipping, and fades before delivery.",
-      },
-    ],
-  },
   12: {
     contribution: "Design, engineering, writing, and testing",
     scope: "Content accuracy, performance, accessibility, and the quality pipeline",
     constraint:
       "Every claim has to survive a reviewer opening the repository, and the first screen has to load quickly on a mid-range phone.",
     decision:
-      "Facts are counted from each project's repository and stored once in typed data. The slow first paint was traced with a Lighthouse filmstrip to a route loading screen covering the hero; removing it, then letting the text fonts load before the label font and portrait, cut simulated mobile LCP from 3.8 s to 2.4–2.7 s. Budgets in CI keep it there.",
+      "Facts are counted from each project's repository and stored once in typed data. Removing the blocking route loader, instancing self-hosted fonts below 60 kB, and aligning responsive image sizes brought mobile CI LCP from 3.8 s down to 2.5 s with automated regression budgets.",
     evidence: [
       "The before and after filmstrips show what the visitor saw while the page loaded.",
       "docs/performance records each measurement and the changes that were tried and reverted.",

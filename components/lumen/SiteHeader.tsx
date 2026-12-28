@@ -5,11 +5,9 @@ import PrefetchLink from "./PrefetchLink";
 
 const links = [
   { label: "Work", href: "/#work" },
-  { label: "Lab", href: "/#lab" },
-  { label: "About", href: "/#about" },
-  { label: "Build", href: "/#build" },
-  { label: "Contact", href: "/#contact" },
   { label: "All projects", href: "/my-projects" },
+  { label: "About", href: "/#about" },
+  { label: "Contact", href: "/#contact" },
 ];
 
 export default function SiteHeader() {
@@ -18,7 +16,7 @@ export default function SiteHeader() {
       <div className="ld-wrap ld-top-inner">
         <PrefetchLink href="/" className="ld-brand">
           Sandeep Kumar
-          <span className="ld-anno">Full-stack developer</span>
+          <span className="ld-anno">Full-stack engineer</span>
         </PrefetchLink>
         <nav className="ld-nav" aria-label="Primary navigation">
           {links.map((link) =>

@@ -1,5 +1,5 @@
 // Career facts shown on the home page, the quick profile, the résumé PDF, and
-// the assistant. Keep this file as the single source of truth for them.
+// the machine-readable exports. Keep this file as the single source of truth.
 
 export type ExperienceEntry = {
   period: string;
@@ -13,82 +13,87 @@ export type ExperienceEntry = {
 
 export const PROFILE = {
   headline:
-    "Full-stack developer building web, mobile, and real-time products with TypeScript, React, Next.js, React Native, and Node.js.",
+    "Full-stack software engineer shipping production web applications, Android products, and code-driven motion pipelines.",
+  aboutSummary:
+    "Software engineer delivering web apps, Android products, and code-driven motion pipelines — at TCS alongside FrameRelay Studio, Clearleaf, and CruxLog.",
   location: "Punjab, India",
-  openTo: "Full-stack and frontend developer roles",
+  openTo: "Full-stack & frontend roles · select client builds",
   resumePath: "/sandeep-kumar-resume.pdf",
   experience: [
     {
-      period: "Oct 2026",
-      role: "Website developer (client project)",
+      period: "2024 — Now",
+      role: "Programmer / Developer",
+      organization: "Tata Consultancy Services (TCS)",
+      summary: "Software development, quality management, and review.",
+      highlights: [],
+      current: { label: "Programmer / Developer at TCS" },
+    },
+    {
+      period: "Oct 2026 — Now",
+      role: "Website & motion-pipeline developer",
       organization: "FrameRelay Studio",
-      summary:
-        "Built the whole website for a motion studio for software teams, front end to back end: the site, its film pipeline, pricing, and intake.",
+      summary: "Built and operate the website and Remotion film pipeline for founder Sunil Kumar.",
       highlights: [
         {
-          text: "framerelaystudio.com: a painted WebGL2 world with four quality tiers and a frame-time governor.",
-          href: "https://framerelaystudio.com/",
-        },
-        {
-          text: "23 Remotion compositions, rendered in 16:9, 1:1, and 9:16 and cut to measured musical beats.",
+          text: "framerelaystudio.com · Astro, WebGL2, 23 Remotion compositions",
           href: "/my-projects/13",
         },
       ],
     },
     {
       period: "2024 — Now",
-      role: "Programmer / Developer",
-      organization: "Tata Consultancy Services (TCS)",
-      summary:
-        "Development work that includes quality management and review, alongside independent product work.",
-      highlights: [],
-      current: { label: "Programmer / Developer at TCS" },
-    },
-    {
-      period: "2024 — Now",
-      role: "Independent product engineer",
-      organization: "Self-directed",
-      summary:
-        "Designed, built, and shipped six products end to end across web, mobile, and AI, most with a live demo and public source code.",
+      role: "Product & mobile developer",
+      organization: "Clearleaf & independent",
+      summary: "End-to-end Android, web, and 3D visual explainer engineering.",
       highlights: [
         {
-          text: "Mirror: an Expo app, a Next.js admin, and a FastAPI AI service sharing one Supabase database, with 39 Python tests and row-level security.",
+          text: "Vani (Clearleaf): Sanskrit Android app (1.5.0 under Play review)",
+          href: "/my-projects/14",
+        },
+        {
+          text: "Mirror Wallpapers & BidStrike: case studies",
           href: "/my-projects/11",
         },
         {
-          text: "BidStrike: real-time auctions over Socket.io, with server-side bid validation and proxy auto-bidding across 26 API routes.",
-          href: "/my-projects/9",
-        },
-        {
-          text: "This portfolio: mobile Lighthouse performance raised from 50 to 90+, guarded by performance budgets in CI.",
-          href: "https://github.com/MrUnknownji/personal-portfolio",
+          text: "CruxLog: 3D medical & engineering explainers (@cruxlog / @cruxlogs)",
+          href: "https://www.youtube.com/@cruxlog",
         },
       ],
     },
   ] satisfies ExperienceEntry[],
   education: [{ period: "2023", title: "BSc (CAS)", institution: "Panjab University" }],
   skills: [
-    { group: "Languages", items: ["TypeScript", "JavaScript", "Python", "SQL"] },
+    { group: "Languages", items: ["TypeScript", "JavaScript", "Python", "Java", "SQL"] },
     {
-      group: "Frontend",
-      items: ["React", "Next.js", "React Native / Expo", "Tailwind CSS", "Accessibility"],
+      group: "Web & Mobile",
+      items: [
+        "React",
+        "Next.js",
+        "Astro",
+        "React Native / Expo",
+        "Android",
+        "Tailwind CSS",
+        "Accessibility",
+      ],
     },
-    { group: "Backend", items: ["Node.js", "Express", "FastAPI", "Socket.io", "REST APIs"] },
-    { group: "Data", items: ["MongoDB", "PostgreSQL / Supabase", "Row-level security"] },
     {
-      group: "Quality & delivery",
+      group: "Backend & Data",
+      items: ["Node.js", "Express", "FastAPI", "Socket.io", "MongoDB", "Supabase / PostgreSQL"],
+    },
+    {
+      group: "Testing & Delivery",
       items: [
         "Quality review",
         "Vitest",
-        "Jest",
         "Playwright",
         "GitHub Actions",
-        "Docker",
-        "Vercel",
         "Cloudflare Workers",
+        "Vercel",
       ],
     },
-    { group: "Motion", items: ["Three.js / WebGL2", "Remotion", "Scroll-driven CSS animation"] },
-    { group: "AI", items: ["Gemini API", "OpenAI API", "Prompted workflows with fallbacks"] },
+    {
+      group: "Motion & AI",
+      items: ["Three.js / WebGL2", "Remotion", "HyperFrames", "Gemini API", "OpenAI API"],
+    },
   ],
 } as const;

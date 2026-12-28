@@ -615,7 +615,7 @@ test("toys reach the whole site and put it back exactly", async ({ page }, testI
   const before = await touched();
   for (const toy of ["gravity", "float", "snap", "burn", "party"]) {
     await page.evaluate(() => window.scrollTo(0, 0));
-    await page.getByRole("button", { name: /Tweaks/ }).click();
+    await page.keyboard.press("Shift+T");
     await page.locator(`[data-toy="${toy}"]`).click();
     const back = page.getByRole("button", { name: /Put it back|Stop the party/ });
     await expect(back).toBeVisible();
@@ -768,4 +768,60 @@ test("tablet case study gallery requests w<=960 images instead of overshooting t
   } finally {
     await context.close();
   }
+});
+
+test("homepage featured order, CruxLog card, Vani case study, and AudioVibes removal hold", async ({
+  page,
+}) => {
+  await page.goto("/", { waitUntil: "networkidle" });
+
+  // Prioritized primary nav and footer-hosted decorative Tweaks.
+  await expect(page.locator(".ld-nav a")).toHaveText(["Work", "All projects", "About", "Contact"]);
+  await expect(page.locator("footer .ldt-launch")).toBeVisible();
+
+  // Exact featured order: 1 FrameRelay Studio, 2 Vani, 3 Mirror Wallpapers, 4 BidStrike.
+  const sheetTitles = await page.locator(".ld-sheet h3").allTextContents();
+  expect(sheetTitles).toEqual(["FrameRelay Studio", "Vani", "Mirror Wallpapers", "BidStrike"]);
+
+  // Prominent CruxLog card with separate working YouTube (@cruxlog) and Instagram (@cruxlogs) links.
+  const cruxCard = page.locator("#ld-cruxlog");
+  await cruxCard.scrollIntoViewIfNeeded();
+  await expect(cruxCard).toBeVisible();
+  await expect(cruxCard.locator('a[href="https://www.youtube.com/@cruxlog"]')).toBeVisible();
+  await expect(cruxCard.locator('a[href="https://www.instagram.com/cruxlogs/"]')).toBeVisible();
+  await expect
+    .poll(() =>
+      cruxCard.locator("img").evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth),
+    )
+    .toBeGreaterThan(0);
+
+  // Full project list keeps OmniMart & YouTube Content OS and removes AudioVibes.
+  await page.goto("/my-projects", { waitUntil: "networkidle" });
+  const omniLink = page.locator('a[href="/my-projects/10"]');
+  await omniLink.scrollIntoViewIfNeeded();
+  await expect(omniLink).toBeVisible();
+  const contentOsLink = page.locator('a[href="/my-projects/8"]');
+  await contentOsLink.scrollIntoViewIfNeeded();
+  await expect(contentOsLink).toBeVisible();
+  const projectListText = (await page.locator("#ld-main").textContent()) ?? "";
+  expect(projectListText).not.toMatch(/Audio\s*Vibes/i);
+
+  const removedRoute = await page.goto("/my-projects/1");
+  expect(removedRoute?.status()).toBe(404);
+
+  // Vani detailed case study loads cleanly, distinguishes 1.5.0 vs next update, and passes Axe.
+  await page.goto("/my-projects/14", { waitUntil: "networkidle" });
+  await expect(page.getByRole("heading", { level: 1, name: "Vani" })).toBeVisible();
+  await expect(page.locator("#ld-main")).toContainText("1.5.0");
+  await expect(page.locator("#ld-main")).toContainText("under Google Play review");
+  await expect(page.locator("#ld-main")).toContainText("Next update (locally tested)");
+  await expect
+    .poll(() =>
+      page
+        .locator(".ld-cover-frame img")
+        .evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth),
+    )
+    .toBeGreaterThan(0);
+  const vaniAxe = await new AxeBuilder({ page }).analyze();
+  expect(vaniAxe.violations).toEqual([]);
 });

@@ -4,7 +4,7 @@ export type MediaItem = {
   alt?: string;
 };
 
-export type ShowcaseVariant = "bid" | "mirror" | "omni" | "film";
+export type ShowcaseVariant = "bid" | "mirror" | "vani" | "omni" | "film";
 export type ShowcaseFrame = { label: string; src: string; alt: string };
 
 export type ProjectCaseStudy = {

@@ -1240,6 +1240,11 @@
     padding-top: 16px;
     border-top: 1px solid var(--ld-line-strong);
   }
+  .ld-footer-tools {
+    display: inline-flex;
+    align-items: center;
+    gap: 16px;
+  }
   .ld-footer-top {
     font-weight: 600;
     font-size: 14px;
@@ -1592,7 +1597,8 @@
     gap: clamp(32px, 5vw, 56px);
   }
   /* Radii are concentric: each inner corner is the outer one minus the padding between them. */
-  .ld-sheet {
+  .ld-sheet,
+  .ld-creator-card {
     --r: calc(30px * var(--ldt-radius, 1));
     scroll-margin-top: calc(var(--ld-header) + var(--ld-work-pin, 0px) + 20px);
     --pad: 12px;
@@ -1610,7 +1616,15 @@
     padding: var(--pad);
     transform-origin: 50% 0;
   }
-  .ld-sheet > .ld-skin {
+  .ld-creator-card {
+    margin-top: clamp(32px, 5vw, 56px);
+    grid-template-areas:
+      "mat copy"
+      "mat foot";
+    grid-template-rows: auto 1fr;
+  }
+  .ld-sheet > .ld-skin,
+  .ld-creator-card > .ld-skin {
     box-shadow:
       inset 0 0 0 1px var(--ld-line),
       inset 0 1.5px 0 var(--ld-rim-light);
@@ -1751,7 +1765,8 @@
     align-content: end;
     padding-block: 22px clamp(14px, 2vw, 22px);
   }
-  .ld-sheet .ld-chip {
+  .ld-sheet .ld-chip,
+  .ld-creator-card .ld-chip {
     min-height: 28px;
     font-size: 12.5px;
     border-color: color-mix(in srgb, var(--ld-graphite) 18%, transparent);
@@ -1838,10 +1853,14 @@
   }
   @media (max-width: 900px) {
     .ld-sheet,
-    .ld-sheet[data-flip="true"] {
+    .ld-sheet[data-flip="true"],
+    .ld-creator-card {
       grid-template-columns: minmax(0, 1fr);
       grid-template-rows: none;
       grid-template-areas: "mat" "copy" "facts" "foot";
+    }
+    .ld-creator-card {
+      grid-template-areas: "mat" "copy" "foot";
     }
     .ld-sheet-copy,
     .ld-facts,
@@ -1961,10 +1980,27 @@
       ui-rounded,
       sans-serif;
   }
-  .ld-work-rail ol a .ld-anno {
+  .ld-work-rail ol a .ld-anno,
+  .ld-rail-extra .ld-anno {
     grid-column: 2;
     color: inherit;
     opacity: 0.9;
+  }
+  .ld-rail-extra {
+    justify-self: stretch;
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr);
+    column-gap: 4px;
+    padding: 11px 0 11px 16px;
+    border-left: 1px solid var(--ld-line-strong);
+    text-decoration: none;
+    color: color-mix(in srgb, var(--ld-graphite) 80%, transparent);
+    transition: color 0.2s;
+  }
+  @media (hover: hover) {
+    .ld-rail-extra:hover {
+      color: var(--ld-graphite);
+    }
   }
   /* The rail lights the sheet in front: on as a sheet arrives, off as the next one covers it. */
   @supports (animation-timeline: view()) {
@@ -3939,31 +3975,35 @@
   }
 }
 
-/* ---------- The tweak launcher (unlayered, fixed colours, so no tweak can break it) ---------- */
+/* ---------- The tweak launcher (unlayered, quiet utility in footer; Shift+T works anywhere) ---------- */
 .ldt-launch {
-  position: fixed;
-  right: max(16px, env(safe-area-inset-right, 0px));
-  bottom: max(16px, env(safe-area-inset-bottom, 0px));
-  z-index: 90;
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  height: 42px;
-  padding: 0 14px 0 12px;
-  border: 1px solid #ffffff24;
+  gap: 7px;
+  height: 34px;
+  padding: 0 12px 0 10px;
+  border: 1px solid #ffffff29;
   border-radius: 999px;
-  background: #151713;
+  background: transparent;
   color: #eef0e6;
   font:
-    600 13px/1 var(--ld-font-text),
+    600 12.5px/1 var(--ld-font-text),
     system-ui,
     sans-serif;
-  box-shadow: 0 8px 24px -8px #0000008c;
   cursor: pointer;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s,
+    color 0.2s;
+}
+.ldt-launch:hover {
+  border-color: #ffffff4d;
+  background: #ffffff12;
 }
 .ldt-launch svg {
-  width: 18px;
-  height: 18px;
+  width: 16px;
+  height: 16px;
   fill: #151713;
   stroke: currentColor;
   stroke-width: 1.6;
@@ -3972,35 +4012,21 @@
 .ldt-launch b {
   display: grid;
   place-items: center;
-  min-width: 20px;
-  height: 20px;
+  min-width: 18px;
+  height: 18px;
   padding: 0 5px;
   border-radius: 999px;
   background: #7fe3b4;
   color: #15170f;
-  font-size: 11px;
+  font-size: 10.5px;
 }
 .ldt-launch[aria-expanded="true"] {
+  border-color: #7fe3b4;
   background: #7fe3b4;
   color: #15170f;
 }
 .ldt-launch[aria-expanded="true"] svg {
   fill: #7fe3b4;
-}
-@media (max-width: 600px) {
-  .ldt-launch span {
-    display: none;
-  }
-  .ldt-launch {
-    width: 42px;
-    padding: 0;
-    justify-content: center;
-  }
-  .ldt-launch b {
-    position: absolute;
-    top: -6px;
-    right: -6px;
-  }
 }
 @media print {
   .ldt-launch,
