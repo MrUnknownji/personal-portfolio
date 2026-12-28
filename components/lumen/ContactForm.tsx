@@ -44,12 +44,12 @@ export default function ContactForm({ email }: { email: string }) {
   const formHeight = useRef(0);
 
   // Morph the sheet's height between the form and the confirmation on the morph spring.
-  const first = useRef(true);
+  // Compare against the previous `sent` value rather than a boolean mount flag so React Strict
+  // Mode's double-effect invocation in development never focuses #ld-contact-name on initial load.
+  const prevSent = useRef(sent);
   useEffect(() => {
-    if (first.current) {
-      first.current = false;
-      return;
-    }
+    if (prevSent.current === sent) return;
+    prevSent.current = sent;
     const el = sheet.current;
     const next = sent ? done.current : form.current;
     if (!el || !next) return;
@@ -147,6 +147,7 @@ export default function ContactForm({ email }: { email: string }) {
             autoComplete="off"
             className="ld-sr-only"
             aria-hidden="true"
+            suppressHydrationWarning
           />
           <p className="ld-form-dear" aria-hidden="true">
             Dear Sandeep,
@@ -171,6 +172,7 @@ export default function ContactForm({ email }: { email: string }) {
                   <textarea
                     {...shared}
                     rows={5}
+                    suppressHydrationWarning
                     onChange={(event) => update(field.name, event.target.value)}
                   />
                 ) : (
@@ -179,6 +181,7 @@ export default function ContactForm({ email }: { email: string }) {
                     type={field.type ?? "text"}
                     autoComplete={field.autoComplete}
                     data-autofocus={field.name === "name" ? "" : undefined}
+                    suppressHydrationWarning
                     onChange={(event) => update(field.name, event.target.value)}
                   />
                 )}

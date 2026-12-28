@@ -188,7 +188,13 @@ const structuredData = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning {...initial.a} style={initial.v}>
+    <html
+      lang="en"
+      data-scroll-behavior="smooth"
+      suppressHydrationWarning
+      {...initial.a}
+      style={initial.v}
+    >
       <body id="top">
         <div
           className={`ld ${display.variable} ${displayName.variable} ${text.variable} ${anno.variable}`}

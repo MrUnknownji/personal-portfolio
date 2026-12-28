@@ -877,3 +877,37 @@ test("homepage featured order, CruxLog card, Vani case study, and AudioVibes rem
     .poll(() => videoEl.evaluate((v: HTMLVideoElement) => v.readyState), { timeout: 15_000 })
     .toBeGreaterThanOrEqual(1);
 });
+
+test("home stays at scroll top on initial load and routes emit zero Next.js warnings", async ({
+  page,
+}) => {
+  const issues: string[] = [];
+  page.on("pageerror", (error) => issues.push(`pageerror: ${error.message}`));
+  page.on("console", (msg) => {
+    const type = msg.type();
+    const text = msg.text();
+    if (
+      type === "error" ||
+      (type === "warning" &&
+        /hydration|scroll-behavior|loader.*width|next-image-missing-loader-width/i.test(text))
+    ) {
+      issues.push(`${type}: ${text}`);
+    }
+  });
+
+  await page.goto("/", { waitUntil: "networkidle" });
+  await page.waitForTimeout(250);
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  await expect(page.locator("#ld-contact-name")).not.toBeFocused();
+  await expect(page.locator("html")).toHaveAttribute("data-scroll-behavior", "smooth");
+
+  await page.locator('.ld-nav a[href="/my-projects"]').first().click();
+  await expect(page.getByRole("heading", { level: 1, name: "Selected work." })).toBeVisible();
+
+  for (const path of ["/my-projects/13", "/my-projects/14", "/motion"]) {
+    await page.goto(path, { waitUntil: "networkidle" });
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  }
+
+  expect(issues).toEqual([]);
+});

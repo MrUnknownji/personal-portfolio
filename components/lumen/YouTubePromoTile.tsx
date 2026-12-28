@@ -42,6 +42,7 @@ export default function YouTubePromoTile({ video }: { video: ProjectYouTubeVideo
               src={poster}
               alt=""
               fill
+              unoptimized
               fetchPriority="low"
               sizes="(max-width: 760px) calc(100vw - 56px), 420px"
             />

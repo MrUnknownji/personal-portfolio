@@ -137,7 +137,7 @@ export default function TweakLauncher() {
       const active = document.activeElement;
       const panelEl = document.getElementById("ldt-panel");
       if (!active || active === document.body || (panelEl && panelEl.contains(active))) {
-        launchRef.current?.focus();
+        launchRef.current?.focus({ preventScroll: true });
       }
     }
     wasOpenRef.current = open;
