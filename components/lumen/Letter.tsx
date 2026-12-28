@@ -49,7 +49,7 @@ export default function Letter() {
     <section className="ld-post" aria-labelledby={id}>
       <div className="ld-post-stage">
         <p className="ld-post-hint ld-anno" aria-hidden="true">
-          A letter for you · scroll to open it <span>↓</span>
+          A note for hiring teams &amp; clients · scroll to open <span>↓</span>
         </p>
         <div className="ld-env">
           <div className="ld-env-inside" aria-hidden="true" />
@@ -66,25 +66,26 @@ export default function Letter() {
                   <span>{dated}</span>
                 </p>
                 <h3 id={id} className="ld-letter-dear">
-                  Dear hiring team,
+                  Hello,
                 </h3>
                 <p>
-                  I&apos;m a full-stack developer building web, mobile, and real-time products with
-                  TypeScript, React, Next.js, React Native, and Node.js.
+                  I&apos;m a full-stack software engineer delivering web applications, Android
+                  products, and code-driven motion pipelines with TypeScript, React, Next.js,
+                  Android, and Node.js.
                 </p>
                 <p>
-                  Right now I&apos;m a {current?.role.toLowerCase()} at {current?.organization}, and
-                  I recently built the whole website of {studio?.organization}, a motion studio for
-                  software teams, from front end to back end. The work above comes from{" "}
-                  {selectedProjects.length} products I built end to end, with every number counted
-                  from its repository or live site.
+                  Currently a {current?.role.toLowerCase()} at {current?.organization}, I also built
+                  and operate the website and Remotion film pipeline for {studio?.organization}{" "}
+                  (founded by Sunil Kumar), engineer Clearleaf Android products (Vani and Mirror),
+                  and produce 3D visual explainers on CruxLog. The {selectedProjects.length} case
+                  studies above carry repository-verified numbers.
                 </p>
                 <p>
-                  I&apos;m looking for {PROFILE.openTo.toLowerCase()}, and I&apos;d like to hear
-                  what your team is building.
+                  Open to {PROFILE.openTo.toLowerCase()} — reach out if you&apos;d like a technical
+                  walkthrough or want to scope a build.
                 </p>
                 <p className="ld-letter-sign">
-                  Yours,
+                  Regards,
                   <span>Sandeep</span>
                 </p>
               </div>
@@ -103,9 +104,9 @@ export default function Letter() {
           <div className="ld-env-front" aria-hidden="true">
             <p className="ld-env-from">
               <span className="ld-anno">From</span>
-              {SITE_CONFIG.name}, full-stack developer
+              {SITE_CONFIG.name}, full-stack engineer
               <br />
-              TypeScript · React · Next.js · Node.js
+              Web · Android · Motion Systems
             </p>
             <div className="ld-stamp-wrap">
               <figure className="ld-stamp">
@@ -127,9 +128,9 @@ export default function Letter() {
             </div>
             <p className="ld-env-to">
               <span className="ld-anno">To</span>
-              The team hiring for
+              Hiring teams &amp;
               <br />
-              full-stack &amp; frontend roles
+              prospective clients
             </p>
             <p className="ld-env-enclosed">Enclosed · {selectedProjects.length} case studies</p>
             <span className="ld-env-code" />

@@ -512,15 +512,31 @@ test("offline lazy chunk errors fail gracefully without poisoning retry once bac
   expect(unhandled).toEqual([]);
 });
 
-test("case study defers below-the-fold film poster until scrolled near the player", async ({
+test("case study defers below-the-fold films behind click-to-play lazy CDN posters", async ({
   page,
 }) => {
+  const mp4Requests: string[] = [];
+  page.on("request", (req) => {
+    if (req.url().includes(".mp4")) mp4Requests.push(req.url());
+  });
   await page.goto("/my-projects/13", { waitUntil: "load" });
-  const video = page.locator(".ld-film-figure video");
-  await expect(video).toHaveCount(1);
-  expect(await video.getAttribute("poster")).toBeNull();
-  await video.scrollIntoViewIfNeeded();
-  await expect(video).toHaveAttribute("poster", /\/images\/framerelay\/reel\.webp$/);
+  await expect(page.locator(".ld-film-figure video")).toHaveCount(0);
+  const posters = page.locator(".ld-film-poster-btn img");
+  await expect(posters).toHaveCount(2);
+  await expect(posters.first()).toHaveAttribute("loading", "lazy");
+  expect(mp4Requests).toEqual([]);
+  await posters.first().scrollIntoViewIfNeeded();
+  await expect(posters.first()).toHaveAttribute(
+    "src",
+    /res\.cloudinary\.com\/dfwgprzxo\/image\/upload\/.*portfolio\/projects\/framerelay\/showcase-poster\.webp/,
+  );
+  await expect
+    .poll(
+      () =>
+        posters.first().evaluate((img: HTMLImageElement) => (img.complete ? img.naturalWidth : 0)),
+      { timeout: 10_000 },
+    )
+    .toBeGreaterThan(0);
 });
 
 test("delayed lazy chunks preserve toggle parity for Tweaks and Lab cards", async ({ page }) => {
@@ -615,7 +631,7 @@ test("toys reach the whole site and put it back exactly", async ({ page }, testI
   const before = await touched();
   for (const toy of ["gravity", "float", "snap", "burn", "party"]) {
     await page.evaluate(() => window.scrollTo(0, 0));
-    await page.getByRole("button", { name: /Tweaks/ }).click();
+    await page.keyboard.press("Shift+T");
     await page.locator(`[data-toy="${toy}"]`).click();
     const back = page.getByRole("button", { name: /Put it back|Stop the party/ });
     await expect(back).toBeVisible();
@@ -752,11 +768,11 @@ test("tablet case study gallery requests w<=960 images instead of overshooting t
     const page = await context.newPage();
     const galleryWidths: number[] = [];
     page.on("response", (res) => {
-      if (!res.url().includes("/_next/image")) return;
-      const u = new URL(res.url());
-      const src = u.searchParams.get("url") || "";
-      if (src.includes("/images/framerelay/") && !src.includes("reel.webp")) {
-        galleryWidths.push(Number(u.searchParams.get("w")));
+      const url = res.url();
+      if (url.includes("res.cloudinary.com/") && url.includes("portfolio/projects/framerelay/")) {
+        if (url.includes("reel.webp") || url.includes("showcase-poster.webp")) return;
+        const match = url.match(/w_(\d+)/);
+        if (match) galleryWidths.push(Number(match[1]));
       }
     });
     await page.goto("/my-projects/13", { waitUntil: "networkidle" });
@@ -768,4 +784,249 @@ test("tablet case study gallery requests w<=960 images instead of overshooting t
   } finally {
     await context.close();
   }
+});
+
+test("homepage featured order, CruxLog card, Vani case study, and AudioVibes removal hold", async ({
+  page,
+}) => {
+  await page.goto("/", { waitUntil: "networkidle" });
+
+  // Prioritized primary nav and footer-hosted decorative Tweaks.
+  await expect(page.locator(".ld-nav a")).toHaveText(["Work", "All projects", "About", "Contact"]);
+  await expect(page.locator("footer .ldt-launch")).toBeVisible();
+
+  // Exact featured order: 1 FrameRelay Studio, 2 Vani, 3 Mirror Wallpapers, 4 BidStrike.
+  const sheetTitles = await page.locator(".ld-sheet h3").allTextContents();
+  expect(sheetTitles).toEqual(["FrameRelay Studio", "Vani", "Mirror Wallpapers", "BidStrike"]);
+
+  // Prominent CruxLog card with separate working YouTube (@cruxlog) and Instagram (@cruxlogs) links.
+  const cruxCard = page.locator("#ld-cruxlog");
+  await cruxCard.scrollIntoViewIfNeeded();
+  await expect(cruxCard).toBeVisible();
+  await expect(cruxCard.locator('a[href="https://www.youtube.com/@cruxlog"]')).toBeVisible();
+  await expect(cruxCard.locator('a[href="https://www.instagram.com/cruxlogs/"]')).toBeVisible();
+  await expect
+    .poll(() =>
+      cruxCard.locator("img").evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth),
+    )
+    .toBeGreaterThan(0);
+
+  // Full project list keeps OmniMart & YouTube Content OS and removes AudioVibes.
+  await page.goto("/my-projects", { waitUntil: "networkidle" });
+  const omniLink = page.locator('a[href="/my-projects/10"]');
+  await omniLink.scrollIntoViewIfNeeded();
+  await expect(omniLink).toBeVisible();
+  const contentOsLink = page.locator('a[href="/my-projects/8"]');
+  await contentOsLink.scrollIntoViewIfNeeded();
+  await expect(contentOsLink).toBeVisible();
+  const projectListText = (await page.locator("#ld-main").textContent()) ?? "";
+  expect(projectListText).not.toMatch(/Audio\s*Vibes/i);
+
+  const removedRoute = await page.goto("/my-projects/1");
+  expect(removedRoute?.status()).toBe(404);
+
+  // Vani detailed case study loads cleanly, shows >=8 real screenshots, both official Clearleaf
+  // YouTube promos (lazy click-to-load, no eager iframes), distinguishes 1.5.0 vs 1.6, and passes Axe.
+  await page.goto("/my-projects/14", { waitUntil: "networkidle" });
+  await expect(page.getByRole("heading", { level: 1, name: "Vani" })).toBeVisible();
+  await expect(page.locator("#ld-main")).toContainText("1.5.0");
+  await expect(page.locator("#ld-main")).toContainText("under Google Play review");
+  await expect(page.locator("#ld-main")).toContainText(/Next update 1\.6 \(locally tested\)/);
+  const vaniShotCount = await page.locator(".ld-shot-frame img").count();
+  expect(vaniShotCount).toBeGreaterThanOrEqual(8);
+  await expect(page.locator("iframe")).toHaveCount(0);
+  await expect(page.locator('a[href="https://www.youtube.com/watch?v=ZLSmRtYZvCY"]')).toBeVisible();
+  await expect(page.locator('a[href="https://www.youtube.com/watch?v=OLAjrRgLqIc"]')).toBeVisible();
+  await expect
+    .poll(() =>
+      page
+        .locator(".ld-cover-frame img")
+        .evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth),
+    )
+    .toBeGreaterThan(0);
+  const vaniAxe = await new AxeBuilder({ page }).analyze();
+  expect(vaniAxe.violations).toEqual([]);
+
+  // Click-to-load YouTube promo embeds youtube-nocookie.com only on interaction.
+  await page.getByRole("button", { name: /Play English video/i }).click();
+  await expect(page.locator('iframe[src*="youtube-nocookie.com/embed/ZLSmRtYZvCY"]')).toBeVisible();
+
+  // FrameRelay case study defers video download until Play is clicked, then mounts playable CDN MP4.
+  const eagerVideos: string[] = [];
+  const onReq = (req: { url: () => string }) => {
+    if (req.url().includes(".mp4")) eagerVideos.push(req.url());
+  };
+  page.on("request", onReq);
+  await page.goto("/my-projects/13", { waitUntil: "networkidle" });
+  expect(eagerVideos).toEqual([]);
+  await expect(page.locator("video")).toHaveCount(0);
+  page.off("request", onReq);
+
+  const playShowcase = page
+    .getByRole("button", { name: /Play Website & services showcase/i })
+    .first();
+  await playShowcase.scrollIntoViewIfNeeded();
+  await playShowcase.click();
+  const videoEl = page.locator("video").first();
+  await expect(videoEl).toBeVisible();
+  await expect(videoEl.locator("source")).toHaveAttribute(
+    "src",
+    /res\.cloudinary\.com\/dfwgprzxo\/video\/upload\/.*portfolio\/projects\/framerelay\/showcase\.mp4/,
+  );
+  await expect
+    .poll(() => videoEl.evaluate((v: HTMLVideoElement) => v.readyState), { timeout: 15_000 })
+    .toBeGreaterThanOrEqual(1);
+});
+
+test("home stays at scroll top on initial load and routes emit zero Next.js warnings", async ({
+  page,
+}) => {
+  const issues: string[] = [];
+  page.on("pageerror", (error) => issues.push(`pageerror: ${error.message}`));
+  page.on("console", (msg) => {
+    const type = msg.type();
+    const text = msg.text();
+    if (
+      type === "error" ||
+      (type === "warning" &&
+        /hydration|scroll-behavior|loader.*width|next-image-missing-loader-width/i.test(text))
+    ) {
+      issues.push(`${type}: ${text}`);
+    }
+  });
+
+  await page.goto("/", { waitUntil: "networkidle" });
+  await page.waitForTimeout(250);
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  await expect(page.locator("#ld-contact-name")).not.toBeFocused();
+  await expect(page.locator("html")).toHaveAttribute("data-scroll-behavior", "smooth");
+
+  await page.locator('.ld-nav a[href="/my-projects"]').first().click();
+  await expect(page.getByRole("heading", { level: 1, name: "Selected work." })).toBeVisible();
+
+  for (const path of ["/my-projects/13", "/my-projects/14", "/motion"]) {
+    await page.goto(path, { waitUntil: "networkidle" });
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  }
+
+  expect(issues).toEqual([]);
+});
+
+test("party streams cross-origin Cloudinary audio with nonzero Web Audio analyser samples across track switches", async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name.includes("mobile"), "Desktop Web Audio Party check");
+  test.setTimeout(45_000);
+
+  // Instrument Audio + AnalyserNode before page scripts run so we observe real PCM energy,
+  // crossOrigin setting, and track switching without mutating app code.
+  await page.addInitScript(() => {
+    const state = {
+      crossOriginBeforeSrc: [] as Array<string | null>,
+      srcs: [] as string[],
+      maxFreqByte: 0,
+      maxFreqByTrack: {} as Record<string, number>,
+      currentSrc: "",
+    };
+    (window as unknown as { __partyAudioProbe: typeof state }).__partyAudioProbe = state;
+
+    const origSrc = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, "src");
+    if (origSrc?.set) {
+      Object.defineProperty(HTMLMediaElement.prototype, "src", {
+        configurable: true,
+        get() {
+          return origSrc.get?.call(this);
+        },
+        set(val: string) {
+          state.crossOriginBeforeSrc.push(this.crossOrigin);
+          state.srcs.push(val);
+          state.currentSrc = val;
+          return origSrc.set!.call(this, val);
+        },
+      });
+    }
+
+    const origGetFreq = AnalyserNode.prototype.getByteFrequencyData;
+    AnalyserNode.prototype.getByteFrequencyData = function (array: Uint8Array<ArrayBuffer>) {
+      origGetFreq.call(this, array);
+      let peak = 0;
+      for (let i = 0; i < array.length; i += 1) {
+        if (array[i] > peak) peak = array[i];
+      }
+      if (peak > state.maxFreqByte) state.maxFreqByte = peak;
+      if (state.currentSrc) {
+        state.maxFreqByTrack[state.currentSrc] = Math.max(
+          state.maxFreqByTrack[state.currentSrc] ?? 0,
+          peak,
+        );
+      }
+    };
+  });
+
+  const corsOrCspIssues: string[] = [];
+  page.on("console", (msg) => {
+    const text = msg.text();
+    if (/cors|outputs zeroes|content security policy|refused to/i.test(text)) {
+      corsOrCspIssues.push(`${msg.type()}: ${text}`);
+    }
+  });
+
+  await page.goto("/", { waitUntil: "networkidle" });
+  await page.getByRole("button", { name: /Tweaks/ }).click();
+  await page.locator('[data-toy="party"]').click();
+  await expect(page.getByRole("button", { name: "Stop the party" })).toBeVisible();
+
+  // Wait for first Cloudinary track to decode and produce nonzero Web Audio spectrum samples.
+  await expect
+    .poll(
+      () =>
+        page.evaluate(
+          () =>
+            (window as unknown as { __partyAudioProbe: { maxFreqByte: number } }).__partyAudioProbe
+              .maxFreqByte,
+        ),
+      { timeout: 15_000 },
+    )
+    .toBeGreaterThan(0);
+
+  // Switch to the next track and confirm the second Cloudinary track also yields nonzero samples.
+  const nextBtn = page.getByRole("button", { name: /^Now playing .+\. Play the next track/ });
+  await nextBtn.click();
+
+  await expect
+    .poll(
+      () =>
+        page.evaluate(() => {
+          const probe = (
+            window as unknown as {
+              __partyAudioProbe: { srcs: string[]; maxFreqByTrack: Record<string, number> };
+            }
+          ).__partyAudioProbe;
+          const unique = [...new Set(probe.srcs.filter((s) => s.includes("res.cloudinary.com")))];
+          if (unique.length < 2) return 0;
+          return probe.maxFreqByTrack[unique[1]] ?? 0;
+        }),
+      { timeout: 15_000 },
+    )
+    .toBeGreaterThan(0);
+
+  const probe = await page.evaluate(
+    () =>
+      (
+        window as unknown as {
+          __partyAudioProbe: {
+            crossOriginBeforeSrc: Array<string | null>;
+            srcs: string[];
+            maxFreqByTrack: Record<string, number>;
+          };
+        }
+      ).__partyAudioProbe,
+  );
+  expect(probe.srcs.length).toBeGreaterThanOrEqual(2);
+  for (const co of probe.crossOriginBeforeSrc) {
+    expect(co).toBe("anonymous");
+  }
+  expect(corsOrCspIssues).toEqual([]);
+
+  await page.getByRole("button", { name: "Stop the party" }).click();
 });

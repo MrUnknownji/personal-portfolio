@@ -31,7 +31,10 @@ export const TRACKS: Track[] = [
     // notes and the measured energy, which changes on these bars.)
     id: "calor",
     title: "Calor de Madrugada",
-    files: ["/audio/club-night-1.webm", "/audio/club-night-1.m4a"],
+    files: [
+      "https://res.cloudinary.com/dfwgprzxo/video/upload/v1798460988/portfolio/audio/club-night-1-webm.webm",
+      "https://res.cloudinary.com/dfwgprzxo/video/upload/v1798460984/portfolio/audio/club-night-1-m4a.m4a",
+    ],
     bpm: 105,
     first: 0.184,
     loop: [4, 74],
@@ -58,7 +61,10 @@ export const TRACKS: Track[] = [
     id: "bukhaar",
     title: "Sandeep Ka Bukhaar",
     secret: true,
-    files: ["/audio/party-bukhaar-1.webm", "/audio/party-bukhaar-1.m4a"],
+    files: [
+      "https://res.cloudinary.com/dfwgprzxo/video/upload/v1798460992/portfolio/audio/party-bukhaar-1-webm.webm",
+      "https://res.cloudinary.com/dfwgprzxo/video/upload/v1798460985/portfolio/audio/party-bukhaar-1-m4a.m4a",
+    ],
     bpm: 120.02,
     first: 0.062,
     loop: [8, 81],
@@ -172,7 +178,10 @@ export const TRACKS: Track[] = [
     // Dembow house, G minor: nylon guitar, 808 sub, brass stabs and crowd chants. Three drops.
     id: "fuego",
     title: "Fuego de Medianoche",
-    files: ["/audio/party-fuego-1.webm", "/audio/party-fuego-1.m4a"],
+    files: [
+      "https://res.cloudinary.com/dfwgprzxo/video/upload/v1798460989/portfolio/audio/party-fuego-1-webm.webm",
+      "https://res.cloudinary.com/dfwgprzxo/video/upload/v1798460988/portfolio/audio/party-fuego-1-m4a.m4a",
+    ],
     bpm: 103.62,
     first: 0.426,
     loop: [8, 66],
@@ -195,7 +204,10 @@ export const TRACKS: Track[] = [
     // a one-beat cut.
     id: "tormenta",
     title: "Tormenta Tropical",
-    files: ["/audio/party-tormenta-1.webm", "/audio/party-tormenta-1.m4a"],
+    files: [
+      "https://res.cloudinary.com/dfwgprzxo/video/upload/v1798460992/portfolio/audio/party-tormenta-1-webm.webm",
+      "https://res.cloudinary.com/dfwgprzxo/video/upload/v1798460991/portfolio/audio/party-tormenta-1-m4a.m4a",
+    ],
     bpm: 108,
     first: 0.558,
     loop: [8, 64],

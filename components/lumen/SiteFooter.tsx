@@ -5,12 +5,15 @@ import { SOCIAL_PROFILES } from "@/data/social";
 import CopyEmail from "./CopyEmail";
 import PrefetchLink from "./PrefetchLink";
 import { SoftLayers, softStyle } from "./Soft";
+import TweakLauncher from "./TweakLauncher";
 
 const pages = [
   { href: "/", label: "Home" },
   { href: "/my-projects", label: "All projects" },
-  { href: "/motion", label: "Motion" },
+  { href: "/motion", label: "CruxLog motion" },
   { href: "/quick", label: "1-page profile" },
+  { href: "/#lab", label: "Engineering studies" },
+  { href: "/#build", label: "Architecture & stack" },
 ];
 
 /**
@@ -24,7 +27,7 @@ export default function SiteFooter() {
       <div className="ld-wrap">
         <div className="ld-footer-cta">
           <p className="ld-footer-line">
-            Let&apos;s make something <span>worth using.</span>
+            Let&apos;s build something <span>worth shipping.</span>
           </p>
           <div className="ld-actions">
             <Link
@@ -50,7 +53,13 @@ export default function SiteFooter() {
             <ul>
               {pages.map((page) => (
                 <li key={page.href}>
-                  <PrefetchLink href={page.href}>{page.label}</PrefetchLink>
+                  {page.href.includes("#") ? (
+                    <Link href={page.href} prefetch={false}>
+                      {page.label}
+                    </Link>
+                  ) : (
+                    <PrefetchLink href={page.href}>{page.label}</PrefetchLink>
+                  )}
                 </li>
               ))}
             </ul>
@@ -66,6 +75,26 @@ export default function SiteFooter() {
               <li>
                 <a href={SOCIAL_PROFILES.linkedin.href} target="_blank" rel="noopener noreferrer">
                   LinkedIn <span aria-hidden="true">↗</span>
+                </a>
+              </li>
+              <li>
+                <a
+                  href={SOCIAL_PROFILES.cruxlogYouTube.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  CruxLog YouTube ({SOCIAL_PROFILES.cruxlogYouTube.handle}){" "}
+                  <span aria-hidden="true">↗</span>
+                </a>
+              </li>
+              <li>
+                <a
+                  href={SOCIAL_PROFILES.cruxlogInstagram.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  CruxLog Instagram ({SOCIAL_PROFILES.cruxlogInstagram.handle}){" "}
+                  <span aria-hidden="true">↗</span>
                 </a>
               </li>
               <li>
@@ -98,9 +127,12 @@ export default function SiteFooter() {
           <span className="ld-anno">
             © {year} {SITE_CONFIG.name}
           </span>
-          <a className="ld-footer-top" href="#top">
-            Back to top <span aria-hidden="true">↑</span>
-          </a>
+          <div className="ld-footer-tools">
+            <TweakLauncher />
+            <a className="ld-footer-top" href="#top">
+              Back to top <span aria-hidden="true">↑</span>
+            </a>
+          </div>
         </div>
       </div>
     </footer>

@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import SiteFooter from "@/components/lumen/SiteFooter";
 import SiteHeader from "@/components/lumen/SiteHeader";
-import TweakLauncher from "@/components/lumen/TweakLauncher";
 import { DEFAULTS, EARLY_SCRIPT, compile } from "@/components/lumen/tweaks";
 import { PROFILE } from "@/data/profile";
 import { SITE_CONFIG } from "@/data/site";
@@ -48,8 +47,8 @@ const anno = localFont({
   fallback: ["ld-anno-fallback", "Arial", "system-ui", "sans-serif"],
 });
 
-const title = `${SITE_CONFIG.name} · Full-stack developer`;
-const description = `${SITE_CONFIG.name} is a full-stack developer in ${PROFILE.location} building web, mobile and real-time products with TypeScript, React, Next.js, React Native and Node.js.`;
+const title = `${SITE_CONFIG.name} · Full-stack software engineer`;
+const description = `${SITE_CONFIG.name} is a full-stack software engineer in ${PROFILE.location} building production web applications, Android products, and code-driven motion systems.`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -180,6 +179,8 @@ const structuredData = {
         SOCIAL_PROFILES.github.href,
         SOCIAL_PROFILES.linkedin.href,
         SOCIAL_PROFILES.twitter.href,
+        SOCIAL_PROFILES.cruxlogYouTube.href,
+        SOCIAL_PROFILES.cruxlogInstagram.href,
       ],
     },
   ],
@@ -187,7 +188,13 @@ const structuredData = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning {...initial.a} style={initial.v}>
+    <html
+      lang="en"
+      data-scroll-behavior="smooth"
+      suppressHydrationWarning
+      {...initial.a}
+      style={initial.v}
+    >
       <body id="top">
         <div
           className={`ld ${display.variable} ${displayName.variable} ${text.variable} ${anno.variable}`}
@@ -208,7 +215,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             {children}
           </main>
           <SiteFooter />
-          <TweakLauncher />
         </div>
       </body>
     </html>

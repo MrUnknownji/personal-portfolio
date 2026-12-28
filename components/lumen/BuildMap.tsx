@@ -7,7 +7,9 @@ import type { ProjectSummary } from "@/types/Project";
 import PrefetchLink from "./PrefetchLink";
 
 const practices = new Set<string>(buildStages[0].tools);
-const labTools = new Set<string>(buildStages.find((stage) => stage.title === "Interaction")!.tools);
+const labTools = new Set<string>(
+  buildStages.find((stage) => stage.title === "Mobile & Motion")!.tools,
+);
 
 /** From idea to shipped: pick a tool to light up the work that uses it. */
 export default function BuildMap({

@@ -1049,6 +1049,7 @@ export async function startParty() {
     passes = 1;
     if (audio) {
       openDoor(true);
+      audio.crossOrigin = "anonymous";
       audio.src = trackSource(track, audio);
       audio.currentTime = track.first + (start * barMs) / 1000;
       void audio.play().catch(() => undefined);

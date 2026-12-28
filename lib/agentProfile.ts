@@ -24,6 +24,8 @@ const links = [
   { label: "Résumé (JSON Resume)", href: absolute("/resume.json") },
   { label: "GitHub", href: SOCIAL_PROFILES.github.href },
   { label: "LinkedIn", href: SOCIAL_PROFILES.linkedin.href },
+  { label: "CruxLog YouTube (@cruxlog)", href: SOCIAL_PROFILES.cruxlogYouTube.href },
+  { label: "CruxLog Instagram (@cruxlogs)", href: SOCIAL_PROFILES.cruxlogInstagram.href },
 ];
 
 /** The short version: who, for what role, how to reach, and where everything else is. */
@@ -41,7 +43,7 @@ export function llmsIndex() {
     `- Location: ${PROFILE.location}`,
     `- Contact: ${SITE_CONFIG.email} · ${SOCIAL_PROFILES.linkedin.href}`,
     `- Core stack: ${PROFILE.skills
-      .filter((skill) => ["Languages", "Frontend", "Backend", "Data"].includes(skill.group))
+      .filter((skill) => ["Languages", "Web & Mobile", "Backend & Data"].includes(skill.group))
       .flatMap((skill) => skill.items)
       .join(", ")}`,
     `- Evidence: ${selectedProjects.length} shipped projects, ${selectedProjects.filter((p) => p.demoLink).length} with live demos and ${selectedProjects.filter((p) => p.githubLink).length} with public source code. Numbers on the site are counted from each repository.`,
@@ -67,6 +69,8 @@ export function llmsIndex() {
     "",
     `- [GitHub](${SOCIAL_PROFILES.github.href})`,
     `- [LinkedIn](${SOCIAL_PROFILES.linkedin.href})`,
+    `- [CruxLog YouTube (@cruxlog)](${SOCIAL_PROFILES.cruxlogYouTube.href})`,
+    `- [CruxLog Instagram (@cruxlogs)](${SOCIAL_PROFILES.cruxlogInstagram.href})`,
     `- [Motion work](${absolute("/motion")})`,
     `- [All projects](${absolute("/my-projects")})`,
   ];
@@ -219,6 +223,16 @@ export function jsonResume() {
           network: "Twitter",
           username: SOCIAL_PROFILES.twitter.username,
           url: SOCIAL_PROFILES.twitter.href,
+        },
+        {
+          network: "YouTube",
+          username: SOCIAL_PROFILES.cruxlogYouTube.handle,
+          url: SOCIAL_PROFILES.cruxlogYouTube.href,
+        },
+        {
+          network: "Instagram",
+          username: SOCIAL_PROFILES.cruxlogInstagram.handle,
+          url: SOCIAL_PROFILES.cruxlogInstagram.href,
         },
       ],
     },

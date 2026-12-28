@@ -1,26 +1,29 @@
 import type { Metadata } from "next";
 import MotionTile from "@/components/lumen/MotionTile";
-import { motionChannel, motionVideos } from "@/data/motion";
+import { CRUXLOG_CHANNEL, motionChannel, motionInstagram, motionVideos } from "@/data/motion";
 
 export const metadata: Metadata = {
-  title: "Motion & visual work",
+  title: "CruxLog · Motion & visual explainers",
   description:
-    "Selected technology explainers and visual stories made for CruxLog by Sandeep Kumar.",
+    "3D medical, biology, and engineering explainers created and produced for CruxLog on YouTube (@cruxlog) and Instagram (@cruxlogs) by Sandeep Kumar.",
   alternates: { canonical: "/motion" },
-  openGraph: { url: "/motion", title: "Motion & visual work · Sandeep Kumar" },
+  openGraph: { url: "/motion", title: "CruxLog · Motion & visual explainers · Sandeep Kumar" },
 };
 
 export default function Motion() {
   return (
     <div className="ld-wrap ld-page">
       <header className="ld-page-head">
-        <span className="ld-anno">Motion · Visual work</span>
-        <h1>Stories in motion.</h1>
+        <span className="ld-anno">CruxLog · Content creation &amp; motion</span>
+        <h1>Visual explainers in motion.</h1>
         <p>
-          Technology stories told through research, pacing, and visuals. Selected videos from
-          CruxLog.{" "}
+          {CRUXLOG_CHANNEL.summary}{" "}
           <a href={motionChannel} target="_blank" rel="noopener noreferrer">
-            Visit the channel <span aria-hidden="true">↗</span>
+            YouTube {CRUXLOG_CHANNEL.youtube.handle} <span aria-hidden="true">↗</span>
+          </a>{" "}
+          ·{" "}
+          <a href={motionInstagram} target="_blank" rel="noopener noreferrer">
+            Instagram {CRUXLOG_CHANNEL.instagram.handle} <span aria-hidden="true">↗</span>
           </a>
         </p>
       </header>

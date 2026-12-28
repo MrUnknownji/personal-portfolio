@@ -1,12 +1,391 @@
 import type { Project, ProjectSummary } from "@/types/Project";
 
 // Selected work, in display order. Facts and stacks are checked against each project's repository.
+// Featured homepage sheets (those with showcaseVariant) follow the exact priority order:
+// 1 FrameRelay Studio, 2 Vani, 3 Mirror Wallpapers, 4 BidStrike.
 export const selectedProjects: Project[] = [
+  {
+    id: 13,
+    title: "FrameRelay Studio",
+    shortDescription:
+      "Built and operate the website and Remotion film pipeline for founder Sunil Kumar: an Astro site on Cloudflare Workers with a 4-tier WebGL2 scene and code-driven product films.",
+    longDescription:
+      "FrameRelay Studio (founded by Sunil Kumar) produces launch films, product walkthroughs, and landing pages for software teams. As website and motion-pipeline developer/operator (not founder), I built the production site and delivery tooling end to end: an Astro site on Cloudflare Workers with a scroll-driven WebGL2 scene that adapts to device capability, a Remotion pipeline rendering each film in three aspect ratios, a free MIT-licensed motion component, and automated test coverage. Concept films on the site use fictional products and are labeled as such.",
+    image:
+      "https://res.cloudinary.com/dfwgprzxo/image/upload/v1798460978/portfolio/projects/framerelay/reel.webp",
+    technologies: ["Astro", "TypeScript", "Three.js", "WebGL2", "Remotion", "Cloudflare Workers"],
+    features: [
+      "Scroll-driven WebGL2 world: a painted meadow, a butterfly rig, and brush-stroke panels behind the copy",
+      "Four quality tiers chosen from motion preference, data saver, memory, CPU cores, and pointer type",
+      "A frame-time governor that steps the scene down after sustained slow frames",
+      "A static tier, a plain simple view, and a pause button, so no content depends on the 3D scene",
+      "Product films written as Remotion compositions and retimed to measured downbeats of their scores",
+      "A free, MIT-licensed focus-highlight component with a standalone example",
+    ],
+    demoLink: "https://framerelaystudio.com/",
+    sourceNote: "Private studio repository · built for founder Sunil Kumar",
+    category: "Client work",
+    year: 2026,
+    showcaseVariant: "film",
+    showcaseLoop: {
+      src: "https://res.cloudinary.com/dfwgprzxo/video/upload/v1798460978/portfolio/projects/framerelay/reel-loop.mp4",
+      poster:
+        "https://res.cloudinary.com/dfwgprzxo/image/upload/v1798460977/portfolio/projects/framerelay/reel-loop.webp",
+    },
+    facts: [
+      { value: "23", label: "Remotion compositions" },
+      { value: "4", label: "quality tiers, chosen per device" },
+      { value: "7", label: "concept films on the live site" },
+      { value: "27", label: "automated tests" },
+    ],
+    films: [
+      {
+        src: "https://res.cloudinary.com/dfwgprzxo/video/upload/v1798460983/portfolio/projects/framerelay/showcase.mp4",
+        poster:
+          "https://res.cloudinary.com/dfwgprzxo/image/upload/v1798460980/portfolio/projects/framerelay/showcase-poster.webp",
+        title: "Website & services showcase",
+        caption:
+          "26 seconds. Real captures of framerelaystudio.com: the painted WebGL2 hero and static meadow tier, services, selected work, Remotion concept films, interactive pricing and brief builder, Motion Kits, Simple view, and responsive mobile layout.",
+      },
+      {
+        src: "https://res.cloudinary.com/dfwgprzxo/video/upload/v1798460980/portfolio/projects/framerelay/reel.mp4",
+        poster:
+          "https://res.cloudinary.com/dfwgprzxo/image/upload/v1798460978/portfolio/projects/framerelay/reel.webp",
+        title: "Studio reel",
+        caption:
+          "25 seconds. Every cut and interface action lands on a measured beat of the score. All products shown are fictional.",
+      },
+    ],
+    gallery: [
+      {
+        type: "image",
+        src: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1798460974/portfolio/projects/framerelay/hero.webp",
+        alt: "FrameRelay home: the painted butterfly-wing opening",
+      },
+      {
+        type: "image",
+        src: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1798460975/portfolio/projects/framerelay/meadow.webp",
+        alt: "FrameRelay static painted meadow tier (?static=1)",
+      },
+      {
+        type: "image",
+        src: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1798460980/portfolio/projects/framerelay/services.webp",
+        alt: "FrameRelay services: What we make section",
+      },
+      {
+        type: "image",
+        src: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1798460979/portfolio/projects/framerelay/selected-work.webp",
+        alt: "FrameRelay selected work concept studies grid",
+      },
+      {
+        type: "image",
+        src: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1798460976/portfolio/projects/framerelay/pricing.webp",
+        alt: "FrameRelay transparent pricing tiers section",
+      },
+      {
+        type: "image",
+        src: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1798460975/portfolio/projects/framerelay/motion-kits.webp",
+        alt: "FrameRelay Motion Kits source-code storefront (/shop/)",
+      },
+      {
+        type: "image",
+        src: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1798460982/portfolio/projects/framerelay/simple-view.webp",
+        alt: "FrameRelay high-contrast Simple view fallback (/simple/)",
+      },
+      {
+        type: "image",
+        src: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1798460973/portfolio/projects/framerelay/halden.webp",
+        alt: "Halden concept film: one-tap expense approval",
+      },
+      {
+        type: "image",
+        src: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1798460977/portfolio/projects/framerelay/pulseboard.webp",
+        alt: "Pulseboard concept film: a shared insight on a dashboard",
+      },
+      {
+        type: "image",
+        src: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1798460976/portfolio/projects/framerelay/mobile.webp",
+        alt: "FrameRelay home on a phone",
+      },
+    ],
+    caseStudy: {
+      problem:
+        "Software teams want short films that look like their real product. A new studio has to prove craft before anyone hires it, so the site I built and operate for founder Sunil Kumar had to serve as that proof without slowing down mobile devices.",
+      solution:
+        "I engineered the studio website as a live technical demo: a hand-painted WebGL2 world that runs on capable hardware and steps aside gracefully everywhere else, paired with deterministic React/Remotion compositions for repeatable multi-format film delivery.",
+      architecture: [
+        "Static Astro site served by a Cloudflare Worker. The 3D world is a separate chunk, imported only when motion is on, and loads mobile or desktop texture sizes.",
+        "selectTier() returns static, low, medium, or high from reduced motion, data saver, device memory, CPU cores, and pointer type. A Governor averages 90 frames and steps down after two slow windows (over 22 ms a frame).",
+        "Each film is a Remotion composition in 16:9, 1:1, and 9:16. A source-to-output frame map retimes the animation onto measured downbeats without reordering any interaction.",
+        "node:test covers pricing arithmetic, kit packaging, the music timing map, the brief builder, and both motion kits.",
+      ],
+      tradeoffs: [
+        "The painted world is the studio's signature but costs texture weight, so the static tier, the simple view, and the pause button keep it optional.",
+        "The films use fictional products so they can be shown publicly; they demonstrate craft, not client results.",
+      ],
+    },
+  },
+  {
+    id: 14,
+    title: "Vani",
+    shortDescription:
+      "Clearleaf's offline-first Sanskrit learning Android app (Hindi and English tracks, 506 lessons, IndicF5 studio voices). First production release 1.5.0 is currently under Google Play review.",
+    longDescription:
+      "Vani is Clearleaf's offline-first Android app for learning Sanskrit from Hindi or English, built with a zero-framework WebView frontend and a native Java Android shell (com.clearleaf.vani). It ships a 9-chapter curriculum, four AI4Bharat IndicF5 character voices cached locally from Cloudflare R2 with phone TTS fallback, 3D Clay and Material Expressive themes, a 4-tier home-screen widget, and optional Supabase sync. First production release 1.5.0 is currently under Google Play review (not yet publicly listed); next-update visuals shown in the case study are clearly labeled as locally tested.",
+    image:
+      "https://res.cloudinary.com/dfwgprzxo/image/upload/v1798460970/portfolio/projects/vani/overview.webp",
+    technologies: [
+      "Android",
+      "Java",
+      "JavaScript",
+      "HTML/CSS",
+      "Supabase",
+      "Cloudflare R2",
+      "Google Play Billing",
+    ],
+    features: [
+      "9-chapter Sanskrit curriculum: 64 units, 506 bite-sized lessons, 835 words, 947 sentences, 503 grammar items, and 58 interactive stories",
+      "Seamless switching between Hindi-to-Sanskrit and English-to-Sanskrit tracks with IAST transliteration",
+      "Four IndicF5 studio character voices (Shuka, Ram, Sita, Acharya) with 150 MB offline LRU cache and phone TTS fallback",
+      "3D Clay and Material Expressive visual systems across Light, Dark, and AMOLED themes plus a 4-tier Android home-screen widget",
+      "Sandhi-aware answer matching, weak-word practice, searchable dictionary, streaks with freeze slots, and local daily reminders",
+      "Optional Supabase Auth and progress sync, Play Integrity checks, and fail-closed verification for supporter entitlements",
+    ],
+    sourceNote: "Private Clearleaf repository · 1.5.0 under Google Play review",
+    category: "Android App",
+    year: 2026,
+    showcaseVariant: "vani",
+    facts: [
+      { value: "506", label: "structured Sanskrit lessons" },
+      { value: "4", label: "offline-cached IndicF5 voices" },
+      { value: "58", label: "interactive Sanskrit stories" },
+      { value: "10", label: "automated verification suites" },
+    ],
+    youtubeVideos: [
+      {
+        id: "ZLSmRtYZvCY",
+        title: "Vani: Learn Sanskrit — Official Promo",
+        language: "English",
+        duration: "0:41",
+        channel: "Clearleaf Apps",
+        caption:
+          "Official English promo covering the English and Hindi tracks, offline lessons, themes, and IndicF5 voices.",
+      },
+      {
+        id: "OLAjrRgLqIc",
+        title: "Vani: Learn Sanskrit — Official Hindi Promo",
+        language: "Hindi",
+        duration: "0:44",
+        channel: "Clearleaf Apps",
+        caption:
+          "Official Hindi promo introducing Devanagari Sanskrit lessons, character voices, and offline practice.",
+      },
+    ],
+    gallery: [
+      {
+        type: "image",
+        src: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1798460966/portfolio/projects/vani/01-learn-path-1-5.webp",
+        alt: "Vani 1.5.0 Material Expressive learn path screen",
+      },
+      {
+        type: "image",
+        src: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1798460966/portfolio/projects/vani/02-active-lesson-1-5.webp",
+        alt: "Vani 1.5.0 active Sanskrit lesson quiz screen",
+      },
+      {
+        type: "image",
+        src: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1798460966/portfolio/projects/vani/03-clay-theme-1-5.webp",
+        alt: "Vani 1.5.0 3D Clay light theme learn path",
+      },
+      {
+        type: "image",
+        src: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1798460966/portfolio/projects/vani/04-practice-dark-1-5.webp",
+        alt: "Vani 1.5.0 dark practice and dictionary hub",
+      },
+      {
+        type: "image",
+        src: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1798460968/portfolio/projects/vani/05-quests-badges-1-5.webp",
+        alt: "Vani 1.5.0 daily quests and tiered badges",
+      },
+      {
+        type: "image",
+        src: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1798460968/portfolio/projects/vani/06-leaderboard-1-5.webp",
+        alt: "Vani 1.5.0 weekly and monthly leaderboard in isolated test state",
+      },
+      {
+        type: "image",
+        src: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1798460967/portfolio/projects/vani/07-hindi-course-1-5.webp",
+        alt: "Vani 1.5.0 Hindi-to-Sanskrit dark 3D Clay track",
+      },
+      {
+        type: "image",
+        src: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1798460968/portfolio/projects/vani/08-customize-1-5.webp",
+        alt: "Vani 1.5.0 theme customization and IndicF5 voice settings",
+      },
+      {
+        type: "image",
+        src: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1798460969/portfolio/projects/vani/09-theme-selector-1-5.webp",
+        alt: "Vani 1.5.0 onboarding theme and visual style picker",
+      },
+      {
+        type: "image",
+        src: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1798460969/portfolio/projects/vani/10-next-update-preview-1-6.webp",
+        alt: "Vani next update 1.6 locally tested Shuka welcome and practice preview",
+      },
+      {
+        type: "image",
+        src: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1798460969/portfolio/projects/vani/11-character-cast-1-6.webp",
+        alt: "Vani next update 1.6 locally tested character expression cast for Shuka, Ram, Sita, and Acharya",
+      },
+    ],
+    caseStudy: {
+      problem:
+        "Sanskrit learning apps rarely work reliably offline, often force a single instruction language, or depend on robotic TTS that mispronounces Sanskrit words and compounds.",
+      solution:
+        "Vani combines a zero-framework WebView UI with native Java bridges for offline voice caching, widgets, reminders, and Google Play services — delivering a structured 9-chapter course in both Hindi and English that works offline first.",
+      architecture: [
+        "Native Java Android shell (MainActivity, VoiceCache, VaniWidgetProvider, ReminderScheduler, AuthBridge, BillingBridge) built directly with Gradle.",
+        "Zero-framework WebView curriculum engine (app.js, engine.js, progress.js, rom.js, ch1-ch9.js) for fast cold start and full offline operation.",
+        "Cloudflare R2 hosts AI4Bharat IndicF5 Opus character clips; VoiceCache manages a 150 MB LRU disk cache with seamless device TTS fallback.",
+        "Supabase Auth, PostgreSQL migrations, and Edge Functions handle optional cross-device sync and fail-closed Play donation verification; 10 Node verification scripts validate content, sandhi matching, browser behavior, security, and PWA/offline paths.",
+      ],
+      tradeoffs: [
+        "A zero-framework WebView plus native Java bridges keeps APK size and startup tight, at the cost of maintaining custom JS-to-Java bridge contracts and regression suites.",
+        "First production release 1.5.0 is currently under Google Play review while next-update UI refinements (1.6) are tested locally, so portfolio media explicitly separates submitted 1.5.0 builds from locally tested previews.",
+      ],
+    },
+  },
+  {
+    id: 11,
+    title: "Mirror Wallpapers",
+    shortDescription:
+      "End-to-end paired wallpaper platform for Clearleaf: Expo Android/mobile app, Next.js curation console, and FastAPI Gemini generation pipeline with credit and cost controls.",
+    longDescription:
+      "Mirror Wallpapers is an end-to-end wallpaper platform for discovering coordinated lock and home screen pairs, browsing standalone designs, previewing wallpapers in context, and accessing credit-based AI creation. Its Next.js admin console manages generation, catalog approval, style presets, subscription settings, and cost and reliability analytics across the same Supabase-backed product, prepared for Google Play closed testing under Clearleaf.",
+    image:
+      "https://res.cloudinary.com/dfwgprzxo/image/upload/v1782828909/portfolio/projects/mirror-wallpapers/mirror-admin-pairs.png",
+    technologies: [
+      "React Native",
+      "Expo",
+      "TypeScript",
+      "Next.js",
+      "FastAPI",
+      "Supabase",
+      "Gemini API",
+      "Cloudinary",
+      "Razorpay",
+      "Tailwind CSS",
+    ],
+    features: [
+      "Curated lock and home wallpaper pairs alongside a standalone wallpaper catalog",
+      "Full-screen lock and home previews with native Android wallpaper application",
+      "Search, filters, favorites, generation history, and cross-device account sync",
+      "Credit-based AI generation with style presets, quality tiers, and resolution controls",
+      "Subscription tiers and one-time credit packs with server-verified Razorpay payments",
+      "Admin workflows for generation, approval, catalog management, and remote configuration",
+      "Operational analytics for generation success, failure rates, spend, and cost guardrails",
+    ],
+    sourceNote: "Private repository · prepared for Play closed testing",
+    category: "Full Stack",
+    year: 2026,
+    facts: [
+      { value: "3", label: "apps: mobile, admin, AI service" },
+      { value: "38", label: "Python tests" },
+      { value: "18", label: "SQL migrations" },
+    ],
+    showcaseVariant: "mirror",
+    showcaseFrames: [
+      {
+        label: "Discovery",
+        src: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1782828972/portfolio/projects/mirror-wallpapers/mirror-mobile-explore.png",
+        alt: "Mirror mobile discovery screen with featured wallpaper pairs",
+      },
+      {
+        label: "Lock screen",
+        src: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1782828978/portfolio/projects/mirror-wallpapers/mirror-mobile-pair-lock.png",
+        alt: "Red Crescent Ronin wallpaper shown as a full-screen lock screen preview",
+      },
+      {
+        label: "Home screen",
+        src: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1782828983/portfolio/projects/mirror-wallpapers/mirror-mobile-pair-home.png",
+        alt: "Matching Red Crescent Ronin home screen wallpaper preview",
+      },
+    ],
+    gallery: [
+      {
+        type: "image",
+        src: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1782828909/portfolio/projects/mirror-wallpapers/mirror-admin-pairs.png",
+        alt: "Mirror admin catalog showing approved lock and home wallpaper pairs",
+      },
+      {
+        type: "image",
+        src: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1782828972/portfolio/projects/mirror-wallpapers/mirror-mobile-explore.png",
+        alt: "Mirror mobile discovery screen with featured wallpaper pairs",
+      },
+      {
+        type: "image",
+        src: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1782828978/portfolio/projects/mirror-wallpapers/mirror-mobile-pair-lock.png",
+        alt: "Red Crescent Ronin wallpaper shown as a full-screen lock screen preview",
+      },
+      {
+        type: "image",
+        src: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1782828983/portfolio/projects/mirror-wallpapers/mirror-mobile-pair-home.png",
+        alt: "Matching Red Crescent Ronin home screen wallpaper preview",
+      },
+      {
+        type: "image",
+        src: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1782828987/portfolio/projects/mirror-wallpapers/mirror-mobile-singles.png",
+        alt: "Mirror mobile catalog of standalone wallpapers",
+      },
+      {
+        type: "image",
+        src: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1782828989/portfolio/projects/mirror-wallpapers/mirror-mobile-upgrade.png",
+        alt: "Mirror Pro subscription tiers and AI generation benefits",
+      },
+      {
+        type: "image",
+        src: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1782828991/portfolio/projects/mirror-wallpapers/mirror-admin-generate.png",
+        alt: "Mirror admin AI generation workspace for wallpaper pairs and singles",
+      },
+      {
+        type: "image",
+        src: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1782828993/portfolio/projects/mirror-wallpapers/mirror-admin-styles.png",
+        alt: "Mirror admin style preset management grid",
+      },
+      {
+        type: "image",
+        src: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1782828997/portfolio/projects/mirror-wallpapers/mirror-admin-singles.png",
+        alt: "Mirror admin catalog for approving and managing standalone wallpapers",
+      },
+      {
+        type: "image",
+        src: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1782828999/portfolio/projects/mirror-wallpapers/mirror-admin-analytics.png",
+        alt: "Mirror admin analytics for generation reliability, spend, and cost risk",
+      },
+    ],
+    caseStudy: {
+      problem:
+        "Most wallpaper apps treat lock and home screens as unrelated downloads, while AI generation, catalog curation, subscriptions, and operational visibility live in disconnected tools.",
+      solution:
+        "Mirror combines coordinated wallpaper pairs and standalone designs in one mobile experience, backed by an admin console that manages generation, approval, styles, pricing, and reliability from the same product data.",
+      architecture: [
+        "Expo and React Native deliver the mobile catalog, previews, account flows, purchases, and Android wallpaper integration.",
+        "A Next.js admin console uses authenticated server routes for catalog curation, remote settings, payment operations, and analytics.",
+        "FastAPI orchestrates Gemini image generation, deduplication, storage, and generation logging.",
+        "Supabase provides authentication, 18 SQL migrations with hardened RLS/atomic credit functions, and product data; Cloudinary serves approved media.",
+      ],
+      tradeoffs: [
+        "Native wallpaper application and payment SDKs provide a better Android experience but cannot be fully represented by the Expo web build.",
+        "AI generation quality and cost require explicit model tiers, credit controls, deduplication, and operational monitoring.",
+        "Supporting Cloudinary, R2, and legacy Supabase Storage improves deployment flexibility but adds configuration and deletion-path complexity.",
+      ],
+    },
+  },
   {
     id: 9,
     title: "BidStrike",
     shortDescription:
-      "Bidding only works when everyone sees the same price. I built live auction rooms, proxy auto-bidding, and dashboards for bidders and sellers.",
+      "Real-time auction platform with server-authoritative bid validation, proxy auto-bidding, Socket.io auction rooms, and bidder/seller dashboards.",
     longDescription:
       "BidStrike is a real-time auction platform. Bids are validated on the server, broadcast to everyone watching an auction through Socket.io rooms, and backed by proxy auto-bidding, notifications, reviews, and an admin dashboard.",
     image:
@@ -130,221 +509,10 @@ export const selectedProjects: Project[] = [
     ],
   },
   {
-    id: 13,
-    title: "FrameRelay Studio",
-    shortDescription:
-      "A motion studio's website, built for its owner from front end to back end. It is a hand-painted WebGL world that lowers its own quality on slower phones, and every product film is written as code.",
-    longDescription:
-      "FrameRelay Studio makes launch films, product walkthroughs, and landing pages for software teams. In October 2026 I built its whole website for the studio's owner, front end and back end: an Astro site on Cloudflare Workers with a scroll-driven WebGL2 scene, a Remotion pipeline that renders each film in three formats, a free MIT-licensed motion component, and the pricing, intake, and delivery workflow. The films on the site are original concept studies with fictional products, and the site says so.",
-    image: "/images/framerelay/reel.webp",
-    technologies: ["Astro", "TypeScript", "Three.js", "WebGL2", "Remotion", "Cloudflare Workers"],
-    features: [
-      "Scroll-driven WebGL2 world: a painted meadow, a butterfly rig, and brush-stroke panels behind the copy",
-      "Four quality tiers chosen from motion preference, data saver, memory, CPU cores, and pointer type",
-      "A frame-time governor that steps the scene down after sustained slow frames",
-      "A static tier, a plain simple view, and a pause button, so no content depends on the 3D scene",
-      "Product films written as Remotion compositions and retimed to measured downbeats of their scores",
-      "A free, MIT-licensed focus-highlight component with a standalone example",
-    ],
-    demoLink: "https://framerelaystudio.com/",
-    sourceNote: "Private client repository · code walkthrough on request",
-    category: "Client work",
-    year: 2026,
-    showcaseVariant: "film",
-    showcaseLoop: {
-      src: "/images/framerelay/reel-loop.mp4",
-      poster: "/images/framerelay/reel-loop.webp",
-    },
-    facts: [
-      { value: "23", label: "Remotion compositions" },
-      { value: "4", label: "quality tiers, chosen per device" },
-      { value: "7", label: "concept films on the live site" },
-      { value: "27", label: "automated tests" },
-    ],
-    films: [
-      {
-        src: "/images/framerelay/reel.mp4",
-        poster: "/images/framerelay/reel.webp",
-        title: "Studio reel",
-        caption:
-          "25 seconds. Every cut and interface action lands on a measured beat of the score. All products shown are fictional.",
-      },
-    ],
-    gallery: [
-      {
-        type: "image",
-        src: "/images/framerelay/hero.webp",
-        alt: "FrameRelay home: the painted butterfly-wing opening",
-      },
-      {
-        type: "image",
-        src: "/images/framerelay/meadow.webp",
-        alt: "WebGL meadow scene behind the selected work",
-      },
-      {
-        type: "image",
-        src: "/images/framerelay/halden.webp",
-        alt: "Halden concept film: one-tap expense approval",
-      },
-      {
-        type: "image",
-        src: "/images/framerelay/pulseboard.webp",
-        alt: "Pulseboard concept film: a shared insight on a dashboard",
-      },
-      {
-        type: "image",
-        src: "/images/framerelay/mobile.webp",
-        alt: "FrameRelay home on a phone",
-      },
-    ],
-    caseStudy: {
-      problem:
-        "Software teams want short films that look like their real product. A new studio has to prove it can make them before anyone has hired it, and its own site is the first proof, so the site I was hired to build had to be that proof.",
-      solution:
-        "I built the site as the studio's demo: a hand-painted WebGL2 world that plays on capable devices and steps aside everywhere else. Films are React code in Remotion, so timing, formats, and revisions are exact and repeatable.",
-      architecture: [
-        "Static Astro site served by a Cloudflare Worker. The 3D world is a separate chunk, imported only when motion is on, and loads mobile or desktop texture sizes.",
-        "selectTier() returns static, low, medium, or high from reduced motion, data saver, device memory, CPU cores, and pointer type. A Governor averages 90 frames and steps down after two slow windows (over 22 ms a frame).",
-        "Each film is a Remotion composition in 16:9, 1:1, and 9:16. A source-to-output frame map retimes the animation onto measured downbeats without reordering any interaction.",
-        "node:test covers pricing arithmetic, kit packaging, the music timing map, the brief builder, and both motion kits.",
-      ],
-      tradeoffs: [
-        "The painted world is the studio's signature but costs texture weight, so the static tier, the simple view, and the pause button keep it optional.",
-        "The films use fictional products so they can be shown publicly; they demonstrate craft, not client results.",
-      ],
-    },
-  },
-  {
-    id: 11,
-    title: "Mirror Wallpapers",
-    shortDescription:
-      "AI wallpapers need curation as well as creation. I built paired mobile previews and an admin console for approval, credits, and generation costs.",
-    longDescription:
-      "Mirror Wallpapers is an end-to-end wallpaper platform for discovering coordinated lock and home screen pairs, browsing standalone designs, previewing wallpapers in context, and accessing credit-based AI creation. Its Next.js admin console manages generation, catalog approval, style presets, subscription settings, and cost and reliability analytics across the same Supabase-backed product.",
-    image:
-      "https://res.cloudinary.com/dfwgprzxo/image/upload/v1782828909/portfolio/projects/mirror-wallpapers/mirror-admin-pairs.png",
-    technologies: [
-      "React Native",
-      "Expo",
-      "TypeScript",
-      "Next.js",
-      "FastAPI",
-      "Supabase",
-      "Gemini API",
-      "Cloudinary",
-      "Razorpay",
-      "Tailwind CSS",
-    ],
-    features: [
-      "Curated lock and home wallpaper pairs alongside a standalone wallpaper catalog",
-      "Full-screen lock and home previews with native Android wallpaper application",
-      "Search, filters, favorites, generation history, and cross-device account sync",
-      "Credit-based AI generation with style presets, quality tiers, and resolution controls",
-      "Subscription tiers and one-time credit packs with server-verified Razorpay payments",
-      "Admin workflows for generation, approval, catalog management, and remote configuration",
-      "Operational analytics for generation success, failure rates, spend, and cost guardrails",
-    ],
-    sourceNote: "Private repository · code walkthrough on request",
-    category: "Full Stack",
-    year: 2026,
-    facts: [
-      { value: "3", label: "apps: mobile, admin, AI service" },
-      { value: "39", label: "Python tests" },
-      { value: "14", label: "SQL migrations" },
-    ],
-    showcaseVariant: "mirror",
-    showcaseFrames: [
-      {
-        label: "Discovery",
-        src: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1782828972/portfolio/projects/mirror-wallpapers/mirror-mobile-explore.png",
-        alt: "Mirror mobile discovery screen with featured wallpaper pairs",
-      },
-      {
-        label: "Lock screen",
-        src: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1782828978/portfolio/projects/mirror-wallpapers/mirror-mobile-pair-lock.png",
-        alt: "Red Crescent Ronin wallpaper shown as a full-screen lock screen preview",
-      },
-      {
-        label: "Home screen",
-        src: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1782828983/portfolio/projects/mirror-wallpapers/mirror-mobile-pair-home.png",
-        alt: "Matching Red Crescent Ronin home screen wallpaper preview",
-      },
-    ],
-    gallery: [
-      {
-        type: "image",
-        src: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1782828909/portfolio/projects/mirror-wallpapers/mirror-admin-pairs.png",
-        alt: "Mirror admin catalog showing approved lock and home wallpaper pairs",
-      },
-      {
-        type: "image",
-        src: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1782828972/portfolio/projects/mirror-wallpapers/mirror-mobile-explore.png",
-        alt: "Mirror mobile discovery screen with featured wallpaper pairs",
-      },
-      {
-        type: "image",
-        src: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1782828978/portfolio/projects/mirror-wallpapers/mirror-mobile-pair-lock.png",
-        alt: "Red Crescent Ronin wallpaper shown as a full-screen lock screen preview",
-      },
-      {
-        type: "image",
-        src: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1782828983/portfolio/projects/mirror-wallpapers/mirror-mobile-pair-home.png",
-        alt: "Matching Red Crescent Ronin home screen wallpaper preview",
-      },
-      {
-        type: "image",
-        src: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1782828987/portfolio/projects/mirror-wallpapers/mirror-mobile-singles.png",
-        alt: "Mirror mobile catalog of standalone wallpapers",
-      },
-      {
-        type: "image",
-        src: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1782828989/portfolio/projects/mirror-wallpapers/mirror-mobile-upgrade.png",
-        alt: "Mirror Pro subscription tiers and AI generation benefits",
-      },
-      {
-        type: "image",
-        src: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1782828991/portfolio/projects/mirror-wallpapers/mirror-admin-generate.png",
-        alt: "Mirror admin AI generation workspace for wallpaper pairs and singles",
-      },
-      {
-        type: "image",
-        src: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1782828993/portfolio/projects/mirror-wallpapers/mirror-admin-styles.png",
-        alt: "Mirror admin style preset management grid",
-      },
-      {
-        type: "image",
-        src: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1782828997/portfolio/projects/mirror-wallpapers/mirror-admin-singles.png",
-        alt: "Mirror admin catalog for approving and managing standalone wallpapers",
-      },
-      {
-        type: "image",
-        src: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1782828999/portfolio/projects/mirror-wallpapers/mirror-admin-analytics.png",
-        alt: "Mirror admin analytics for generation reliability, spend, and cost risk",
-      },
-    ],
-    caseStudy: {
-      problem:
-        "Most wallpaper apps treat lock and home screens as unrelated downloads, while AI generation, catalog curation, subscriptions, and operational visibility live in disconnected tools.",
-      solution:
-        "Mirror combines coordinated wallpaper pairs and standalone designs in one mobile experience, backed by an admin console that manages generation, approval, styles, pricing, and reliability from the same product data.",
-      architecture: [
-        "Expo and React Native deliver the mobile catalog, previews, account flows, purchases, and Android wallpaper integration.",
-        "A Next.js admin console uses authenticated server routes for catalog curation, remote settings, payment operations, and analytics.",
-        "FastAPI orchestrates Gemini image generation, deduplication, storage, and generation logging.",
-        "Supabase provides authentication and relational product data, while Cloudinary serves the approved image catalog.",
-      ],
-      tradeoffs: [
-        "Native wallpaper application and payment SDKs provide a better Android experience but cannot be fully represented by the Expo web build.",
-        "AI generation quality and cost require explicit model tiers, credit controls, deduplication, and operational monitoring.",
-        "Supporting Cloudinary, R2, and legacy Supabase Storage improves deployment flexibility but adds configuration and deletion-path complexity.",
-      ],
-    },
-  },
-  {
     id: 10,
     title: "OmniMart",
     shortDescription:
-      "Shopping needs discovery and checkout to work together. I built product browsing, cart and checkout flows, and admin screens for catalog and orders.",
+      "Full-stack Next.js and MongoDB commerce platform connecting product discovery, account-gated cart/checkout, Gemini search/drafts, and catalog administration.",
     longDescription:
       "OmniMart is a full-stack store built with Next.js and MongoDB. It covers browsing, cart, checkout, shipping, and support, with an admin side for products, orders, and customers.",
     image:
@@ -362,7 +530,6 @@ export const selectedProjects: Project[] = [
     githubLink: "https://github.com/MrUnknownji/omni-mart",
     category: "Web App",
     year: 2026,
-    showcaseVariant: "omni",
     showcaseFrames: [
       {
         label: "Home",
@@ -523,7 +690,7 @@ export const selectedProjects: Project[] = [
     id: 8,
     title: "YouTube Content OS",
     shortDescription:
-      "Creators juggle scripts, titles, and thumbnails across many tools. I built one AI workspace that keeps working even when a provider is down.",
+      "AI creator workspace for scripting, storyboarding, titles, and thumbnail packaging, designed with graceful fallbacks when external services are unavailable.",
     longDescription:
       "YouTube Content OS is an AI workspace for planning, scripting, and packaging YouTube videos. Every external service has a fallback, so the workflow stays usable when an AI provider, the database, or image storage is unavailable.",
     image:
@@ -643,7 +810,7 @@ export const selectedProjects: Project[] = [
     id: 7,
     title: "AuraEdit",
     shortDescription:
-      "Most image tools upload your photos first. AuraEdit resizes, converts, and batch-exports images entirely in the browser.",
+      "Client-side image utility that resizes, converts, and batch-exports images entirely in the browser via Canvas API with zero server uploads.",
     longDescription:
       "Aura Edit is a high-performance image editing tool that runs entirely in your browser. It allows users to perform complex modifications, apply filters, and process images in batches without ever uploading files to a server, ensuring maximum privacy and speed.",
     image:
@@ -768,121 +935,48 @@ export const selectedProjects: Project[] = [
     ],
   },
   {
-    id: 1,
-    title: "AudioVibes",
-    shortDescription:
-      "A minimalist React Native music player for Android & iOS with animations and Material You theming.",
-    longDescription:
-      "AudioVibes is an elegantly designed music player application for Android and iOS. Boasting a minimalist interface with captivating animations, it supports Material You theming, notifications, and background playback.",
-    image: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1745062498/DescHome_gijzvt.png",
-    technologies: ["React Native", "Expo", "Reanimated"],
-    features: [
-      "Minimalist UI/UX",
-      "Captivating animations via Reanimated",
-      "Material You theming support",
-      "Background audio playback",
-      "Playback notifications",
-      "Cross-platform (Android/iOS)",
-      "Local audio file scanning and playback",
-    ],
-    githubLink: "https://github.com/MrUnknownji/AudioVibes_music_player",
-    category: "Mobile",
-    gallery: [
-      {
-        type: "image",
-        src: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1745062498/DescHome_gijzvt.png",
-        alt: "AudioVibes Home Screen",
-      },
-      {
-        type: "image",
-        src: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1745062499/ScreenShot7_vf2x9x.jpg",
-        alt: "AudioVibes Now Playing Screen",
-      },
-      {
-        type: "image",
-        src: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1745062498/ScreenShot2_cxfvdm.jpg",
-        alt: "AudioVibes Playlist View",
-      },
-      {
-        type: "image",
-        src: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1745062498/ScreenShot3_gcqdxd.jpg",
-        alt: "AudioVibes Search Functionality",
-      },
-      {
-        type: "image",
-        src: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1745062498/ScreenShot6_wnr0j7.jpg",
-        alt: "AudioVibes Settings Screen",
-      },
-      {
-        type: "image",
-        src: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1745062497/ScreenShot4_kra2yo.jpg",
-        alt: "AudioVibes Album View",
-      },
-      {
-        type: "image",
-        src: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1745062497/ScreenShot5_wt8tnl.jpg",
-        alt: "AudioVibes Artist View",
-      },
-      {
-        type: "image",
-        src: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1745062497/ScreenShot1_qmsvam.jpg",
-        alt: "AudioVibes Notification Player",
-      },
-    ],
-    caseStudy: {
-      problem:
-        "Mobile music players often feel generic or depend on cloud-first flows even when users mainly want polished local playback.",
-      solution:
-        "AudioVibes focuses on a local-first listening experience with a minimal interface, animated transitions, Material You styling, and background playback support.",
-      architecture: [
-        "Expo and React Native handle cross-platform screens and navigation.",
-        "Reanimated powers high-frequency UI transitions without blocking the JavaScript thread.",
-        "Playback state is separated from presentation so notification controls and app screens stay in sync.",
-      ],
-      tradeoffs: [
-        "Local file handling keeps privacy high but requires more platform-specific testing.",
-        "Animation richness is balanced against battery use and older Android device performance.",
-      ],
-    },
-  },
-  {
     id: 12,
     title: "This portfolio",
     shortDescription:
-      "A portfolio is a product too. I rebuilt this one around verified facts, measured performance, and tests, and cut mobile LCP by about 30%.",
+      "Statically generated Next.js portfolio engineered around repository-verified claims, instanced self-hosted fonts, WCAG accessibility, and automated CI performance budgets.",
     longDescription:
       "This site is built with the same discipline as the products it shows: every claim is checked against a repository, the first screen is measured on a throttled phone, and every pull request runs formatting, types, unit and browser tests, accessibility checks, and Lighthouse budgets.",
-    image: "/images/portfolio/home.webp",
+    image:
+      "https://res.cloudinary.com/dfwgprzxo/image/upload/v1798460975/portfolio/projects/personal-portfolio/home.webp",
     technologies: ["Next.js", "React", "TypeScript", "Playwright", "Vitest", "Lighthouse CI"],
     features: [
-      "One typed source for experience, skills, and projects, shared by the site, the résumé PDF, and the assistant",
+      "One typed source for experience, skills, and projects, shared by the site, the résumé PDF, and machine-readable exports",
       "Repository-counted facts on every case study",
-      "A unit-tested simulation of races, retries, and idempotency in the lab",
+      "Instanced self-hosted fonts (<60 kB initial transfer) with metric-matched fallbacks and automated CLS verification",
       "Lighthouse, Playwright, and axe checks on every pull request",
     ],
     githubLink: "https://github.com/MrUnknownji/personal-portfolio",
     category: "Engineering",
     year: 2026,
     facts: [
-      { value: "94", label: "mobile Lighthouse score, up from 87" },
-      { value: "29%", label: "faster LCP on a throttled phone (worst median)" },
-      { value: "45%", label: "less CSS on the home page" },
+      { value: "97", label: "mobile Lighthouse score in CI" },
+      { value: "65", label: "unit tests" },
+      { value: "61", label: "browser E2E tests" },
     ],
     gallery: [
-      { type: "image", src: "/images/portfolio/home.webp", alt: "Portfolio home page hero" },
       {
         type: "image",
-        src: "/images/portfolio/filmstrip-before.webp",
+        src: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1798460975/portfolio/projects/personal-portfolio/home.webp",
+        alt: "Portfolio home page hero",
+      },
+      {
+        type: "image",
+        src: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1798460972/portfolio/projects/personal-portfolio/filmstrip-before.webp",
         alt: "Filmstrip before: the loading screen covers the hero",
       },
       {
         type: "image",
-        src: "/images/portfolio/filmstrip-after.webp",
+        src: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1798460971/portfolio/projects/personal-portfolio/filmstrip-after.webp",
         alt: "Filmstrip after: the hero paints first",
       },
       {
         type: "image",
-        src: "/images/portfolio/lab-race.webp",
+        src: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1798460973/portfolio/projects/personal-portfolio/lab-race.webp",
         alt: "Lab simulation of two bids and a lost reply",
       },
     ],
@@ -890,16 +984,16 @@ export const selectedProjects: Project[] = [
       problem:
         "A portfolio is judged in seconds, usually on a phone. Mine had grown layers of unused code, stacks that did not match the real repositories, and a first screen that waited behind a loading animation.",
       solution:
-        "I checked every claim against its repository, moved career facts into one typed source, removed about 2,500 lines of dead components and 220 dead CSS rules, and fixed the load path after a Lighthouse filmstrip showed the real cause of the slow first paint.",
+        "I checked every claim against its repository, moved career facts into one typed source, instanced the self-hosted fonts, and fixed the load path after a Lighthouse filmstrip showed the real cause of the slow first paint.",
       architecture: [
         "Statically generated Next.js routes; client components receive small project summaries as props instead of importing the full data module.",
-        "Styles are split into one stylesheet per feature, with route-only styles imported by their pages.",
+        "Styles are split into one core stylesheet plus lazy-loaded feature chunks for interactive studies and optional tweaks.",
         "The lab simulation is a pure, deterministic module with its own unit tests; the view only animates its output.",
         "CI runs Prettier, ESLint, TypeScript, Vitest, a production build, Playwright with axe on desktop and mobile, and Lighthouse budgets.",
       ],
       tradeoffs: [
         "Removing the route loading screen made first visits faster, at the cost of a branded transition between pages.",
-        "Repository counts are verifiable but modest; they show how the work is built rather than how many people use it.",
+        "Repository counts are verifiable but modest; they show how the work is built rather than inflating metrics.",
       ],
     },
   },

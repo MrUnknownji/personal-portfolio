@@ -61,21 +61,11 @@
   line-gap-override: 0%;
 }
 
-/* Registered so scroll timelines can animate them (the work rail's active sheet). */
-@property --ld-rail-a {
-  syntax: "<number>";
-  inherits: true;
-  initial-value: 0;
-}
+/* Registered so scroll timelines can animate the envelope flap tone. */
 @property --ld-flap-tone {
   syntax: "<color>";
   inherits: false;
   initial-value: #e9e2cf;
-}
-@property --ld-rail-b {
-  syntax: "<number>";
-  inherits: true;
-  initial-value: 0;
 }
 
 @layer ld-reset {
@@ -1240,6 +1230,11 @@
     padding-top: 16px;
     border-top: 1px solid var(--ld-line-strong);
   }
+  .ld-footer-tools {
+    display: inline-flex;
+    align-items: center;
+    gap: 16px;
+  }
   .ld-footer-top {
     font-weight: 600;
     font-size: 14px;
@@ -1538,12 +1533,9 @@
     --ld-paper: #10120e;
     --ld-sheet: #1f221b;
   }
-  @supports (corner-shape: squircle) {
-    .ld-band {
-      corner-shape: squircle;
-      border-radius: clamp(48px, 5.8vw, 82px);
-    }
-  }
+  /* Keep standard rounded band corners on .ld-band: combining `corner-shape: squircle` with
+     `overflow: clip` on a multi-viewport sticky band forces Chromium to rasterize a superellipse
+     clip mask on every scroll frame (dropping desktop scroll from ~58 FPS to ~24 FPS). */
 
   /* The footer is the second band, so the page closes the way the work opened. */
   .ld-footer.ld-band {
@@ -1592,7 +1584,8 @@
     gap: clamp(32px, 5vw, 56px);
   }
   /* Radii are concentric: each inner corner is the outer one minus the padding between them. */
-  .ld-sheet {
+  .ld-sheet,
+  .ld-creator-card {
     --r: calc(30px * var(--ldt-radius, 1));
     scroll-margin-top: calc(var(--ld-header) + var(--ld-work-pin, 0px) + 20px);
     --pad: 12px;
@@ -1610,7 +1603,15 @@
     padding: var(--pad);
     transform-origin: 50% 0;
   }
-  .ld-sheet > .ld-skin {
+  .ld-creator-card {
+    margin-top: clamp(32px, 5vw, 56px);
+    grid-template-areas:
+      "mat copy"
+      "mat foot";
+    grid-template-rows: auto 1fr;
+  }
+  .ld-sheet > .ld-skin,
+  .ld-creator-card > .ld-skin {
     box-shadow:
       inset 0 0 0 1px var(--ld-line),
       inset 0 1.5px 0 var(--ld-rim-light);
@@ -1751,7 +1752,8 @@
     align-content: end;
     padding-block: 22px clamp(14px, 2vw, 22px);
   }
-  .ld-sheet .ld-chip {
+  .ld-sheet .ld-chip,
+  .ld-creator-card .ld-chip {
     min-height: 28px;
     font-size: 12.5px;
     border-color: color-mix(in srgb, var(--ld-graphite) 18%, transparent);
@@ -1806,6 +1808,7 @@
       }
       /* The covered sheet dims only once the next one is most of the way over it. */
       .ld-sheet:not(:last-child)::after {
+        will-change: opacity;
         animation: ld-dim linear both;
         animation-timeline: var(--ld-next);
         animation-range: entry 60% contain 75%;
@@ -1818,6 +1821,8 @@
       .ld-sheet {
         position: sticky;
         top: calc(var(--ld-header) + var(--ld-work-pin, 0px) + 20px + var(--i) * 14px);
+        contain: layout style;
+        will-change: transform;
       }
     }
   }
@@ -1838,10 +1843,14 @@
   }
   @media (max-width: 900px) {
     .ld-sheet,
-    .ld-sheet[data-flip="true"] {
+    .ld-sheet[data-flip="true"],
+    .ld-creator-card {
       grid-template-columns: minmax(0, 1fr);
       grid-template-rows: none;
       grid-template-areas: "mat" "copy" "facts" "foot";
+    }
+    .ld-creator-card {
+      grid-template-areas: "mat" "copy" "foot";
     }
     .ld-sheet-copy,
     .ld-facts,
@@ -1876,13 +1885,19 @@
       position: sticky;
       top: var(--ld-header);
       z-index: 6;
+      isolation: isolate;
       margin-bottom: 20px;
       padding-block: 18px 22px;
       background: var(--ld-paper);
-      box-shadow:
-        0 0 0 100vmax var(--ld-paper),
-        0 1px 0 100vmax var(--ld-line);
-      clip-path: inset(0 -100vmax -1px);
+    }
+    :root:not([data-ldt-pin-head="off"]) .ld-work-top::before {
+      content: "";
+      position: absolute;
+      inset: 0 calc(50% - 50vw);
+      z-index: -1;
+      background: var(--ld-paper);
+      border-bottom: 1px solid var(--ld-line);
+      pointer-events: none;
     }
   }
   .ld .ld-work-sum {
@@ -1917,9 +1932,6 @@
     list-style: none;
     border-left: 1px solid var(--ld-line-strong);
   }
-  .ld-work-rail li {
-    --ld-on: calc(var(--ld-rail-a) - var(--ld-rail-b));
-  }
   .ld-work-rail ol a {
     position: relative;
     display: grid;
@@ -1927,10 +1939,15 @@
     column-gap: 4px;
     padding: 11px 0 11px 16px;
     text-decoration: none;
-    color: color-mix(in srgb, var(--ld-graphite) calc(72% + var(--ld-on) * 28%), transparent);
+    color: var(--ld-graphite-2);
     transition: color 0.2s;
   }
-  .ld-work-rail ol a::before {
+  .ld-work-rail li[data-active="true"] a,
+  .ld-rail-extra[data-active="true"] {
+    color: var(--ld-graphite);
+  }
+  .ld-work-rail ol a::before,
+  .ld-rail-extra::before {
     content: "";
     position: absolute;
     left: -2px;
@@ -1940,7 +1957,12 @@
     border-radius: 3px;
     background: var(--ld-signal);
     transform-origin: 50% 0;
-    scale: 1 var(--ld-on);
+    transform: scaleY(0);
+    transition: transform 0.22s var(--ld-ease-morph);
+  }
+  .ld-work-rail li[data-active="true"] a::before,
+  .ld-rail-extra[data-active="true"]::before {
+    transform: scaleY(1);
   }
   @media (hover: hover) {
     .ld-work-rail ol a:hover {
@@ -1961,40 +1983,27 @@
       ui-rounded,
       sans-serif;
   }
-  .ld-work-rail ol a .ld-anno {
+  .ld-work-rail ol a .ld-anno,
+  .ld-rail-extra .ld-anno {
     grid-column: 2;
     color: inherit;
     opacity: 0.9;
   }
-  /* The rail lights the sheet in front: on as a sheet arrives, off as the next one covers it. */
-  @supports (animation-timeline: view()) {
-    .ld-work-rail li {
-      animation:
-        ld-rail-a linear both,
-        ld-rail-b linear both;
-      animation-range:
-        entry 35% entry 90%,
-        entry 35% entry 90%;
-    }
-    .ld-work-rail li.ld-rail-last {
-      animation: ld-rail-a linear both;
-      animation-range: entry 35% entry 90%;
-    }
+  .ld-rail-extra {
+    position: relative;
+    justify-self: stretch;
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr);
+    column-gap: 4px;
+    padding: 11px 0 11px 16px;
+    border-left: 1px solid var(--ld-line-strong);
+    text-decoration: none;
+    color: var(--ld-graphite-2);
+    transition: color 0.2s;
   }
-  @keyframes ld-rail-a {
-    from {
-      --ld-rail-a: 0;
-    }
-    to {
-      --ld-rail-a: 1;
-    }
-  }
-  @keyframes ld-rail-b {
-    from {
-      --ld-rail-b: 0;
-    }
-    to {
-      --ld-rail-b: 1;
+  @media (hover: hover) {
+    .ld-rail-extra:hover {
+      color: var(--ld-graphite);
     }
   }
   @media (max-width: 1180px) {
@@ -2519,11 +2528,8 @@
     --ld-rim-light: #ffffffb8;
     --ld-rim-dark: #22251f24;
     --ld-sheen: #fffdf2a6;
-    --ld-grain:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.3 0 0 0 0 0.27 0 0 0 0 0.2 0 0 0 0.6 -0.22'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")
-        0 0 / 240px 240px,
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1400' height='700'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.006 0.045' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.42 0 0 0 0 0.37 0 0 0 0 0.26 0 0 0 0.42 -0.15'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)'/%3E%3C/svg%3E")
-        0 0 / 1400px 700px;
+    --ld-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.3 0 0 0 0 0.27 0 0 0 0 0.2 0 0 0 0.6 -0.22'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")
+      0 0 / 240px 240px;
     --ld-lines: linear-gradient(transparent, transparent);
     color: var(--ld-graphite);
     color-scheme: light;
@@ -3498,6 +3504,12 @@
     padding-top: 18px;
     border-top: 1px solid var(--ld-line-strong);
   }
+  /* Gallery blocks hold 4-11 aspect-ratio-locked lazy images; skipping content-visibility
+     avoids multi-thousand-pixel scrollbar jumps on mobile when scrolling past #screens. */
+  #screens.ld-study-block {
+    content-visibility: visible;
+    contain-intrinsic-size: none;
+  }
   .ld-study-block > :not(.ld-study-label) {
     min-width: 0;
   }
@@ -3597,9 +3609,53 @@
     border-radius: 18px;
     background: #000;
   }
+  .ld-film-stage {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: 18px;
+    overflow: hidden;
+    background: #0b0c09;
+    border: 1px solid var(--ld-line);
+  }
+  .ld-film-stage video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+  }
+  .ld-film-poster-btn {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: #0b0c09;
+    cursor: pointer;
+  }
+  .ld-film-poster-btn img {
+    object-fit: cover;
+    transition: scale 0.6s var(--ld-ease-drift);
+  }
+  @media (hover: hover) {
+    .ld-film-poster-btn:hover img {
+      scale: 1.02;
+    }
+  }
   .ld-film-figure figcaption {
     font-size: 14.5px;
     color: var(--ld-graphite-2);
+  }
+  .ld-films-case {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+    gap: 20px;
+  }
+  .ld-film-meta h3 {
+    font-size: 19px;
   }
   .ld-checklist,
   .ld-tradeoffs {
@@ -3939,31 +3995,35 @@
   }
 }
 
-/* ---------- The tweak launcher (unlayered, fixed colours, so no tweak can break it) ---------- */
+/* ---------- The tweak launcher (unlayered, quiet utility in footer; Shift+T works anywhere) ---------- */
 .ldt-launch {
-  position: fixed;
-  right: max(16px, env(safe-area-inset-right, 0px));
-  bottom: max(16px, env(safe-area-inset-bottom, 0px));
-  z-index: 90;
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  height: 42px;
-  padding: 0 14px 0 12px;
-  border: 1px solid #ffffff24;
+  gap: 7px;
+  height: 34px;
+  padding: 0 12px 0 10px;
+  border: 1px solid #ffffff29;
   border-radius: 999px;
-  background: #151713;
+  background: transparent;
   color: #eef0e6;
   font:
-    600 13px/1 var(--ld-font-text),
+    600 12.5px/1 var(--ld-font-text),
     system-ui,
     sans-serif;
-  box-shadow: 0 8px 24px -8px #0000008c;
   cursor: pointer;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s,
+    color 0.2s;
+}
+.ldt-launch:hover {
+  border-color: #ffffff4d;
+  background: #ffffff12;
 }
 .ldt-launch svg {
-  width: 18px;
-  height: 18px;
+  width: 16px;
+  height: 16px;
   fill: #151713;
   stroke: currentColor;
   stroke-width: 1.6;
@@ -3972,35 +4032,21 @@
 .ldt-launch b {
   display: grid;
   place-items: center;
-  min-width: 20px;
-  height: 20px;
+  min-width: 18px;
+  height: 18px;
   padding: 0 5px;
   border-radius: 999px;
   background: #7fe3b4;
   color: #15170f;
-  font-size: 11px;
+  font-size: 10.5px;
 }
 .ldt-launch[aria-expanded="true"] {
+  border-color: #7fe3b4;
   background: #7fe3b4;
   color: #15170f;
 }
 .ldt-launch[aria-expanded="true"] svg {
   fill: #7fe3b4;
-}
-@media (max-width: 600px) {
-  .ldt-launch span {
-    display: none;
-  }
-  .ldt-launch {
-    width: 42px;
-    padding: 0;
-    justify-content: center;
-  }
-  .ldt-launch b {
-    position: absolute;
-    top: -6px;
-    right: -6px;
-  }
 }
 @media print {
   .ldt-launch,

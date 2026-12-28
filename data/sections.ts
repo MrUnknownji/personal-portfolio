@@ -1,27 +1,27 @@
-// Copy shared by the live home page and the Lumen Draft review.
+// Copy shared by the home page and supporting views.
 
 export const profileRoles = [
   {
-    name: "Full-stack developer",
-    detail: "Interface ↔ API ↔ Data",
+    name: "Full-stack web",
+    detail: "Next.js · Astro · APIs",
     href: "#work",
     preview: "full",
   },
   {
-    name: "Mobile developer",
-    detail: "React Native / Expo ↗",
-    href: "/my-projects/11",
+    name: "Android & mobile",
+    detail: "Vani · Mirror · Expo ↗",
+    href: "/my-projects/14",
     preview: "mobile",
   },
   {
-    name: "Real-time systems",
-    detail: "Socket.io / server authority ↗",
+    name: "Real-time & AI systems",
+    detail: "Socket.io · FastAPI · Supabase ↗",
     href: "/my-projects/9",
     preview: "systems",
   },
   {
-    name: "Creative coder & video",
-    detail: "Motion / frames / story ▣",
+    name: "Programmatic motion",
+    detail: "FrameRelay · CruxLog ▣",
     href: "/motion",
     preview: "video",
   },
@@ -29,25 +29,25 @@ export const profileRoles = [
 
 export const buildStages = [
   // Practices rather than tools: every case study records its constraints and trade-offs.
-  { title: "Idea", note: "Find the useful flow.", tools: ["Constraints", "Trade-offs"] },
+  { title: "Scope", note: "Define constraints early.", tools: ["Constraints", "Trade-offs"] },
   {
     title: "Interface",
-    note: "Make the flow legible.",
-    tools: ["React Native", "Next.js", "TypeScript"],
+    note: "Ship fast, accessible UI.",
+    tools: ["Next.js", "Astro", "TypeScript"],
   },
   {
-    title: "Interaction",
-    note: "Give feedback a purpose.",
-    tools: ["CSS motion", "Anime.js", "SVG"],
+    title: "Mobile & Motion",
+    note: "Offline-first and frame-accurate.",
+    tools: ["React Native", "Android", "Remotion"],
   },
   {
     title: "Systems",
-    note: "Keep the product in sync.",
+    note: "Keep state authoritative.",
     tools: ["Socket.io", "MongoDB", "Supabase"],
   },
   {
-    title: "Delivery",
-    note: "Put it in people's hands.",
+    title: "Verification",
+    note: "Guard behavior in CI.",
     tools: ["Playwright", "Vitest", "Lighthouse CI"],
   },
 ] as const;

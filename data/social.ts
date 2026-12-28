@@ -11,4 +11,12 @@ export const SOCIAL_PROFILES = {
     username: "MrUnknownG786",
     href: "https://twitter.com/MrUnknownG786",
   },
+  cruxlogYouTube: {
+    handle: "@cruxlog",
+    href: "https://www.youtube.com/@cruxlog",
+  },
+  cruxlogInstagram: {
+    handle: "@cruxlogs",
+    href: "https://www.instagram.com/cruxlogs/",
+  },
 } as const;
