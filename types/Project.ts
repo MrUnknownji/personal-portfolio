@@ -36,6 +36,8 @@ export interface Project {
   showcaseLoop?: { src: string; poster: string };
   /** Full films with sound, played on the case study. */
   films?: ProjectFilm[];
+  /** Official external YouTube promo/demo videos loaded on click via youtube-nocookie.com. */
+  youtubeVideos?: ProjectYouTubeVideo[];
   gallery?: MediaItem[];
   caseStudy?: ProjectCaseStudy;
   /** Countable facts taken from the project's repository. */
@@ -44,11 +46,20 @@ export interface Project {
 
 export type ProjectFact = { value: string; label: string };
 export type ProjectFilm = { src: string; poster: string; title: string; caption: string };
+export type ProjectYouTubeVideo = {
+  id: string;
+  title: string;
+  language: string;
+  duration: string;
+  channel: string;
+  caption: string;
+  poster?: string;
+};
 
 /** Fields the home showcase needs; galleries and case-study text stay on the server. */
 export type ShowcaseProject = Omit<
   Project,
-  "gallery" | "caseStudy" | "longDescription" | "features" | "films"
+  "gallery" | "caseStudy" | "longDescription" | "features" | "films" | "youtubeVideos"
 >;
 
 export type ProjectSummary = Pick<

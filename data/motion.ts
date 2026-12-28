@@ -28,10 +28,12 @@ export const CRUXLOG_CHANNEL = {
   tagline: "One wrong move. Seen from inside.",
   summary:
     "Independent 3D medical, biology, and engineering visual explainers I script, engineer, and render end to end through programmatic animation pipelines (HyperFrames and Remotion) for YouTube and Instagram.",
-  showcaseImage: "/images/cruxlog/showcase.webp",
+  showcaseImage:
+    "https://res.cloudinary.com/dfwgprzxo/image/upload/v1798460971/portfolio/projects/cruxlog/showcase.webp",
   showcaseAlt:
     "Three CruxLog 3D explainer video frames showing swallowed magnets, tooth-in-eye surgery, and hand-to-ankle reattachment with @cruxlog and @cruxlogs marks",
-  bannerImage: "/images/cruxlog/banner.webp",
+  bannerImage:
+    "https://res.cloudinary.com/dfwgprzxo/image/upload/v1798460971/portfolio/projects/cruxlog/banner.webp",
   youtube: SOCIAL_PROFILES.cruxlogYouTube,
   instagram: SOCIAL_PROFILES.cruxlogInstagram,
   formats: [

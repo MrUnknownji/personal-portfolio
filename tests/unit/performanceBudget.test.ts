@@ -118,4 +118,23 @@ describe("performance architecture invariants", () => {
     expect(home).toContain("PrefetchLink");
     expect(home).not.toContain('from "next/link"');
   });
+
+  it("delivers Cloudinary media directly via custom loader and eliminates scroll-frame CSS recalc bottlenecks", () => {
+    const config = read("next.config.mjs");
+    const loader = read("lib/imageLoader.ts");
+    const coreCss = read("app/lumen.css");
+    const rail = read("components/lumen/WorkRail.tsx");
+    const lazyVideo = read("components/lumen/LazyVideo.tsx");
+
+    expect(config).toContain('loader: "custom"');
+    expect(config).toContain('loaderFile: "./lib/imageLoader.ts"');
+    expect(loader).toContain("f_auto,");
+    expect(loader).toContain("c_limit,w_");
+    expect(rail).toContain("IntersectionObserver");
+    expect(coreCss).not.toContain("@property --ld-rail-a");
+    expect(coreCss).not.toContain("100vmax");
+    expect(coreCss).not.toContain("width='1400' height='700'");
+    expect(coreCss).not.toMatch(/\.ld-band\s*\{[^}]*corner-shape:\s*squircle/);
+    expect(lazyVideo).toContain("ld-film-poster-btn");
+  });
 });

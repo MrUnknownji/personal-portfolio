@@ -26,17 +26,30 @@ export const projectStories: Partial<Record<number, ProjectStory>> = {
     decision:
       "Quality is decided twice: once at start from device signals, and again while the page runs, from measured frame times. Every tier shows the same content; only the scene behind it changes.",
     evidence: [
-      "The live site (framerelaystudio.com): open it on a laptop and on a phone, or add ?static=1, to inspect the quality tiers.",
-      "The studio reel on this page is rendered from Remotion code, cut to measured beats of its score.",
+      "The live site (framerelaystudio.com): open it on a laptop and on a phone, or add ?static=1 or visit /simple/, to inspect the quality tiers.",
+      "The 26-second website showcase and 25-second Remotion studio reel on this page load on click straight from CDN without blocking initial arrival.",
       "27 automated tests cover pricing, packaging, music timing, and the two motion kits.",
     ],
     takeaway: "Motion earns its place only when it can step aside.",
     pipelineHeading: ["One film,", "brief to delivery"],
     gallery: [
-      { match: "butterfly-wing", caption: "Opening / painted wing, then the meadow" },
-      { match: "meadow scene", caption: "WebGL2 / the world behind the copy" },
-      { match: "Halden", caption: "Concept film / one-tap approval" },
-      { match: "Pulseboard", caption: "Concept film / a shared insight" },
+      { match: "butterfly-wing", caption: "Opening / painted WebGL2 butterfly-wing hero" },
+      {
+        match: "static painted meadow",
+        caption: "Static tier / painted meadow fallback (?static=1)",
+      },
+      { match: "What we make", caption: "Services / films, walkthroughs, explainers & pages" },
+      {
+        match: "concept studies grid",
+        caption: "Selected work / fictional product concept studies",
+      },
+      { match: "transparent pricing", caption: "Pricing / Films, Websites, and bundle toggles" },
+      { match: "Motion Kits", caption: "Motion Kits / typed React + Remotion storefront (/shop/)" },
+      {
+        match: "Simple view fallback",
+        caption: "Simple view / high-contrast editorial fallback (/simple/)",
+      },
+      { match: "Halden", caption: "Concept film / Halden one-tap approval" },
     ],
     pipeline: [
       { title: "Brief", detail: "A fixed scope and price, agreed before any work starts." },
@@ -66,8 +79,9 @@ export const projectStories: Partial<Record<number, ProjectStory>> = {
     decision:
       "Pair a zero-framework WebView curriculum engine with focused native Java bridges for a 150 MB LRU Opus voice cache, local reminders, 4-tier Material You widgets, and fail-closed Play/Supabase verification.",
     evidence: [
-      "1.5.0 release screenshots (submitted and currently under Google Play review) show English/Hindi tracks, quizzes, dark practice, and IndicF5 voice settings.",
-      "The separate next-update preview frame shows locally tested 1.6 visual refinements without conflating them with the submitted 1.5.0 release.",
+      "Nine distinct 1.5.0 release screenshots (submitted and currently under Google Play review) show English and Hindi paths, active quizzes, 3D Clay and Dark themes, quests, leaderboard, and IndicF5 voice controls.",
+      "Two separate next-update 1.6 previews (clearly labeled as locally tested, not yet in 1.5.0) show updated Shuka welcome/practice screens and the 4-character expression cast.",
+      "Both official Clearleaf Apps YouTube promos (English 0:41 and Hindi 0:44) load on click via privacy-friendly youtube-nocookie.com embeds.",
       "10 automated verification scripts check curriculum integrity, sandhi matching, browser behavior, security, and offline reliability.",
     ],
     takeaway:
@@ -75,20 +89,48 @@ export const projectStories: Partial<Record<number, ProjectStory>> = {
     pipelineHeading: ["One lesson,", "offline to cloud"],
     gallery: [
       {
-        match: "1.5.0 release learn path",
-        caption: "1.5.0 (under Play review) / English & Hindi learn paths",
+        match: "Material Expressive learn path",
+        caption: "1.5.0 (under Play review) / Material Expressive learn path",
       },
       {
-        match: "1.5.0 active Sanskrit lesson",
-        caption: "1.5.0 (under Play review) / interactive quiz & dark practice hub",
+        match: "active Sanskrit lesson quiz",
+        caption: "1.5.0 (under Play review) / active Sanskrit lesson quiz",
       },
       {
-        match: "1.5.0 theme customization",
-        caption: "1.5.0 (under Play review) / themes & IndicF5 voice settings",
+        match: "3D Clay light theme",
+        caption: "1.5.0 (under Play review) / 3D Clay light theme",
       },
       {
-        match: "next update locally tested",
-        caption: "Next update (locally tested) / updated Shuka welcome & practice",
+        match: "dark practice and dictionary",
+        caption: "1.5.0 (under Play review) / dark practice hub & dictionary",
+      },
+      {
+        match: "daily quests and tiered badges",
+        caption: "1.5.0 (under Play review) / daily quests & tiered badges",
+      },
+      {
+        match: "leaderboard in isolated test state",
+        caption: "1.5.0 (under Play review) / weekly leaderboard (isolated test state)",
+      },
+      {
+        match: "Hindi-to-Sanskrit dark 3D Clay",
+        caption: "1.5.0 (under Play review) / Hindi-to-Sanskrit dark 3D Clay track",
+      },
+      {
+        match: "theme customization and IndicF5",
+        caption: "1.5.0 (under Play review) / theme & IndicF5 character voice settings",
+      },
+      {
+        match: "onboarding theme and visual style",
+        caption: "1.5.0 (under Play review) / onboarding theme & style picker",
+      },
+      {
+        match: "locally tested Shuka welcome",
+        caption: "Next update 1.6 (locally tested) / updated Shuka welcome & practice",
+      },
+      {
+        match: "character expression cast",
+        caption: "Next update 1.6 (locally tested) / Shuka, Ram, Sita & Acharya cast",
       },
     ],
     pipeline: [

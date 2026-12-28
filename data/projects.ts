@@ -11,7 +11,8 @@ export const selectedProjects: Project[] = [
       "Built and operate the website and Remotion film pipeline for founder Sunil Kumar: an Astro site on Cloudflare Workers with a 4-tier WebGL2 scene and code-driven product films.",
     longDescription:
       "FrameRelay Studio (founded by Sunil Kumar) produces launch films, product walkthroughs, and landing pages for software teams. As website and motion-pipeline developer/operator (not founder), I built the production site and delivery tooling end to end: an Astro site on Cloudflare Workers with a scroll-driven WebGL2 scene that adapts to device capability, a Remotion pipeline rendering each film in three aspect ratios, a free MIT-licensed motion component, and automated test coverage. Concept films on the site use fictional products and are labeled as such.",
-    image: "/images/framerelay/reel.webp",
+    image:
+      "https://res.cloudinary.com/dfwgprzxo/image/upload/v1798460978/portfolio/projects/framerelay/reel.webp",
     technologies: ["Astro", "TypeScript", "Three.js", "WebGL2", "Remotion", "Cloudflare Workers"],
     features: [
       "Scroll-driven WebGL2 world: a painted meadow, a butterfly rig, and brush-stroke panels behind the copy",
@@ -27,8 +28,9 @@ export const selectedProjects: Project[] = [
     year: 2026,
     showcaseVariant: "film",
     showcaseLoop: {
-      src: "/images/framerelay/reel-loop.mp4",
-      poster: "/images/framerelay/reel-loop.webp",
+      src: "https://res.cloudinary.com/dfwgprzxo/video/upload/v1798460978/portfolio/projects/framerelay/reel-loop.mp4",
+      poster:
+        "https://res.cloudinary.com/dfwgprzxo/image/upload/v1798460977/portfolio/projects/framerelay/reel-loop.webp",
     },
     facts: [
       { value: "23", label: "Remotion compositions" },
@@ -38,8 +40,17 @@ export const selectedProjects: Project[] = [
     ],
     films: [
       {
-        src: "/images/framerelay/reel.mp4",
-        poster: "/images/framerelay/reel.webp",
+        src: "https://res.cloudinary.com/dfwgprzxo/video/upload/v1798460983/portfolio/projects/framerelay/showcase.mp4",
+        poster:
+          "https://res.cloudinary.com/dfwgprzxo/image/upload/v1798460980/portfolio/projects/framerelay/showcase-poster.webp",
+        title: "Website & services showcase",
+        caption:
+          "26 seconds. Real captures of framerelaystudio.com: the painted WebGL2 hero and static meadow tier, services, selected work, Remotion concept films, interactive pricing and brief builder, Motion Kits, Simple view, and responsive mobile layout.",
+      },
+      {
+        src: "https://res.cloudinary.com/dfwgprzxo/video/upload/v1798460980/portfolio/projects/framerelay/reel.mp4",
+        poster:
+          "https://res.cloudinary.com/dfwgprzxo/image/upload/v1798460978/portfolio/projects/framerelay/reel.webp",
         title: "Studio reel",
         caption:
           "25 seconds. Every cut and interface action lands on a measured beat of the score. All products shown are fictional.",
@@ -48,27 +59,52 @@ export const selectedProjects: Project[] = [
     gallery: [
       {
         type: "image",
-        src: "/images/framerelay/hero.webp",
+        src: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1798460974/portfolio/projects/framerelay/hero.webp",
         alt: "FrameRelay home: the painted butterfly-wing opening",
       },
       {
         type: "image",
-        src: "/images/framerelay/meadow.webp",
-        alt: "WebGL meadow scene behind the selected work",
+        src: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1798460975/portfolio/projects/framerelay/meadow.webp",
+        alt: "FrameRelay static painted meadow tier (?static=1)",
       },
       {
         type: "image",
-        src: "/images/framerelay/halden.webp",
+        src: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1798460980/portfolio/projects/framerelay/services.webp",
+        alt: "FrameRelay services: What we make section",
+      },
+      {
+        type: "image",
+        src: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1798460979/portfolio/projects/framerelay/selected-work.webp",
+        alt: "FrameRelay selected work concept studies grid",
+      },
+      {
+        type: "image",
+        src: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1798460976/portfolio/projects/framerelay/pricing.webp",
+        alt: "FrameRelay transparent pricing tiers section",
+      },
+      {
+        type: "image",
+        src: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1798460975/portfolio/projects/framerelay/motion-kits.webp",
+        alt: "FrameRelay Motion Kits source-code storefront (/shop/)",
+      },
+      {
+        type: "image",
+        src: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1798460982/portfolio/projects/framerelay/simple-view.webp",
+        alt: "FrameRelay high-contrast Simple view fallback (/simple/)",
+      },
+      {
+        type: "image",
+        src: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1798460973/portfolio/projects/framerelay/halden.webp",
         alt: "Halden concept film: one-tap expense approval",
       },
       {
         type: "image",
-        src: "/images/framerelay/pulseboard.webp",
+        src: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1798460977/portfolio/projects/framerelay/pulseboard.webp",
         alt: "Pulseboard concept film: a shared insight on a dashboard",
       },
       {
         type: "image",
-        src: "/images/framerelay/mobile.webp",
+        src: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1798460976/portfolio/projects/framerelay/mobile.webp",
         alt: "FrameRelay home on a phone",
       },
     ],
@@ -96,7 +132,8 @@ export const selectedProjects: Project[] = [
       "Clearleaf's offline-first Sanskrit learning Android app (Hindi and English tracks, 506 lessons, IndicF5 studio voices). First production release 1.5.0 is currently under Google Play review.",
     longDescription:
       "Vani is Clearleaf's offline-first Android app for learning Sanskrit from Hindi or English, built with a zero-framework WebView frontend and a native Java Android shell (com.clearleaf.vani). It ships a 9-chapter curriculum, four AI4Bharat IndicF5 character voices cached locally from Cloudflare R2 with phone TTS fallback, 3D Clay and Material Expressive themes, a 4-tier home-screen widget, and optional Supabase sync. First production release 1.5.0 is currently under Google Play review (not yet publicly listed); next-update visuals shown in the case study are clearly labeled as locally tested.",
-    image: "/images/vani/overview.webp",
+    image:
+      "https://res.cloudinary.com/dfwgprzxo/image/upload/v1798460970/portfolio/projects/vani/overview.webp",
     technologies: [
       "Android",
       "Java",
@@ -124,26 +161,81 @@ export const selectedProjects: Project[] = [
       { value: "58", label: "interactive Sanskrit stories" },
       { value: "10", label: "automated verification suites" },
     ],
+    youtubeVideos: [
+      {
+        id: "ZLSmRtYZvCY",
+        title: "Vani: Learn Sanskrit — Official Promo",
+        language: "English",
+        duration: "0:41",
+        channel: "Clearleaf Apps",
+        caption:
+          "Official English promo covering the English and Hindi tracks, offline lessons, themes, and IndicF5 voices.",
+      },
+      {
+        id: "OLAjrRgLqIc",
+        title: "Vani: Learn Sanskrit — Official Hindi Promo",
+        language: "Hindi",
+        duration: "0:44",
+        channel: "Clearleaf Apps",
+        caption:
+          "Official Hindi promo introducing Devanagari Sanskrit lessons, character voices, and offline practice.",
+      },
+    ],
     gallery: [
       {
         type: "image",
-        src: "/images/vani/learn-path-1-5.webp",
-        alt: "Vani 1.5.0 release learn path in English and Hindi tracks",
+        src: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1798460966/portfolio/projects/vani/01-learn-path-1-5.webp",
+        alt: "Vani 1.5.0 Material Expressive learn path screen",
       },
       {
         type: "image",
-        src: "/images/vani/lesson-1-5.webp",
-        alt: "Vani 1.5.0 active Sanskrit lesson quiz and dark practice hub",
+        src: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1798460966/portfolio/projects/vani/02-active-lesson-1-5.webp",
+        alt: "Vani 1.5.0 active Sanskrit lesson quiz screen",
       },
       {
         type: "image",
-        src: "/images/vani/customize-1-5.webp",
+        src: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1798460966/portfolio/projects/vani/03-clay-theme-1-5.webp",
+        alt: "Vani 1.5.0 3D Clay light theme learn path",
+      },
+      {
+        type: "image",
+        src: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1798460966/portfolio/projects/vani/04-practice-dark-1-5.webp",
+        alt: "Vani 1.5.0 dark practice and dictionary hub",
+      },
+      {
+        type: "image",
+        src: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1798460968/portfolio/projects/vani/05-quests-badges-1-5.webp",
+        alt: "Vani 1.5.0 daily quests and tiered badges",
+      },
+      {
+        type: "image",
+        src: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1798460968/portfolio/projects/vani/06-leaderboard-1-5.webp",
+        alt: "Vani 1.5.0 weekly and monthly leaderboard in isolated test state",
+      },
+      {
+        type: "image",
+        src: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1798460967/portfolio/projects/vani/07-hindi-course-1-5.webp",
+        alt: "Vani 1.5.0 Hindi-to-Sanskrit dark 3D Clay track",
+      },
+      {
+        type: "image",
+        src: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1798460968/portfolio/projects/vani/08-customize-1-5.webp",
         alt: "Vani 1.5.0 theme customization and IndicF5 voice settings",
       },
       {
         type: "image",
-        src: "/images/vani/next-update-preview.webp",
-        alt: "Vani next update locally tested Shuka welcome and practice preview",
+        src: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1798460969/portfolio/projects/vani/09-theme-selector-1-5.webp",
+        alt: "Vani 1.5.0 onboarding theme and visual style picker",
+      },
+      {
+        type: "image",
+        src: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1798460969/portfolio/projects/vani/10-next-update-preview-1-6.webp",
+        alt: "Vani next update 1.6 locally tested Shuka welcome and practice preview",
+      },
+      {
+        type: "image",
+        src: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1798460969/portfolio/projects/vani/11-character-cast-1-6.webp",
+        alt: "Vani next update 1.6 locally tested character expression cast for Shuka, Ram, Sita, and Acharya",
       },
     ],
     caseStudy: {
@@ -849,7 +941,8 @@ export const selectedProjects: Project[] = [
       "Statically generated Next.js portfolio engineered around repository-verified claims, instanced self-hosted fonts, WCAG accessibility, and automated CI performance budgets.",
     longDescription:
       "This site is built with the same discipline as the products it shows: every claim is checked against a repository, the first screen is measured on a throttled phone, and every pull request runs formatting, types, unit and browser tests, accessibility checks, and Lighthouse budgets.",
-    image: "/images/portfolio/home.webp",
+    image:
+      "https://res.cloudinary.com/dfwgprzxo/image/upload/v1798460975/portfolio/projects/personal-portfolio/home.webp",
     technologies: ["Next.js", "React", "TypeScript", "Playwright", "Vitest", "Lighthouse CI"],
     features: [
       "One typed source for experience, skills, and projects, shared by the site, the résumé PDF, and machine-readable exports",
@@ -866,20 +959,24 @@ export const selectedProjects: Project[] = [
       { value: "61", label: "browser E2E tests" },
     ],
     gallery: [
-      { type: "image", src: "/images/portfolio/home.webp", alt: "Portfolio home page hero" },
       {
         type: "image",
-        src: "/images/portfolio/filmstrip-before.webp",
+        src: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1798460975/portfolio/projects/personal-portfolio/home.webp",
+        alt: "Portfolio home page hero",
+      },
+      {
+        type: "image",
+        src: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1798460972/portfolio/projects/personal-portfolio/filmstrip-before.webp",
         alt: "Filmstrip before: the loading screen covers the hero",
       },
       {
         type: "image",
-        src: "/images/portfolio/filmstrip-after.webp",
+        src: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1798460971/portfolio/projects/personal-portfolio/filmstrip-after.webp",
         alt: "Filmstrip after: the hero paints first",
       },
       {
         type: "image",
-        src: "/images/portfolio/lab-race.webp",
+        src: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1798460973/portfolio/projects/personal-portfolio/lab-race.webp",
         alt: "Lab simulation of two bids and a lost reply",
       },
     ],

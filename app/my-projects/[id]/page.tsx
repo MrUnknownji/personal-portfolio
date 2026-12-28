@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
+import { preconnect } from "react-dom";
 import LazyVideo from "@/components/lumen/LazyVideo";
 import PrefetchLink from "@/components/lumen/PrefetchLink";
 import { SoftLayers, softStyle } from "@/components/lumen/Soft";
+import YouTubePromoTile from "@/components/lumen/YouTubePromoTile";
 import { getProject, selectedProjects } from "@/data/projects";
 import { projectStories } from "@/data/projectStories";
 import { SITE_URL, absolute } from "@/lib/siteUrl";
@@ -33,6 +35,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function CaseStudy({ params }: Props) {
+  preconnect("https://res.cloudinary.com");
   const project = getProject((await params).id);
   if (!project) notFound();
 
@@ -155,7 +158,8 @@ export default async function CaseStudy({ params }: Props) {
               <div className="ld-tblock-wide">
                 <dt className="ld-anno">Evidence</dt>
                 <dd>
-                  Product screens{project.films?.length ? " · Film" : ""}
+                  Product screens
+                  {project.films?.length || project.youtubeVideos?.length ? " · Video" : ""}
                   {project.demoLink ? " · Live demo" : ""}
                   {project.githubLink ? " · Source code" : ""}
                   {!project.githubLink && project.sourceNote
@@ -260,7 +264,6 @@ export default async function CaseStudy({ params }: Props) {
                       src={item.src}
                       alt={item.alt || `${project.title} screen ${position + 1}`}
                       fill
-                      fetchPriority="low"
                       sizes="(max-width: 665px) calc(100vw - 36px), (max-width: 760px) calc(50vw - 38px), (max-width: 950px) calc(100vw - 306px), (max-width: 1310px) calc(50vw - 185px), 345px"
                     />
                     <span className="ld-sr-only">Open full image</span>
@@ -288,6 +291,19 @@ export default async function CaseStudy({ params }: Props) {
             </figure>
           </section>
         ))}
+
+        {project.youtubeVideos && project.youtubeVideos.length > 0 && (
+          <section className="ld-study-block" aria-labelledby="ld-promos">
+            <h2 id="ld-promos" className="ld-study-label">
+              Official promos
+            </h2>
+            <div className="ld-films-case">
+              {project.youtubeVideos.map((video) => (
+                <YouTubePromoTile key={video.id} video={video} />
+              ))}
+            </div>
+          </section>
+        )}
 
         <section className="ld-study-block" aria-labelledby="ld-solution">
           <h2 id="ld-solution" className="ld-study-label">

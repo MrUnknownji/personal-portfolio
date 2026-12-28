@@ -1,59 +1,64 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 
 /**
- * Defers a below-the-fold `<video>` poster fetch until the player approaches the viewport or
- * receives user focus, preventing browsers from requesting the raw poster at Medium priority
- * during initial LCP.
+ * Click-to-play video player for case studies. Renders only a lightweight responsive poster until
+ * the visitor explicitly clicks Play, preventing eager video downloads or autoplay on arrival.
  */
 export default function LazyVideo({
   src,
   poster,
   ariaLabel,
+  ctaLabel = "Play film",
 }: {
   src: string;
   poster?: string;
   ariaLabel: string;
+  ctaLabel?: string;
 }) {
-  const ref = useRef<HTMLVideoElement>(null);
-  const [showPoster, setShowPoster] = useState(false);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [playing, setPlaying] = useState(false);
 
   useEffect(() => {
-    if (!poster || showPoster) return;
-    const el = ref.current;
-    if (!el || typeof IntersectionObserver === "undefined") {
-      setShowPoster(true);
-      return;
+    if (!playing) return;
+    const video = videoRef.current;
+    if (!video) return;
+    video.focus();
+    const playPromise = video.play();
+    if (playPromise && typeof playPromise.catch === "function") {
+      playPromise.catch(() => {
+        // Native controls remain visible if playback is blocked by browser policy.
+      });
     }
-    // Observe the enclosing study block when present: Chromium skips painting/observing
-    // descendants inside a `content-visibility: auto` subtree until the host itself nears view.
-    const target = el.closest(".ld-study-block") ?? el;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry?.isIntersecting) {
-          setShowPoster(true);
-          observer.disconnect();
-        }
-      },
-      { rootMargin: "400px 0px" },
-    );
-    observer.observe(target);
-    return () => observer.disconnect();
-  }, [poster, showPoster]);
+  }, [playing]);
 
   return (
-    <video
-      ref={ref}
-      controls
-      playsInline
-      preload="none"
-      poster={showPoster ? poster : undefined}
-      aria-label={ariaLabel}
-      onFocus={() => setShowPoster(true)}
-      onPointerEnter={() => setShowPoster(true)}
-    >
-      <source src={src} type="video/mp4" />
-    </video>
+    <div className="ld-film-stage">
+      {playing || !poster ? (
+        <video
+          ref={videoRef}
+          tabIndex={0}
+          controls
+          playsInline
+          preload={playing ? "metadata" : "none"}
+          poster={poster}
+          aria-label={ariaLabel}
+        >
+          <source src={src} type="video/mp4" />
+        </video>
+      ) : (
+        <button
+          type="button"
+          className="ld-film-poster-btn"
+          onClick={() => setPlaying(true)}
+          aria-label={`Play ${ariaLabel}`}
+        >
+          <Image src={poster} alt="" fill sizes="(max-width: 760px) calc(100vw - 48px), 860px" />
+          <span className="ld-film-play">{ctaLabel}</span>
+        </button>
+      )}
+    </div>
   );
 }

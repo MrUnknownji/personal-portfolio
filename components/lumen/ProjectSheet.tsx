@@ -11,7 +11,9 @@ export const sheetTimeline = (index: number) => `--ld-sheet-${index}`;
  * Stills chosen for the work sheets. FrameRelay's sheet is about the painted site built for it,
  * so it shows that site rather than a client-style product film.
  */
-const stills: Partial<Record<number, string>> = { 13: "/images/framerelay/hero.webp" };
+const stills: Partial<Record<number, string>> = {
+  13: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1798460974/portfolio/projects/framerelay/hero.webp",
+};
 
 /**
  * A featured project drawn as one sheet of a drawing set: the screen sits in a neutral bezel, the

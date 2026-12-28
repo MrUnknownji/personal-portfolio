@@ -13,10 +13,7 @@ const PAPER = "#eceee7";
 const ACCENT = "#7fe3b4";
 
 export default async function OpenGraphImage() {
-  const portrait = await readFile(
-    join(process.cwd(), "public/images/sandeep-cutout-gray.png"),
-    "base64",
-  );
+  const portrait = await readFile(join(process.cwd(), "app/opengraph-portrait.png"), "base64");
   return new ImageResponse(
     <div
       style={{

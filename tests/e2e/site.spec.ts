@@ -512,15 +512,31 @@ test("offline lazy chunk errors fail gracefully without poisoning retry once bac
   expect(unhandled).toEqual([]);
 });
 
-test("case study defers below-the-fold film poster until scrolled near the player", async ({
+test("case study defers below-the-fold films behind click-to-play lazy CDN posters", async ({
   page,
 }) => {
+  const mp4Requests: string[] = [];
+  page.on("request", (req) => {
+    if (req.url().includes(".mp4")) mp4Requests.push(req.url());
+  });
   await page.goto("/my-projects/13", { waitUntil: "load" });
-  const video = page.locator(".ld-film-figure video");
-  await expect(video).toHaveCount(1);
-  expect(await video.getAttribute("poster")).toBeNull();
-  await video.scrollIntoViewIfNeeded();
-  await expect(video).toHaveAttribute("poster", /\/images\/framerelay\/reel\.webp$/);
+  await expect(page.locator(".ld-film-figure video")).toHaveCount(0);
+  const posters = page.locator(".ld-film-poster-btn img");
+  await expect(posters).toHaveCount(2);
+  await expect(posters.first()).toHaveAttribute("loading", "lazy");
+  expect(mp4Requests).toEqual([]);
+  await posters.first().scrollIntoViewIfNeeded();
+  await expect(posters.first()).toHaveAttribute(
+    "src",
+    /res\.cloudinary\.com\/dfwgprzxo\/image\/upload\/.*portfolio\/projects\/framerelay\/showcase-poster\.webp/,
+  );
+  await expect
+    .poll(
+      () =>
+        posters.first().evaluate((img: HTMLImageElement) => (img.complete ? img.naturalWidth : 0)),
+      { timeout: 10_000 },
+    )
+    .toBeGreaterThan(0);
 });
 
 test("delayed lazy chunks preserve toggle parity for Tweaks and Lab cards", async ({ page }) => {
@@ -752,11 +768,11 @@ test("tablet case study gallery requests w<=960 images instead of overshooting t
     const page = await context.newPage();
     const galleryWidths: number[] = [];
     page.on("response", (res) => {
-      if (!res.url().includes("/_next/image")) return;
-      const u = new URL(res.url());
-      const src = u.searchParams.get("url") || "";
-      if (src.includes("/images/framerelay/") && !src.includes("reel.webp")) {
-        galleryWidths.push(Number(u.searchParams.get("w")));
+      const url = res.url();
+      if (url.includes("res.cloudinary.com/") && url.includes("portfolio/projects/framerelay/")) {
+        if (url.includes("reel.webp") || url.includes("showcase-poster.webp")) return;
+        const match = url.match(/w_(\d+)/);
+        if (match) galleryWidths.push(Number(match[1]));
       }
     });
     await page.goto("/my-projects/13", { waitUntil: "networkidle" });
@@ -809,12 +825,18 @@ test("homepage featured order, CruxLog card, Vani case study, and AudioVibes rem
   const removedRoute = await page.goto("/my-projects/1");
   expect(removedRoute?.status()).toBe(404);
 
-  // Vani detailed case study loads cleanly, distinguishes 1.5.0 vs next update, and passes Axe.
+  // Vani detailed case study loads cleanly, shows >=8 real screenshots, both official Clearleaf
+  // YouTube promos (lazy click-to-load, no eager iframes), distinguishes 1.5.0 vs 1.6, and passes Axe.
   await page.goto("/my-projects/14", { waitUntil: "networkidle" });
   await expect(page.getByRole("heading", { level: 1, name: "Vani" })).toBeVisible();
   await expect(page.locator("#ld-main")).toContainText("1.5.0");
   await expect(page.locator("#ld-main")).toContainText("under Google Play review");
-  await expect(page.locator("#ld-main")).toContainText("Next update (locally tested)");
+  await expect(page.locator("#ld-main")).toContainText(/Next update 1\.6 \(locally tested\)/);
+  const vaniShotCount = await page.locator(".ld-shot-frame img").count();
+  expect(vaniShotCount).toBeGreaterThanOrEqual(8);
+  await expect(page.locator("iframe")).toHaveCount(0);
+  await expect(page.locator('a[href="https://www.youtube.com/watch?v=ZLSmRtYZvCY"]')).toBeVisible();
+  await expect(page.locator('a[href="https://www.youtube.com/watch?v=OLAjrRgLqIc"]')).toBeVisible();
   await expect
     .poll(() =>
       page
@@ -824,4 +846,34 @@ test("homepage featured order, CruxLog card, Vani case study, and AudioVibes rem
     .toBeGreaterThan(0);
   const vaniAxe = await new AxeBuilder({ page }).analyze();
   expect(vaniAxe.violations).toEqual([]);
+
+  // Click-to-load YouTube promo embeds youtube-nocookie.com only on interaction.
+  await page.getByRole("button", { name: /Play English video/i }).click();
+  await expect(page.locator('iframe[src*="youtube-nocookie.com/embed/ZLSmRtYZvCY"]')).toBeVisible();
+
+  // FrameRelay case study defers video download until Play is clicked, then mounts playable CDN MP4.
+  const eagerVideos: string[] = [];
+  const onReq = (req: { url: () => string }) => {
+    if (req.url().includes(".mp4")) eagerVideos.push(req.url());
+  };
+  page.on("request", onReq);
+  await page.goto("/my-projects/13", { waitUntil: "networkidle" });
+  expect(eagerVideos).toEqual([]);
+  await expect(page.locator("video")).toHaveCount(0);
+  page.off("request", onReq);
+
+  const playShowcase = page
+    .getByRole("button", { name: /Play Website & services showcase/i })
+    .first();
+  await playShowcase.scrollIntoViewIfNeeded();
+  await playShowcase.click();
+  const videoEl = page.locator("video").first();
+  await expect(videoEl).toBeVisible();
+  await expect(videoEl.locator("source")).toHaveAttribute(
+    "src",
+    /res\.cloudinary\.com\/dfwgprzxo\/video\/upload\/.*portfolio\/projects\/framerelay\/showcase\.mp4/,
+  );
+  await expect
+    .poll(() => videoEl.evaluate((v: HTMLVideoElement) => v.readyState), { timeout: 15_000 })
+    .toBeGreaterThanOrEqual(1);
 });

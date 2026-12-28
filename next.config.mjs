@@ -71,24 +71,10 @@ const nextConfig = {
     ];
   },
   images: {
-    formats: ["image/avif", "image/webp"],
+    loader: "custom",
+    loaderFile: "./lib/imageLoader.ts",
     deviceSizes: [640, 750, 828, 960, 1080, 1200, 1440, 1920],
     imageSizes: [384],
-    minimumCacheTTL: 60 * 60 * 24 * 7,
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "res.cloudinary.com",
-        port: "",
-        pathname: "/dfwgprzxo/**",
-      },
-      {
-        protocol: "https",
-        hostname: "i.ytimg.com",
-        port: "",
-        pathname: "/vi/**",
-      },
-    ],
   },
 };
 

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { preconnect } from "react-dom";
 import ProjectIndex from "@/components/lumen/ProjectIndex";
 import { selectedProjects, toProjectSummary } from "@/data/projects";
 
@@ -13,6 +14,7 @@ export const metadata: Metadata = {
 const projects = selectedProjects.map(toProjectSummary);
 
 export default function Projects() {
+  preconnect("https://res.cloudinary.com");
   return (
     <div className="ld-wrap ld-page">
       <header className="ld-page-head">

@@ -1,4 +1,4 @@
-import { preload } from "react-dom";
+import { prefetchDNS, preload } from "react-dom";
 import BuildMap from "@/components/lumen/BuildMap";
 import ContactForm from "@/components/lumen/ContactForm";
 import CopyEmail from "@/components/lumen/CopyEmail";
@@ -11,6 +11,7 @@ import PrefetchLink from "@/components/lumen/PrefetchLink";
 import ProjectSheet, { sheetTimeline } from "@/components/lumen/ProjectSheet";
 import ReplySlip from "@/components/lumen/ReplySlip";
 import { SoftLayers, softStyle } from "@/components/lumen/Soft";
+import WorkRail from "@/components/lumen/WorkRail";
 import { profileRoles } from "@/data/sections";
 import { PROFILE } from "@/data/profile";
 import { selectedProjects } from "@/data/projects";
@@ -28,6 +29,7 @@ const featured = selectedProjects
       longDescription: _long,
       features: _features,
       films: _films,
+      youtubeVideos: _youtubeVideos,
       ...rest
     } = project;
     return rest;
@@ -93,6 +95,7 @@ const profilePage = {
 };
 
 export default function Home() {
+  prefetchDNS("https://res.cloudinary.com");
   // The portrait is above the fold on desktop and tablet. On narrow phones the career summary
   // comes first, so don't compete with text and font requests for a portrait farther down the page.
   preload(PORTRAIT.avifSrc, {
@@ -253,39 +256,10 @@ export default function Home() {
               } as React.CSSProperties
             }
           >
-            <nav className="ld-work-rail" aria-label="Featured projects">
-              <span className="ld-anno">Featured · {pad(featured.length)}</span>
-              <ol>
-                {featured.map((project, index) => (
-                  <li
-                    key={project.id}
-                    className={index === featured.length - 1 ? "ld-rail-last" : undefined}
-                    style={
-                      {
-                        animationTimeline:
-                          index === featured.length - 1
-                            ? sheetTimeline(index)
-                            : `${sheetTimeline(index)}, ${sheetTimeline(index + 1)}`,
-                      } as React.CSSProperties
-                    }
-                  >
-                    <a href={`#ld-sheet-${project.id}`}>
-                      <span className="ld-rail-num">{pad(index + 1)}</span>
-                      <span className="ld-rail-name">{project.title}</span>
-                      <span className="ld-anno">{project.category}</span>
-                    </a>
-                  </li>
-                ))}
-              </ol>
-              <a className="ld-rail-extra" href="#ld-cruxlog">
-                <span className="ld-rail-num">05</span>
-                <span className="ld-rail-name">CruxLog</span>
-                <span className="ld-anno">YouTube &amp; IG</span>
-              </a>
-              <PrefetchLink className="ld-link-strong" href="/my-projects">
-                All {selectedProjects.length} projects <span aria-hidden="true">→</span>
-              </PrefetchLink>
-            </nav>
+            <WorkRail
+              projects={featured.map(({ id, title, category }) => ({ id, title, category }))}
+              totalCount={selectedProjects.length}
+            />
             <div className="ld-sheets">
               {featured.map((project, index) => (
                 <ProjectSheet
