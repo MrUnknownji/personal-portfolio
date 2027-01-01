@@ -57,8 +57,7 @@ export default function CredentialShelf() {
               <span className="ld-cred-body">
                 <strong className="ld-cred-title">{credential.title}</strong>
                 <span className="ld-cred-meta">
-                  {credential.issuer}
-                  {credential.expires ? ` · Expires ${credential.expires}` : ""}
+                  {credential.issuer} · Issued {credential.issued}
                 </span>
               </span>
               <span className="ld-cred-arrow" aria-hidden="true">

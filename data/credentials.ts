@@ -11,7 +11,9 @@ export interface Credential {
   platform: CredentialPlatform;
   /** Concise personal description shown in tooltips (intentionally omits dates). */
   summary: string;
-  /** Optional expiry shown only in the full credentials collection, never in hero tooltips. */
+  /** Verified issue/earned date shown on credential cards (never in hero tooltips). */
+  issued: string;
+  /** Internal expiry date retained for maintenance and truthful verification; not shown on visible cards or hero tooltips. */
   expires?: string;
   verifyUrl: string;
   image: string;
@@ -46,6 +48,7 @@ export const CREDENTIALS: readonly Credential[] = [
     issuer: "OpenAI Partner Network",
     platform: "Accredible",
     summary: "Qualifying and scoping Codex evaluations for software-delivery workflows.",
+    issued: "14 Dec 2026",
     expires: "14 Dec 2027",
     verifyUrl: "https://www.credential.net/fdb68928-bff3-4be7-96f2-5370d5db6144",
     image:
@@ -60,6 +63,7 @@ export const CREDENTIALS: readonly Credential[] = [
     issuer: "OpenAI Partner Network",
     platform: "Accredible",
     summary: "Deploying, governing, and integrating Codex across development workflows.",
+    issued: "17 Dec 2026",
     expires: "17 Dec 2027",
     verifyUrl: "https://www.credential.net/5b0a3a75-32b0-4be5-b039-6809585dbeab",
     image:
@@ -74,6 +78,7 @@ export const CREDENTIALS: readonly Credential[] = [
     issuer: "NVIDIA",
     platform: "Accredible",
     summary: "Translating technical needs into qualified AI workloads and solution guidance.",
+    issued: "28 Dec 2026",
     expires: "28 Dec 2028",
     verifyUrl: "https://www.credential.net/4d20c6ca-0c71-407b-89f1-71ccf8565063",
     image:
@@ -88,6 +93,7 @@ export const CREDENTIALS: readonly Credential[] = [
     issuer: "Google Cloud",
     platform: "Credly",
     summary: "Designing, building, and evaluating Gemini agents with Agent Development Kit.",
+    issued: "21 Aug 2026",
     expires: "21 Feb 2027",
     verifyUrl: "https://www.credly.com/badges/a4abedc1-e6e0-428b-b77b-d0d69834523f/public_url",
     image:
@@ -102,6 +108,7 @@ export const CREDENTIALS: readonly Credential[] = [
     issuer: "Google Cloud",
     platform: "Credly",
     summary: "Deploying and governing Gemini with Workspace data sources and Model Armor.",
+    issued: "8 Oct 2026",
     expires: "8 Apr 2027",
     verifyUrl: "https://www.credly.com/badges/244846e6-8f8e-4529-9a4c-ddc2e77e3252/public_url",
     image:
@@ -116,6 +123,7 @@ export const CREDENTIALS: readonly Credential[] = [
     issuer: "OpenAI Partner Network",
     platform: "Accredible",
     summary: "Hands-on completion of the OpenAI Codex Hackathon build challenge.",
+    issued: "14 Dec 2026",
     expires: "14 Dec 2027",
     verifyUrl: "https://www.credential.net/c706f052-8150-4ab7-a551-9a58c3d9e225",
     image:
@@ -129,6 +137,7 @@ export const CREDENTIALS: readonly Credential[] = [
     issuer: "Google Cloud",
     platform: "Credly",
     summary: "Extending Gemini with custom task-specific agents and tool connections.",
+    issued: "8 Oct 2026",
     verifyUrl: "https://www.credly.com/badges/4af5abbf-d386-4355-88a9-c0f5f2109af3/public_url",
     image:
       "https://res.cloudinary.com/dfwgprzxo/image/upload/v1798794590/portfolio/credentials/add-agents-to-gemini.webp",
@@ -141,6 +150,7 @@ export const CREDENTIALS: readonly Credential[] = [
     issuer: "Google Cloud",
     platform: "Credly",
     summary: "Integrating Workspace data sources into Gemini with Model Armor guardrails.",
+    issued: "7 Oct 2026",
     verifyUrl: "https://www.credly.com/badges/7c6a2150-7369-4fd2-94c0-e1e3bc2b88ae/public_url",
     image:
       "https://res.cloudinary.com/dfwgprzxo/image/upload/v1798794591/portfolio/credentials/deploy-gemini-workspace-model-armor.webp",
@@ -153,6 +163,7 @@ export const CREDENTIALS: readonly Credential[] = [
     issuer: "Google Cloud",
     platform: "Credly",
     summary: "Configuring access controls, permissions, and governance for Gemini agents.",
+    issued: "7 Oct 2026",
     verifyUrl: "https://www.credly.com/badges/2fa02ca1-c5e7-4410-8cc4-b1707be0340c/public_url",
     image:
       "https://res.cloudinary.com/dfwgprzxo/image/upload/v1798794593/portfolio/credentials/govern-agent-access-gemini.webp",
@@ -165,6 +176,7 @@ export const CREDENTIALS: readonly Credential[] = [
     issuer: "Google Cloud",
     platform: "Credly",
     summary: "Running systematic evaluations to measure and improve ADK agent quality.",
+    issued: "21 Aug 2026",
     verifyUrl: "https://www.credly.com/badges/d8004954-a1eb-4879-a21b-f5063c6ac276/public_url",
     image:
       "https://res.cloudinary.com/dfwgprzxo/image/upload/v1798794594/portfolio/credentials/evaluate-improve-adk-agents.webp",
@@ -177,6 +189,7 @@ export const CREDENTIALS: readonly Credential[] = [
     issuer: "Google Cloud",
     platform: "Credly",
     summary: "Using agentic workflows in Antigravity to plan, build, and verify software.",
+    issued: "19 Aug 2026",
     verifyUrl: "https://www.credly.com/badges/244e5319-b497-4f4f-a7a9-54ab350097a9/public_url",
     image:
       "https://res.cloudinary.com/dfwgprzxo/image/upload/v1798794596/portfolio/credentials/accelerate-development-antigravity.webp",
@@ -189,6 +202,7 @@ export const CREDENTIALS: readonly Credential[] = [
     issuer: "Google Cloud",
     platform: "Credly",
     summary: "Packaging and deploying agents built with Google's Agent Development Kit.",
+    issued: "19 Aug 2026",
     verifyUrl: "https://www.credly.com/badges/61aebe9c-12ba-4a4e-a944-c7b99c554c60/public_url",
     image:
       "https://res.cloudinary.com/dfwgprzxo/image/upload/v1798794598/portfolio/credentials/deploy-agent-adk.webp",

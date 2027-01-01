@@ -1154,10 +1154,16 @@ test("hero floating credential pins and 12-badge collection work across desktop,
   const cards = shelf.locator(".ld-cred-card");
   await expect(cards).toHaveCount(12);
   await expect(shelf).not.toContainText(/Microsoft/i);
+  await expect(shelf).not.toContainText(/Expires/i);
+  await expect(shelf).toContainText("OpenAI Partner Network · Issued 14 Dec 2026");
   await expect(shelf).toContainText("Certified Partner Specialist: Gemini Agent Development");
-  await expect(shelf).toContainText("Expires 21 Feb 2027");
+  await expect(shelf).toContainText("Google Cloud · Issued 21 Aug 2026");
   await expect(shelf).toContainText("Certified Partner Specialist: Gemini Deployment");
-  await expect(shelf).toContainText("Expires 8 Apr 2027");
+  await expect(shelf).toContainText("Google Cloud · Issued 8 Oct 2026");
+  await expect(shelf).toContainText("Google Cloud · Issued 19 Aug 2026");
+  for (let i = 0; i < 12; i++) {
+    await expect(cards.nth(i)).toContainText(/Issued \d{1,2} [A-Z][a-z]{2} 202\d/);
+  }
   await expect(shelf.getByRole("link", { name: /Credly profile/ })).toHaveAttribute(
     "href",
     "https://www.credly.com/users/sandeep-kumar.05d1c5f9",

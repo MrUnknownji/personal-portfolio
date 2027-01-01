@@ -129,8 +129,7 @@ export default function Quick() {
                 </a>
               </h3>
               <p className="ld-anno">
-                {credential.issuer}
-                {credential.expires ? ` · Expires ${credential.expires}` : ""}
+                {credential.issuer} · Issued {credential.issued}
               </p>
             </li>
           ))}

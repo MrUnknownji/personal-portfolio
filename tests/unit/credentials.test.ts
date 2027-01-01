@@ -45,8 +45,26 @@ describe("verifiable credentials, hero pins, and synchronized V4 résumé", () =
     expect(serialized).not.toMatch(/microsoft/i);
   });
 
-  it("features the exact verified expiry dates on key specialist and practitioner credentials", () => {
+  it("records verified issue dates for all 12 credentials, retains expiry internally, and displays Issued dates on cards", () => {
     const byId = Object.fromEntries(CREDENTIALS.map((item) => [item.id, item]));
+    for (const item of CREDENTIALS) {
+      expect(item.issued, `${item.id} issued`).toMatch(/^\d{1,2} [A-Z][a-z]{2} 202\d$/);
+    }
+
+    expect(byId["codex-solutions-practitioner"]?.issued).toBe("14 Dec 2026");
+    expect(byId["codex-deployment-practitioner"]?.issued).toBe("17 Dec 2026");
+    expect(byId["nvidia-ai-advisor-ignite"]?.issued).toBe("28 Dec 2026");
+    expect(byId["gemini-agent-development"]?.issued).toBe("21 Aug 2026");
+    expect(byId["gemini-deployment"]?.issued).toBe("8 Oct 2026");
+    expect(byId["openai-codex-hackathon"]?.issued).toBe("14 Dec 2026");
+    expect(byId["add-agents-to-gemini"]?.issued).toBe("8 Oct 2026");
+    expect(byId["deploy-gemini-workspace-model-armor"]?.issued).toBe("7 Oct 2026");
+    expect(byId["govern-agent-access-gemini"]?.issued).toBe("7 Oct 2026");
+    expect(byId["evaluate-improve-adk-agents"]?.issued).toBe("21 Aug 2026");
+    expect(byId["accelerate-development-antigravity"]?.issued).toBe("19 Aug 2026");
+    expect(byId["deploy-agent-adk"]?.issued).toBe("19 Aug 2026");
+
+    // Expiry dates remain retained internally for maintenance and truthful verification.
     expect(byId["gemini-agent-development"]?.expires).toBe("21 Feb 2027");
     expect(byId["gemini-deployment"]?.expires).toBe("8 Apr 2027");
     expect(byId["codex-solutions-practitioner"]?.verifyUrl).toBe(
@@ -69,6 +87,16 @@ describe("verifiable credentials, hero pins, and synchronized V4 résumé", () =
     expect(CREDENTIAL_PROFILES.accredible.href).toBe(
       "https://www.credential.net/profile/sandeepkumar860467/wallet",
     );
+
+    // Visible credential cards display Issued dates and never render expiry text; hero tooltips remain date-free.
+    const shelf = readFileSync(join(process.cwd(), "components/lumen/CredentialShelf.tsx"), "utf8");
+    expect(shelf).toContain("Issued {credential.issued}");
+    expect(shelf).not.toContain("Expires");
+    expect(shelf).not.toContain("credential.expires");
+
+    const pins = readFileSync(join(process.cwd(), "components/lumen/PortraitPins.tsx"), "utf8");
+    expect(pins).not.toContain(".issued");
+    expect(pins).not.toContain(".expires");
   });
 
   it("pins 5 unique hero badges with Cloudinary artwork and date-free tooltip descriptions", () => {
