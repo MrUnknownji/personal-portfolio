@@ -21,8 +21,6 @@ export interface Credential {
   height: number;
   /** Featured placement around the hero portrait. */
   pinSlot?: CredentialPinSlot;
-  /** Artwork surface luminance for theme-aware hero pin edge/backplate contrast. */
-  badgeTone?: "light" | "dark";
 }
 
 export const CREDENTIAL_PROFILES = {
@@ -58,7 +56,6 @@ export const CREDENTIALS: readonly Credential[] = [
     width: 200,
     height: 200,
     pinSlot: "top-left",
-    badgeTone: "light",
   },
   {
     id: "codex-deployment-practitioner",
@@ -74,7 +71,6 @@ export const CREDENTIALS: readonly Credential[] = [
     width: 200,
     height: 200,
     pinSlot: "mid-left",
-    badgeTone: "light",
   },
   {
     id: "nvidia-ai-advisor-ignite",
@@ -90,7 +86,6 @@ export const CREDENTIALS: readonly Credential[] = [
     width: 184,
     height: 190,
     pinSlot: "top-right",
-    badgeTone: "light",
   },
   {
     id: "gemini-agent-development",
@@ -106,7 +101,6 @@ export const CREDENTIALS: readonly Credential[] = [
     width: 256,
     height: 256,
     pinSlot: "bottom-left",
-    badgeTone: "dark",
   },
   {
     id: "gemini-deployment",
@@ -122,7 +116,6 @@ export const CREDENTIALS: readonly Credential[] = [
     width: 256,
     height: 256,
     pinSlot: "mid-right",
-    badgeTone: "dark",
   },
   {
     id: "openai-codex-hackathon",

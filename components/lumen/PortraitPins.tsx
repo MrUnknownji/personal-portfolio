@@ -59,7 +59,11 @@ export default function PortraitPins() {
         setPinnedId(null);
         setHoverId(null);
         const btn = buttonRefs.current[current];
-        if (btn && document.activeElement !== btn) {
+        if (
+          btn &&
+          document.activeElement !== btn &&
+          rootRef.current?.contains(document.activeElement)
+        ) {
           suppressNextFocusRef.current = true;
           btn.focus();
         }
@@ -100,7 +104,6 @@ export default function PortraitPins() {
             key={badge.id}
             className="ld-pin-wrap"
             data-slot={badge.pinSlot}
-            data-tone={badge.badgeTone ?? "light"}
             data-open={isOpen || undefined}
             onPointerEnter={(event) => {
               if (event.pointerType === "mouse") {
@@ -166,13 +169,12 @@ export default function PortraitPins() {
         );
       })}
 
-      <a
-        className="ld-pin-more"
-        href="#credentials"
-        aria-label={`View all ${CREDENTIALS.length} verifiable credentials`}
-        onPointerEnter={cancelClose}
-      >
+      <a className="ld-pin-more" href="#credentials" onPointerEnter={cancelClose}>
         +{REMAINING_CREDENTIAL_COUNT}
+        <span className="ld-sr-only">
+          {" "}
+          more verifiable credentials ({CREDENTIALS.length} total)
+        </span>
       </a>
 
       {/* Compact dock tooltip shown on narrow mobile viewports so tooltips never clip off-screen. */}

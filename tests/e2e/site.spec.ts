@@ -359,7 +359,7 @@ test("portrait defers on narrow phones and preloads crisp AVIF on tablet and des
   if (!isMobile) await page.setViewportSize({ width: 768, height: 1024 });
   await page.goto("/");
 
-  const portrait = page.locator(".ld-portrait img");
+  const portrait = page.locator(".ld-portrait picture img");
   await expect(portrait).toHaveAttribute("loading", "lazy");
   await expect(portrait).toHaveAttribute("fetchpriority", "low");
 
@@ -772,7 +772,12 @@ test("tablet case study gallery requests w<=960 images instead of overshooting t
     page.on("response", (res) => {
       const url = res.url();
       if (url.includes("res.cloudinary.com/") && url.includes("portfolio/projects/framerelay/")) {
-        if (url.includes("reel.webp") || url.includes("showcase-poster.webp")) return;
+        if (
+          url.includes("reel.webp") ||
+          url.includes("showcase-poster.webp") ||
+          url.includes("home-featured.webp")
+        )
+          return;
         const match = url.match(/w_(\d+)/);
         if (match) galleryWidths.push(Number(match[1]));
       }
@@ -1054,8 +1059,17 @@ test("hero floating credential pins and 12-badge collection work across desktop,
   const pinButtons = portrait.locator(".ld-pin-btn");
   await expect(pinButtons).toHaveCount(5);
   const morePill = portrait.locator(".ld-pin-more");
-  await expect(morePill).toHaveText("+7");
+  await expect(morePill).toContainText("+7");
   await expect(morePill).toHaveAttribute("href", "#credentials");
+
+  // Badges float transparently with no bulky visible backplate or border.
+  const pinStyle = await pinButtons.first().evaluate((el) => {
+    const s = getComputedStyle(el);
+    return { bg: s.backgroundColor, border: s.borderTopWidth, filter: s.filter };
+  });
+  expect(pinStyle.bg).toBe("rgba(0, 0, 0, 0)");
+  expect(pinStyle.border).toBe("0px");
+  expect(pinStyle.filter).toContain("drop-shadow");
 
   // Scroll portrait into view so lazy badge artwork decodes cleanly on mobile too.
   await portrait.scrollIntoViewIfNeeded();
@@ -1131,26 +1145,29 @@ test("hero floating credential pins and 12-badge collection work across desktop,
   await page.keyboard.press("Escape");
   await expect(nvidiaTip).toBeHidden();
 
-  // Dark theme & reduced-motion support (including theme-aware contrasting backplates on dark Gemini pins).
+  // Dark theme & reduced-motion support: scale(2) applies immediately with zero transition.
   await page.emulateMedia({ reducedMotion: "reduce" });
-  const animationName = await portrait
-    .locator(".ld-pin-wrap")
-    .first()
-    .evaluate((el) => getComputedStyle(el).animationName);
-  expect(animationName).toBe("none");
-
   await page.evaluate(() => document.documentElement.setAttribute("data-ld-theme", "dark"));
-  const darkGeminiBg = await portrait
-    .locator('[data-slot="mid-right"] .ld-pin-btn')
-    .evaluate((el) => getComputedStyle(el).backgroundColor);
-  const darkPaperBg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  expect(darkGeminiBg).not.toBe(darkPaperBg);
-  expect(darkGeminiBg).not.toBe("rgba(0, 0, 0, 0)");
 
   await deploymentBtn.click();
   await expect(visibleTip).toBeVisible();
-  const reducedTransform = await deploymentBtn.evaluate((el) => getComputedStyle(el).transform);
-  expect(reducedTransform).toBe("none");
+  const activeState = await deploymentBtn.evaluate((el) => {
+    const s = getComputedStyle(el);
+    const rect = el.getBoundingClientRect();
+    return {
+      transform: s.transform,
+      transitionDuration: s.transitionDuration,
+      left: rect.left,
+      right: rect.right,
+      vw: window.innerWidth,
+      zIndex: getComputedStyle(el.closest(".ld-pin-wrap")!).zIndex,
+    };
+  });
+  expect(activeState.transform).toBe("matrix(2, 0, 0, 2, 0, 0)");
+  expect(activeState.transitionDuration).toBe("0s");
+  expect(Number(activeState.zIndex)).toBeGreaterThanOrEqual(30);
+  expect(activeState.left).toBeGreaterThanOrEqual(0);
+  expect(activeState.right).toBeLessThanOrEqual(activeState.vw + 1);
   const darkResults = await new AxeBuilder({ page }).include(".ld-hero").analyze();
   expect(darkResults.violations.map((v) => v.id)).toEqual([]);
   await page.keyboard.press("Escape");

@@ -145,13 +145,6 @@
     --ld-shadow: #2b2f2030;
     --ld-ambient: #2b2f2026;
     --ld-ambient-near: #2b2f201c;
-    --ld-pin-plate: #f7f8f3;
-    --ld-pin-plate-dark: #f7f8f3;
-    --ld-pin-edge: #22251f29;
-    --ld-pin-edge-dark: #22251f24;
-    --ld-pin-highlight: #ffffffcc;
-    --ld-pin-shadow: #22251f24;
-    --ld-pin-shadow-near: #22251f18;
     --ld-rim-light: #ffffffb8;
     --ld-rim-dark: #22251f24;
     --ld-sheen: #fffdf2a6;
@@ -477,13 +470,6 @@
       --ld-shadow: #00000073;
       --ld-ambient: #0000004d;
       --ld-ambient-near: #00000038;
-      --ld-pin-plate: #2b2f28;
-      --ld-pin-plate-dark: #3d4339;
-      --ld-pin-edge: #e8eadf2e;
-      --ld-pin-edge-dark: #e8eadf54;
-      --ld-pin-highlight: #ffffff1f;
-      --ld-pin-shadow: #00000080;
-      --ld-pin-shadow-near: #00000059;
       --ld-rim-light: #ffffff1c;
       --ld-rim-dark: #00000066;
       --ld-sheen: #ffffff12;
@@ -507,13 +493,6 @@
     --ld-shadow: #00000073;
     --ld-ambient: #0000004d;
     --ld-ambient-near: #00000038;
-    --ld-pin-plate: #2b2f28;
-    --ld-pin-plate-dark: #3d4339;
-    --ld-pin-edge: #e8eadf2e;
-    --ld-pin-edge-dark: #e8eadf54;
-    --ld-pin-highlight: #ffffff1f;
-    --ld-pin-shadow: #00000080;
-    --ld-pin-shadow-near: #00000059;
     --ld-rim-light: #ffffff1c;
     --ld-rim-dark: #00000066;
     --ld-sheen: #ffffff12;
@@ -1419,78 +1398,53 @@
     left: 4%;
     top: 5%;
     --pin-rot: -6deg;
-    --pin-delay: 0s;
-    --pin-origin: 35% 50%;
+    --pin-origin: 82% 12%;
+    --tip-gap: 74px;
   }
   .ld-pin-wrap[data-slot="mid-left"] {
     left: 0%;
     top: 29%;
     --pin-rot: -5deg;
-    --pin-delay: -1.4s;
-    --pin-origin: 20% 50%;
+    --pin-origin: 84% 44%;
+    --tip-gap: 50px;
   }
   .ld-pin-wrap[data-slot="bottom-left"] {
     left: 1%;
     top: 68%;
     --pin-rot: -2deg;
-    --pin-delay: -2.8s;
-    --pin-origin: 25% 55%;
+    --pin-origin: 82% 84%;
+    --tip-gap: 70px;
   }
   .ld-pin-wrap[data-slot="top-right"] {
     right: 2%;
     top: 7%;
     --pin-rot: 4deg;
-    --pin-delay: -0.7s;
-    --pin-origin: 75% 50%;
+    --pin-origin: 78% 12%;
+    --tip-gap: 74px;
   }
   .ld-pin-wrap[data-slot="mid-right"] {
     right: 0%;
     top: 47%;
     --pin-rot: 3deg;
-    --pin-delay: -2.1s;
-    --pin-origin: 80% 50%;
-  }
-  @keyframes ld-pin-float {
-    0%,
-    100% {
-      translate: 0 0;
-    }
-    50% {
-      translate: 0 -4px;
-    }
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    :root:not([data-ldt-motion="off"]) .ld-pin-wrap {
-      animation: ld-pin-float 6.2s ease-in-out var(--pin-delay, 0s) infinite;
-    }
-    :root:not([data-ldt-motion="off"]) .ld-pin-wrap:is(:hover, :focus-within, [data-open="true"]) {
-      animation-play-state: paused;
-    }
+    --pin-origin: 78% 44%;
+    --tip-gap: 50px;
   }
   .ld-pin-btn {
     display: grid;
     place-items: center;
-    width: clamp(58px, 17.5cqw, 76px);
-    height: clamp(58px, 17.5cqw, 76px);
-    padding: 4px;
-    border: 1px solid var(--ld-pin-edge);
-    border-radius: 15px;
-    background: var(--ld-pin-plate);
+    width: clamp(54px, 16.5cqw, 72px);
+    height: clamp(54px, 16.5cqw, 72px);
+    padding: 0;
+    border: 0;
+    border-radius: 14px;
+    background: transparent;
     rotate: var(--pin-rot, 0deg);
     transform-origin: var(--pin-origin, center);
-    box-shadow:
-      0 6px 16px var(--ld-pin-shadow),
-      0 1px 2px var(--ld-pin-shadow-near),
-      inset 0 1px 0 var(--ld-pin-highlight);
+    filter: drop-shadow(0 6px 14px var(--ld-shadow));
     transition:
       transform 240ms var(--ld-ease-settle),
       rotate 240ms var(--ld-ease-settle),
-      border-color 180ms ease,
-      box-shadow 220ms ease;
-  }
-  .ld-pin-wrap[data-tone="dark"] .ld-pin-btn {
-    border-color: var(--ld-pin-edge-dark);
-    background: var(--ld-pin-plate-dark);
+      filter 220ms ease;
   }
   .ld-pin-btn img {
     width: 100%;
@@ -1501,49 +1455,24 @@
   .ld-pin-btn:is(:hover, :focus-visible),
   .ld-pin-wrap[data-open="true"] .ld-pin-btn {
     rotate: 0deg;
-    transform: translateY(-3px) scale(1.26);
-    border-color: var(--ld-line-strong);
-    box-shadow:
-      0 14px 30px var(--ld-pin-shadow),
-      0 2px 6px var(--ld-pin-shadow-near),
-      inset 0 1px 0 var(--ld-pin-highlight);
-  }
-  .ld-pin-wrap[data-tone="dark"] .ld-pin-btn:is(:hover, :focus-visible),
-  .ld-pin-wrap[data-tone="dark"][data-open="true"] .ld-pin-btn {
-    border-color: var(--ld-pin-edge-dark);
+    transform: scale(2);
+    filter: drop-shadow(0 12px 24px var(--ld-shadow));
   }
   .ld-pin-btn:focus-visible {
     outline: 2px solid var(--ld-signal-ink);
-    outline-offset: 3px;
-    border-color: var(--ld-signal-ink);
+    outline-offset: 4px;
   }
   @media (prefers-reduced-motion: reduce) {
     .ld-pin-btn {
-      transition:
-        border-color 140ms ease,
-        box-shadow 140ms ease;
-    }
-    .ld-pin-btn:is(:hover, :focus-visible),
-    .ld-pin-wrap[data-open="true"] .ld-pin-btn {
-      transform: none;
-      rotate: 0deg;
-      border-color: var(--ld-signal-ink);
+      transition: none;
     }
   }
   :root[data-ldt-motion="off"] .ld-pin-btn {
-    transition:
-      border-color 140ms ease,
-      box-shadow 140ms ease;
-  }
-  :root[data-ldt-motion="off"] .ld-pin-btn:is(:hover, :focus-visible),
-  :root[data-ldt-motion="off"] .ld-pin-wrap[data-open="true"] .ld-pin-btn {
-    transform: none;
-    rotate: 0deg;
-    border-color: var(--ld-signal-ink);
+    transition: none;
   }
   .ld-pin-tip {
     position: absolute;
-    top: calc(100% + 18px);
+    top: calc(100% + var(--tip-gap, 56px));
     left: 0;
     width: 236px;
     padding: 11px 13px;
@@ -1555,14 +1484,14 @@
     text-align: left;
     z-index: 35;
   }
-  /* Seamless pointer bridge so moving from an enlarged pin into its tooltip never flickers shut. */
+  /* Seamless pointer bridge so moving from a 2x enlarged pin into its tooltip never flickers shut. */
   .ld-pin-tip::after {
     content: "";
     position: absolute;
     left: 0;
     right: 0;
-    top: -20px;
-    height: 20px;
+    top: calc(-1 * var(--tip-gap, 56px) - 4px);
+    height: calc(var(--tip-gap, 56px) + 6px);
   }
   .ld-pin-tip::before {
     content: "";
@@ -1588,11 +1517,11 @@
   }
   .ld-pin-wrap[data-slot="bottom-left"] .ld-pin-tip {
     top: auto;
-    bottom: calc(100% + 18px);
+    bottom: calc(100% + var(--tip-gap, 70px));
   }
   .ld-pin-wrap[data-slot="bottom-left"] .ld-pin-tip::after {
     top: auto;
-    bottom: -20px;
+    bottom: calc(-1 * var(--tip-gap, 70px) - 4px);
   }
   .ld-pin-wrap[data-slot="bottom-left"] .ld-pin-tip::before {
     top: auto;
@@ -1727,31 +1656,30 @@
       gap: 10px;
       width: 100%;
     }
-    .ld-pin-wrap {
-      position: static;
-      animation: none !important;
+    .ld-pin-wrap,
+    .ld-pin-wrap[data-slot] {
+      position: relative;
+      inset: auto;
+      --pin-origin: 50% 95%;
+    }
+    .ld-pin-wrap[data-slot="top-left"] {
+      --pin-origin: 10% 95%;
+    }
+    .ld-pin-wrap[data-slot="mid-right"] {
+      --pin-origin: 90% 95%;
     }
     .ld-pin-btn {
-      width: 52px;
-      height: 52px;
-      padding: 3px;
-      border-radius: 13px;
+      width: 48px;
+      height: 48px;
+      padding: 0;
+      border: 0;
+      border-radius: 12px;
       rotate: 0deg;
-      transform-origin: center;
+      transform-origin: var(--pin-origin, 50% 95%);
     }
     .ld-pin-btn:is(:hover, :focus-visible),
     .ld-pin-wrap[data-open="true"] .ld-pin-btn {
-      transform: translateY(-2px) scale(1.16);
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .ld-pin-btn:is(:hover, :focus-visible),
-      .ld-pin-wrap[data-open="true"] .ld-pin-btn {
-        transform: none;
-      }
-    }
-    :root[data-ldt-motion="off"] .ld-pin-btn:is(:hover, :focus-visible),
-    :root[data-ldt-motion="off"] .ld-pin-wrap[data-open="true"] .ld-pin-btn {
-      transform: none;
+      transform: scale(2);
     }
     .ld-pin-more {
       position: static;
@@ -1762,10 +1690,12 @@
       display: none !important;
     }
     .ld-pin-tip-mobile {
+      position: relative;
+      z-index: 5;
       display: block;
       flex: 1 0 100%;
       width: 100%;
-      margin-top: 2px;
+      margin-top: 12px;
       padding: 12px 14px;
       border: 1px solid var(--ld-line-strong);
       border-radius: 12px;
@@ -2959,13 +2889,6 @@
     --ld-shadow: #2b2f2030;
     --ld-ambient: #2b2f2026;
     --ld-ambient-near: #2b2f201c;
-    --ld-pin-plate: #f7f8f3;
-    --ld-pin-plate-dark: #f7f8f3;
-    --ld-pin-edge: #22251f29;
-    --ld-pin-edge-dark: #22251f24;
-    --ld-pin-highlight: #ffffffcc;
-    --ld-pin-shadow: #22251f24;
-    --ld-pin-shadow-near: #22251f18;
     --ld-rim-light: #ffffffb8;
     --ld-rim-dark: #22251f24;
     --ld-sheen: #fffdf2a6;
