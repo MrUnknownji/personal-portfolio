@@ -12,7 +12,7 @@ import { jsonResume, llmsFull, llmsIndex } from "@/lib/agentProfile";
 
 const CLOUDINARY_CRED_PREFIX = "https://res.cloudinary.com/dfwgprzxo/image/upload/";
 
-describe("verifiable credentials, hero pins, and synchronized V4 résumé", () => {
+describe("verifiable credentials, hero pins, and synchronized V5 résumé", () => {
   it("contains exactly 12 active verifiable credentials (8 Google Cloud, 4 OpenAI/NVIDIA) and excludes Microsoft", () => {
     expect(CREDENTIALS).toHaveLength(12);
 
@@ -128,7 +128,7 @@ describe("verifiable credentials, hero pins, and synchronized V4 résumé", () =
     }
   });
 
-  it("synchronizes V4 career facts across PROFILE, resume.json, llms-full.txt, schema, and /credentials redirect", () => {
+  it("synchronizes V5 career facts across PROFILE, resume.json, llms-full.txt, schema, and /credentials redirect", () => {
     const tcs = PROFILE.experience.find((entry) => "current" in entry && entry.current);
     expect(tcs?.role).toBe("Assistant System Engineer");
     expect(tcs?.period).toBe("Nov 2024 — Now");
@@ -169,9 +169,6 @@ describe("verifiable credentials, hero pins, and synchronized V4 résumé", () =
     for (const credential of CREDENTIALS) {
       expect(fullMd).toContain(credential.verifyUrl);
     }
-
-    const layout = readFileSync(join(process.cwd(), "app/layout.tsx"), "utf8");
-    expect(layout).toContain("hasCredential");
 
     const nextConfig = readFileSync(join(process.cwd(), "next.config.mjs"), "utf8");
     expect(nextConfig).toMatch(/source:\s*"\/credentials"[\s\S]*destination:\s*"\/#credentials"/);

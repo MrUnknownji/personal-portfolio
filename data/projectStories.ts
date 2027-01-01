@@ -1,6 +1,7 @@
 // Editorial case-study content is kept separate from the project index so the
 // overview can stay short while the project pages show the actual decisions.
 export type ProjectStory = {
+  caseStudyTitle: string;
   contribution: string;
   scope: string;
   constraint: string;
@@ -18,6 +19,7 @@ export type ProjectStory = {
 
 export const projectStories: Partial<Record<number, ProjectStory>> = {
   13: {
+    caseStudyTitle: "FrameRelay Studio · Astro, WebGL & motion",
     contribution:
       "Website and motion-pipeline developer/operator for founder Sunil Kumar (front end, back end, Remotion pipeline, tests)",
     scope: "Studio website, film pipeline, free component, pricing, and intake",
@@ -70,6 +72,7 @@ export const projectStories: Partial<Record<number, ProjectStory>> = {
     ],
   },
   14: {
+    caseStudyTitle: "Vani · Offline Sanskrit learning on Android",
     contribution:
       "End-to-end Android and curriculum engineering for Clearleaf (Java shell, offline engine, voice cache, sync, and test suites)",
     scope:
@@ -167,6 +170,7 @@ export const projectStories: Partial<Record<number, ProjectStory>> = {
     ],
   },
   11: {
+    caseStudyTitle: "Mirror Wallpapers · Android & Gemini AI",
     contribution: "Mobile product, generation flow, and admin console",
     scope: "Wallpaper pairs, AI creation, catalog approval, and cost controls",
     constraint:
@@ -220,6 +224,7 @@ export const projectStories: Partial<Record<number, ProjectStory>> = {
     ],
   },
   9: {
+    caseStudyTitle: "BidStrike · Real-time auctions with Next.js",
     contribution: "Auction interface and real-time product flow",
     scope: "Bidder and seller views, live auction rooms, and proxy auto-bidding",
     constraint: "A bid loses meaning if the visible price and the auction state disagree.",
@@ -257,6 +262,7 @@ export const projectStories: Partial<Record<number, ProjectStory>> = {
     ],
   },
   10: {
+    caseStudyTitle: "OmniMart · Full-stack e-commerce with Next.js",
     contribution: "Storefront and commerce interface",
     scope: "Discovery, cart, checkout, support, and administration",
     constraint:
@@ -292,6 +298,7 @@ export const projectStories: Partial<Record<number, ProjectStory>> = {
     ],
   },
   8: {
+    caseStudyTitle: "YouTube Content OS · AI creator tools",
     contribution: "Creator workspace and AI-assisted content flows",
     scope: "Scripts, titles, thumbnails, saved projects, and exports",
     constraint:
@@ -327,6 +334,7 @@ export const projectStories: Partial<Record<number, ProjectStory>> = {
     ],
   },
   7: {
+    caseStudyTitle: "AuraEdit · In-browser image processing",
     contribution: "Browser editing interface and local processing flow",
     scope: "Image upload, adjustments, batch processing, and export",
     constraint:
@@ -358,6 +366,7 @@ export const projectStories: Partial<Record<number, ProjectStory>> = {
     ],
   },
   12: {
+    caseStudyTitle: "Next.js portfolio · Performance & accessibility",
     contribution: "Design, engineering, writing, and testing",
     scope: "Content accuracy, performance, accessibility, and the quality pipeline",
     constraint:

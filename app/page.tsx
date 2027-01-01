@@ -15,7 +15,9 @@ import ReplySlip from "@/components/lumen/ReplySlip";
 import { SoftLayers, softStyle } from "@/components/lumen/Soft";
 import WorkRail from "@/components/lumen/WorkRail";
 import { profileRoles } from "@/data/sections";
-import { PROFILE } from "@/data/profile";
+import { JsonLd, pageMetadata, person, website } from "@/lib/discovery";
+import { CREDENTIALS, CREDENTIAL_PROFILES } from "@/data/credentials";
+import { currentJob, PROFILE } from "@/data/profile";
 import { selectedProjects } from "@/data/projects";
 import { SITE_CONFIG } from "@/data/site";
 import { SOCIAL_PROFILES } from "@/data/social";
@@ -39,7 +41,6 @@ const featured = selectedProjects
 const evidence = selectedProjects
   .filter((project) => project.showcaseVariant || project.category === "Engineering")
   .map(({ id, title, technologies }) => ({ id, title, technologies }));
-const current = PROFILE.experience.find((entry) => "current" in entry && entry.current);
 const studio = PROFILE.experience.find((entry) => entry.organization === "FrameRelay Studio");
 const PORTRAIT = {
   src: "/images/sandeep-cutout-640.webp",
@@ -77,22 +78,86 @@ function SectionHead({
   );
 }
 
-// The home page is the candidate's profile: say so to search engines and agents, with the work.
+const title = `${SITE_CONFIG.name} · Full-stack, Android & AI developer`;
+export const metadata = pageMetadata("/", title, SITE_CONFIG.description);
+
+// Keep the full personal record on the page that actually displays it.
+const profile = {
+  ...person,
+  givenName: SITE_CONFIG.firstName,
+  familyName: SITE_CONFIG.name.split(" ").slice(1).join(" "),
+  jobTitle: currentJob.role,
+  description: PROFILE.aboutSummary,
+  hasOccupation: {
+    "@type": "Occupation",
+    name: SITE_CONFIG.role,
+    occupationLocation: { "@type": "Country", name: "India" },
+    skills: PROFILE.skills.flatMap((skill) => skill.items).join(", "),
+  },
+  seeks: { "@type": "Demand", name: PROFILE.openTo },
+  contactPoint: {
+    "@type": "ContactPoint",
+    contactType: "recruiting",
+    email: SITE_CONFIG.email,
+    url: absolute("/#contact"),
+  },
+  subjectOf: [
+    {
+      "@type": "DigitalDocument",
+      name: `${SITE_CONFIG.name} résumé (PDF)`,
+      url: absolute(PROFILE.resumePath),
+      encodingFormat: "application/pdf",
+    },
+    {
+      "@type": "DigitalDocument",
+      name: `${SITE_CONFIG.name} résumé (JSON Resume)`,
+      url: absolute("/resume.json"),
+      encodingFormat: "application/json",
+    },
+    {
+      "@type": "DigitalDocument",
+      name: `${SITE_CONFIG.name} portfolio for AI agents (Markdown)`,
+      url: absolute("/llms-full.txt"),
+      encodingFormat: "text/markdown",
+    },
+  ],
+  image: absolute("/images/sandeep-cutout-640.webp"),
+  email: `mailto:${SITE_CONFIG.email}`,
+  worksFor: [{ "@type": "Organization", name: currentJob.organization }],
+  hasCredential: CREDENTIALS.map((credential) => ({
+    "@type": "EducationalOccupationalCredential",
+    name: credential.title,
+    "@id": credential.verifyUrl,
+    url: credential.verifyUrl,
+    description: `Issued ${credential.issued} by ${credential.issuer}.`,
+    publisher: { "@type": "Organization", name: credential.issuer },
+  })),
+  alumniOf: PROFILE.education.map((entry) => ({
+    "@type": "CollegeOrUniversity",
+    name: entry.institution,
+  })),
+  address: { "@type": "PostalAddress", addressRegion: "Punjab", addressCountry: "IN" },
+  knowsAbout: PROFILE.skills.flatMap((skill) => skill.items),
+  sameAs: [
+    SOCIAL_PROFILES.github.href,
+    SOCIAL_PROFILES.linkedin.href,
+    SOCIAL_PROFILES.twitter.href,
+    CREDENTIAL_PROFILES.credly.href,
+    CREDENTIAL_PROFILES.accredible.href,
+  ],
+};
 const profilePage = {
-  "@context": "https://schema.org",
   "@type": "ProfilePage",
-  "@id": `${SITE_URL}/#profile`,
+  "@id": absolute("/#profile"),
   url: SITE_URL,
-  name: `${SITE_CONFIG.name} · ${SITE_CONFIG.role}`,
-  mainEntity: { "@id": `${SITE_URL}/#person` },
-  hasPart: selectedProjects.map((project) => ({
+  name: title,
+  isPartOf: { "@id": website["@id"] },
+  mainEntity: { "@id": person["@id"] },
+  hasPart: featured.map(({ id, title }) => ({
     "@type": "CreativeWork",
-    "@id": `${absolute(`/my-projects/${project.id}`)}#work`,
-    name: project.title,
-    url: absolute(`/my-projects/${project.id}`),
-    description: project.shortDescription,
-    keywords: project.technologies.join(", "),
-    author: { "@id": `${SITE_URL}/#person` },
+    "@id": absolute(`/my-projects/${id}#work`),
+    name: title,
+    url: absolute(`/my-projects/${id}`),
   })),
 };
 
@@ -110,10 +175,7 @@ export default function Home() {
   });
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(profilePage).replace(/</g, "\\u003c") }}
-      />
+      <JsonLd graph={[website, profile, profilePage]} />
       <section className="ld-hero ld-wrap" aria-labelledby="ld-home-title">
         <div className="ld-hero-head">
           <span className="ld-anno">01 · Full-stack engineer · Web, Android &amp; Motion</span>
@@ -175,7 +237,7 @@ export default function Home() {
           <dl className="ld-tblock">
             <div className="ld-tblock-wide">
               <dt className="ld-anno">Currently</dt>
-              <dd>{current?.current?.label}</dd>
+              <dd>{currentJob.current.label}</dd>
             </div>
             <div className="ld-tblock-wide">
               <dt className="ld-anno">Open to</dt>
@@ -410,7 +472,7 @@ export default function Home() {
             email={SITE_CONFIG.email}
             openTo={PROFILE.openTo}
             location={PROFILE.location}
-            role={current?.current?.label ? `Currently ${current.current.label}` : undefined}
+            role={`Currently ${currentJob.current.label}`}
           />
           <div className="ld-reply-note">
             <span className="ld-anno ld-form-label">Or leave a note here</span>

@@ -1,6 +1,6 @@
 // Career facts shown across the home page, /quick, the résumé PDF,
 // /resume.json, /llms-full.txt, and structured data. Single source of truth
-// synchronized with the approved V4 résumé.
+// synchronized with the approved V5 résumé.
 
 export type ExperienceEntry = {
   period: string;
@@ -144,3 +144,5 @@ export const PROFILE = {
     },
   ],
 } as const;
+
+export const currentJob = PROFILE.experience.find((entry) => entry.current !== undefined)!;

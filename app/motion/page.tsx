@@ -1,14 +1,12 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/discovery";
 import MotionTile from "@/components/lumen/MotionTile";
 import { CRUXLOG_CHANNEL, motionChannel, motionInstagram, motionVideos } from "@/data/motion";
 
-export const metadata: Metadata = {
-  title: "CruxLog · Motion & visual explainers",
-  description:
-    "3D medical, biology, and engineering explainers created and produced for CruxLog on YouTube (@cruxlog) and Instagram (@cruxlogs) by Sandeep Kumar.",
-  alternates: { canonical: "/motion" },
-  openGraph: { url: "/motion", title: "CruxLog · Motion & visual explainers · Sandeep Kumar" },
-};
+export const metadata = pageMetadata(
+  "/motion",
+  "CruxLog · 3D visual explainers",
+  "Watch Sandeep Kumar’s 3D medical, biology and engineering explainers for CruxLog on YouTube (@cruxlog) and Instagram (@cruxlogs).",
+);
 
 export default function Motion() {
   return (

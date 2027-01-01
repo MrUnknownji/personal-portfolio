@@ -20,6 +20,7 @@ const contentSecurityPolicy = [
 ].join("; ");
 
 const securityHeaders = [
+  ...(process.env.VERCEL_ENV === "preview" ? [{ key: "X-Robots-Tag", value: "noindex" }] : []),
   { key: "Content-Security-Policy", value: contentSecurityPolicy },
   { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
   {
@@ -57,7 +58,6 @@ const nextConfig = {
         source: "/sandeep-kumar-resume.pdf",
         headers: [
           { key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" },
-          { key: "X-Robots-Tag", value: "index, follow" },
         ],
       },
       { source: "/api/:path*", headers: [{ key: "Cache-Control", value: "no-store" }] },

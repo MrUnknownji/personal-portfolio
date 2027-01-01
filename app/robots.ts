@@ -1,8 +1,8 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/siteUrl";
 
-// AI crawlers and the agents recruiters use are welcome: they are named so that a host-level
-// default blocking them never applies here. /llms.txt is the index written for them.
+// Keep the same public paths for search, AI and general crawlers. Host access controls
+// still apply independently of these preferences.
 const AI_AGENTS = [
   "GPTBot",
   "ChatGPT-User",
@@ -34,6 +34,5 @@ export default function robots(): MetadataRoute.Robots {
       { userAgent: AI_AGENTS, allow: "/", disallow: ["/api/"] },
     ],
     sitemap: `${SITE_URL}/sitemap.xml`,
-    host: SITE_URL,
   };
 }

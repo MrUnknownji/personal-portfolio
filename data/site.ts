@@ -1,8 +1,8 @@
 export const SITE_CONFIG = {
   name: "Sandeep Kumar",
   firstName: "Sandeep",
-  role: "Full-Stack Software Engineer",
+  role: "Independent full-stack, Android and AI developer",
   email: "sandeepkhati788@gmail.com",
   description:
-    "Full-stack software engineer building production web applications, Android products, and code-driven motion systems.",
+    "Sandeep Kumar is an Assistant System Engineer at TCS in India. His independent work spans full-stack web apps, Android development and AI integration.",
 } as const;

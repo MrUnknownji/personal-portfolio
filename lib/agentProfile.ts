@@ -5,7 +5,7 @@
  * say more than the site does, and it changes when they change.
  */
 import { CREDENTIAL_PROFILES, CREDENTIALS } from "@/data/credentials";
-import { PROFILE } from "@/data/profile";
+import { currentJob, PROFILE } from "@/data/profile";
 import { selectedProjects } from "@/data/projects";
 import { projectStories } from "@/data/projectStories";
 import { SITE_CONFIG } from "@/data/site";
@@ -14,13 +14,14 @@ import type { Project } from "@/types/Project";
 import { SITE_URL, absolute } from "@/lib/siteUrl";
 
 const projectUrl = (project: Project) => absolute(`/my-projects/${project.id}`);
-const current = PROFILE.experience.find((entry) => "current" in entry && entry.current);
+
 const link = (href: string) => (href.startsWith("http") ? href : absolute(href));
 const stack = [...new Set(selectedProjects.flatMap((project) => project.technologies))];
 
 const links = [
   { label: "Portfolio", href: SITE_URL },
   { label: "One-page profile", href: absolute("/quick") },
+  { label: "Project evidence (JSON)", href: absolute("/projects.json") },
   { label: "Verified credentials", href: absolute("/credentials") },
   { label: "Résumé (PDF)", href: absolute(PROFILE.resumePath) },
   { label: "Résumé (JSON Resume)", href: absolute("/resume.json") },
@@ -37,25 +38,27 @@ export function llmsIndex() {
   const lines = [
     `# ${SITE_CONFIG.name}`,
     "",
-    `> ${PROFILE.headline} Based in ${PROFILE.location}. Open to: ${PROFILE.openTo.toLowerCase()}.`,
+    `> ${SITE_CONFIG.description} Based in ${PROFILE.location}.`,
     "",
     "Facts for recruiters and hiring agents:",
     "",
     `- Name: ${SITE_CONFIG.name}`,
+    `- Portfolio: ${SITE_URL}/`,
     `- Role sought: ${PROFILE.openTo}`,
-    `- Currently: ${current?.current?.label ?? current?.role}`,
+    `- Currently: ${currentJob.current.label}`,
     `- Location: ${PROFILE.location}`,
     `- Contact: ${SITE_CONFIG.email} · ${SOCIAL_PROFILES.linkedin.href}`,
     `- Core stack: ${PROFILE.skills
       .filter((skill) => ["Languages", "Web & Mobile", "Backend & Data"].includes(skill.group))
       .flatMap((skill) => skill.items)
       .join(", ")}`,
-    `- Evidence: ${selectedProjects.length} shipped projects, ${selectedProjects.filter((p) => p.demoLink).length} with live demos and ${selectedProjects.filter((p) => p.githubLink).length} with public source code. Numbers on the site are counted from each repository.`,
+    `- Evidence: ${selectedProjects.length} case studies, ${selectedProjects.filter((p) => p.demoLink).length} with live demos and ${selectedProjects.filter((p) => p.githubLink).length} with public source code. Release status is stated per project.`,
     "",
     "## Candidate profile",
     "",
     `- [Full profile in Markdown](${absolute("/llms-full.txt")}): experience, skills, education, and every project with its stack, decisions, facts, and source files to read.`,
     `- [Résumé as JSON Resume](${absolute("/resume.json")}): the same facts in the jsonresume.org schema.`,
+    `- [Project evidence in JSON](${absolute("/projects.json")}): contributions, facts, screens, source availability and case study links.`,
     `- [Résumé PDF](${absolute(PROFILE.resumePath)})`,
     `- [One-page profile](${absolute("/quick")})`,
     `- [Verified credentials (${CREDENTIALS.length})](${absolute("/credentials")})`,
@@ -65,7 +68,7 @@ export function llmsIndex() {
     ...selectedProjects.map((project) => {
       const extra = [
         project.demoLink && `live: ${project.demoLink}`,
-        project.githubLink && `source: ${project.githubLink}`,
+        project.githubLink ? `source: ${project.githubLink}` : project.sourceNote,
       ].filter(Boolean);
       return `- [${project.title}](${projectUrl(project)}): ${project.shortDescription} Stack: ${project.technologies.join(", ")}.${extra.length ? ` (${extra.join(" · ")})` : ""}`;
     }),
@@ -87,7 +90,7 @@ export function llmsFull() {
   const out: string[] = [
     `# ${SITE_CONFIG.name}: ${SITE_CONFIG.role}`,
     "",
-    `> ${PROFILE.headline}`,
+    `> ${SITE_CONFIG.description}`,
     "",
     "This is the machine-readable version of the portfolio, generated from the same data as the",
     "pages. Every number here is counted from a project's repository or its live site; where",
@@ -96,9 +99,9 @@ export function llmsFull() {
     "## At a glance",
     "",
     `- Name: ${SITE_CONFIG.name}`,
-    `- Title: ${SITE_CONFIG.role}`,
+    `- Independent work: ${SITE_CONFIG.role}`,
     `- Looking for: ${PROFILE.openTo}`,
-    `- Currently: ${current?.current?.label ?? current?.role}`,
+    `- Currently: ${currentJob.current.label}`,
     `- Location: ${PROFILE.location}`,
     `- Email: ${SITE_CONFIG.email}`,
     ...links.map((entry) => `- ${entry.label}: ${entry.href}`),
@@ -106,7 +109,7 @@ export function llmsFull() {
     "## Skills",
     "",
     ...PROFILE.skills.map((skill) => `- ${skill.group}: ${skill.items.join(", ")}`),
-    `- Used in shipped projects: ${stack.join(", ")}`,
+    `- Used in selected projects: ${stack.join(", ")}`,
     "",
     "## Experience",
     "",
@@ -145,10 +148,16 @@ export function llmsFull() {
     if (project.githubLink) out.push(`- Source code: ${project.githubLink}`);
     else if (project.sourceNote) out.push(`- Source code: ${project.sourceNote}`);
     out.push(`- Type: ${project.category}`, `- Stack: ${project.technologies.join(", ")}`);
-    if (story) out.push(`- My role: ${story.contribution}`, `- Scope: ${story.scope}`);
+    if (story)
+      out.push(
+        `- Sandeep Kumar’s contribution: ${story.contribution}`,
+        `- Scope: ${story.scope}`,
+        `- [What to inspect](${projectUrl(project)}#ld-inspect)`,
+        ...story.evidence.map((item) => `  - ${item}`),
+      );
     out.push("", project.longDescription, "");
     if (project.facts?.length) {
-      out.push("Facts:", "");
+      out.push(`[Project figures](${projectUrl(project)}#ld-numbers)`, "");
       for (const fact of project.facts) out.push(`- ${fact.value} ${fact.label}`);
       out.push("");
     }
@@ -191,6 +200,40 @@ export function llmsFull() {
   return `${out.join("\n")}\n`;
 }
 
+/** Provide public citations without serializing the internal project or credential records. */
+export function projectEvidence() {
+  return {
+    name: SITE_CONFIG.name,
+    portfolio: SITE_URL,
+    projects: selectedProjects.map((project) => {
+      const story = projectStories[project.id];
+      const url = projectUrl(project);
+      return {
+        name: project.title,
+        url,
+        description: project.shortDescription,
+        contribution: story?.contribution,
+        technologies: project.technologies,
+        evidence: story && { url: `${url}#ld-inspect`, checks: story.evidence },
+        figures: project.facts?.length
+          ? { url: `${url}#ld-numbers`, items: project.facts }
+          : undefined,
+        screenshots: `${url}#screens`,
+        demo: project.demoLink,
+        source: project.githubLink
+          ? {
+              repository: project.githubLink,
+              files: story?.sourceMap?.map(({ path, role }) => ({
+                url: `${project.githubLink}/blob/${project.repoBranch ?? "main"}/${path}`,
+                role,
+              })),
+            }
+          : { note: project.sourceNote },
+      };
+    }),
+  };
+}
+
 const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
 
 /** "Oct 2026" -> "2026-10", "2024" -> "2024", "Now" -> undefined. */
@@ -229,7 +272,7 @@ export function jsonResume() {
     $schema: "https://raw.githubusercontent.com/jsonresume/resume-schema/v1.0.0/schema.json",
     basics: {
       name: SITE_CONFIG.name,
-      label: SITE_CONFIG.role,
+      label: currentJob.current.label,
       image: absolute("/images/sandeep-cutout-640.webp"),
       email: SITE_CONFIG.email,
       url: SITE_URL,
@@ -297,7 +340,7 @@ export function jsonResume() {
         ],
         keywords: project.technologies,
         ...(project.year ? { startDate: String(project.year) } : {}),
-        url: project.demoLink ?? project.githubLink ?? projectUrl(project),
+        url: projectUrl(project),
         ...(story ? { roles: [story.contribution] } : {}),
         type: project.category,
       };
