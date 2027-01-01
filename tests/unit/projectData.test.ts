@@ -70,7 +70,10 @@ describe("selected project data", () => {
     expect(vani.youtubeVideos?.map((v) => v.id)).toEqual(["ZLSmRtYZvCY", "OLAjrRgLqIc"]);
     expect(vani.youtubeVideos?.map((v) => v.language)).toEqual(["English", "Hindi"]);
 
-    // FrameRelay has the 26s website showcase video and studio reel hosted on Cloudinary.
+    // FrameRelay uses the live homepage featured screenshot as its primary card/cover image
+    // while retaining the 26s website showcase video and studio reel on Cloudinary.
+    expect(framerelay.image).toContain("/portfolio/projects/framerelay/home-featured.webp");
+    expect(framerelay.imagePosition).toBe("left top");
     expect(framerelay.films?.length ?? 0).toBeGreaterThanOrEqual(2);
     expect(framerelay.films?.[0]?.src).toContain("/portfolio/projects/framerelay/showcase.mp4");
   });

@@ -12,7 +12,8 @@ export const selectedProjects: Project[] = [
     longDescription:
       "FrameRelay Studio (founded by Sunil Kumar) produces launch films, product walkthroughs, and landing pages for software teams. As website and motion-pipeline developer/operator (not founder), I built the production site and delivery tooling end to end: an Astro site on Cloudflare Workers with a scroll-driven WebGL2 scene that adapts to device capability, a Remotion pipeline rendering each film in three aspect ratios, a free MIT-licensed motion component, and automated test coverage. Concept films on the site use fictional products and are labeled as such.",
     image:
-      "https://res.cloudinary.com/dfwgprzxo/image/upload/v1798460978/portfolio/projects/framerelay/reel.webp",
+      "https://res.cloudinary.com/dfwgprzxo/image/upload/v1798796356/portfolio/projects/framerelay/home-featured.webp",
+    imagePosition: "left top",
     technologies: ["Astro", "TypeScript", "Three.js", "WebGL2", "Remotion", "Cloudflare Workers"],
     features: [
       "Scroll-driven WebGL2 world: a painted meadow, a butterfly rig, and brush-stroke panels behind the copy",
@@ -1010,6 +1011,7 @@ export function toProjectSummary(project: Pick<Project, keyof ProjectSummary>): 
     title,
     shortDescription,
     image,
+    imagePosition,
     technologies,
     category,
     year,
@@ -1022,6 +1024,7 @@ export function toProjectSummary(project: Pick<Project, keyof ProjectSummary>): 
     title,
     shortDescription,
     image,
+    ...(imagePosition ? { imagePosition } : {}),
     technologies,
     category,
     year,
