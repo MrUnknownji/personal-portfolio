@@ -97,6 +97,25 @@ describe("verifiable credentials, hero pins, and synchronized V4 résumé", () =
     const pins = readFileSync(join(process.cwd(), "components/lumen/PortraitPins.tsx"), "utf8");
     expect(pins).not.toContain(".issued");
     expect(pins).not.toContain(".expires");
+    expect(pins).toContain("w_256");
+    expect(pins).toContain("data-tone");
+
+    // Theme-aware floating badge contrast plates, tasteful enlargement, and reduced-motion fallback.
+    expect(
+      HERO_CREDENTIAL_PINS.every((item) => item.badgeTone === "light" || item.badgeTone === "dark"),
+    ).toBe(true);
+    expect(byId["gemini-agent-development"]?.badgeTone).toBe("dark");
+    expect(byId["gemini-deployment"]?.badgeTone).toBe("dark");
+    expect(byId["codex-solutions-practitioner"]?.badgeTone).toBe("light");
+    expect(byId["codex-deployment-practitioner"]?.badgeTone).toBe("light");
+    expect(byId["nvidia-ai-advisor-ignite"]?.badgeTone).toBe("light");
+
+    const css = readFileSync(join(process.cwd(), "app/lumen.css"), "utf8");
+    expect(css).toContain("--ld-pin-plate:");
+    expect(css).toContain("--ld-pin-plate-dark:");
+    expect(css).toContain('[data-tone="dark"] .ld-pin-btn');
+    expect(css).toContain("scale(1.26)");
+    expect(css).toMatch(/@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{[\s\S]*?\.ld-pin-btn/);
   });
 
   it("pins 5 unique hero badges with Cloudinary artwork and date-free tooltip descriptions", () => {

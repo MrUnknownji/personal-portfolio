@@ -11,7 +11,7 @@ import {
 } from "@/data/credentials";
 
 const badgeSrc = (url: string) =>
-  url.replace("/image/upload/", "/image/upload/f_auto,q_auto:good,c_limit,w_192/");
+  url.replace("/image/upload/", "/image/upload/f_auto,q_auto:best,c_limit,w_256/");
 
 type PinnedCredential = Credential & { pinSlot: CredentialPinSlot };
 
@@ -100,6 +100,7 @@ export default function PortraitPins() {
             key={badge.id}
             className="ld-pin-wrap"
             data-slot={badge.pinSlot}
+            data-tone={badge.badgeTone ?? "light"}
             data-open={isOpen || undefined}
             onPointerEnter={(event) => {
               if (event.pointerType === "mouse") {
@@ -142,7 +143,7 @@ export default function PortraitPins() {
                 alt=""
                 width={badge.width}
                 height={badge.height}
-                sizes="72px"
+                sizes="104px"
                 loading="lazy"
                 decoding="async"
                 draggable={false}

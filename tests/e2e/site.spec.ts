@@ -1131,7 +1131,7 @@ test("hero floating credential pins and 12-badge collection work across desktop,
   await page.keyboard.press("Escape");
   await expect(nvidiaTip).toBeHidden();
 
-  // Dark theme & reduced-motion support.
+  // Dark theme & reduced-motion support (including theme-aware contrasting backplates on dark Gemini pins).
   await page.emulateMedia({ reducedMotion: "reduce" });
   const animationName = await portrait
     .locator(".ld-pin-wrap")
@@ -1140,8 +1140,17 @@ test("hero floating credential pins and 12-badge collection work across desktop,
   expect(animationName).toBe("none");
 
   await page.evaluate(() => document.documentElement.setAttribute("data-ld-theme", "dark"));
+  const darkGeminiBg = await portrait
+    .locator('[data-slot="mid-right"] .ld-pin-btn')
+    .evaluate((el) => getComputedStyle(el).backgroundColor);
+  const darkPaperBg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  expect(darkGeminiBg).not.toBe(darkPaperBg);
+  expect(darkGeminiBg).not.toBe("rgba(0, 0, 0, 0)");
+
   await deploymentBtn.click();
   await expect(visibleTip).toBeVisible();
+  const reducedTransform = await deploymentBtn.evaluate((el) => getComputedStyle(el).transform);
+  expect(reducedTransform).toBe("none");
   const darkResults = await new AxeBuilder({ page }).include(".ld-hero").analyze();
   expect(darkResults.violations.map((v) => v.id)).toEqual([]);
   await page.keyboard.press("Escape");
