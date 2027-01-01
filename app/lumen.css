@@ -1400,6 +1400,8 @@
     --pin-rot: -6deg;
     --pin-origin: 82% 12%;
     --tip-gap: 74px;
+    --pin-float-dur: 5.6s;
+    --pin-float-delay: 0s;
   }
   .ld-pin-wrap[data-slot="mid-left"] {
     left: 0%;
@@ -1407,6 +1409,8 @@
     --pin-rot: -5deg;
     --pin-origin: 84% 44%;
     --tip-gap: 50px;
+    --pin-float-dur: 6.2s;
+    --pin-float-delay: -1.8s;
   }
   .ld-pin-wrap[data-slot="bottom-left"] {
     left: 1%;
@@ -1414,6 +1418,8 @@
     --pin-rot: -2deg;
     --pin-origin: 82% 84%;
     --tip-gap: 70px;
+    --pin-float-dur: 5.9s;
+    --pin-float-delay: -3.4s;
   }
   .ld-pin-wrap[data-slot="top-right"] {
     right: 2%;
@@ -1421,6 +1427,8 @@
     --pin-rot: 4deg;
     --pin-origin: 78% 12%;
     --tip-gap: 74px;
+    --pin-float-dur: 6.4s;
+    --pin-float-delay: -1.1s;
   }
   .ld-pin-wrap[data-slot="mid-right"] {
     right: 0%;
@@ -1428,6 +1436,17 @@
     --pin-rot: 3deg;
     --pin-origin: 78% 44%;
     --tip-gap: 50px;
+    --pin-float-dur: 5.7s;
+    --pin-float-delay: -2.7s;
+  }
+  @keyframes ld-pin-float {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0);
+    }
+    50% {
+      transform: translate3d(0, -5px, 0);
+    }
   }
   .ld-pin-btn {
     display: grid;
@@ -1438,13 +1457,12 @@
     border: 0;
     border-radius: 14px;
     background: transparent;
-    rotate: var(--pin-rot, 0deg);
+    transform: rotate(var(--pin-rot, 0deg)) scale(1);
     transform-origin: var(--pin-origin, center);
     filter: drop-shadow(0 6px 14px var(--ld-shadow));
     transition:
-      transform 240ms var(--ld-ease-settle),
-      rotate 240ms var(--ld-ease-settle),
-      filter 220ms ease;
+      transform 380ms cubic-bezier(0.22, 1, 0.36, 1),
+      filter 340ms cubic-bezier(0.22, 1, 0.36, 1);
   }
   .ld-pin-btn img {
     width: 100%;
@@ -1452,23 +1470,42 @@
     object-fit: contain;
     pointer-events: none;
   }
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-ldt-motion="off"]) .ld-pin-btn img {
+      animation: ld-pin-float var(--pin-float-dur, 6s) ease-in-out var(--pin-float-delay, 0s)
+        infinite;
+    }
+    :root:not([data-ldt-motion="off"])
+      .ld-pin-wrap:is(:hover, :focus-within, [data-open="true"])
+      .ld-pin-btn
+      img {
+      animation-play-state: paused;
+    }
+  }
   .ld-pin-btn:is(:hover, :focus-visible),
   .ld-pin-wrap[data-open="true"] .ld-pin-btn {
-    rotate: 0deg;
-    transform: scale(2);
-    filter: drop-shadow(0 12px 24px var(--ld-shadow));
+    transform: rotate(0deg) scale(2);
+    filter: drop-shadow(0 14px 26px var(--ld-shadow));
   }
   .ld-pin-btn:focus-visible {
     outline: 2px solid var(--ld-signal-ink);
     outline-offset: 4px;
   }
   @media (prefers-reduced-motion: reduce) {
-    .ld-pin-btn {
+    .ld-pin-btn,
+    .ld-pin-tip {
       transition: none;
     }
+    .ld-pin-btn img {
+      animation: none;
+    }
   }
-  :root[data-ldt-motion="off"] .ld-pin-btn {
+  :root[data-ldt-motion="off"] .ld-pin-btn,
+  :root[data-ldt-motion="off"] .ld-pin-tip {
     transition: none;
+  }
+  :root[data-ldt-motion="off"] .ld-pin-btn img {
+    animation: none;
   }
   .ld-pin-tip {
     position: absolute;
@@ -1483,6 +1520,24 @@
     box-shadow: 0 12px 28px var(--ld-shadow);
     text-align: left;
     z-index: 35;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-6px);
+    transition:
+      opacity 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 0s linear 220ms;
+  }
+  .ld-pin-wrap[data-open="true"] .ld-pin-tip {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+    transition:
+      opacity 240ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 0s linear 0s;
   }
   /* Seamless pointer bridge so moving from a 2x enlarged pin into its tooltip never flickers shut. */
   .ld-pin-tip::after {
@@ -1518,6 +1573,10 @@
   .ld-pin-wrap[data-slot="bottom-left"] .ld-pin-tip {
     top: auto;
     bottom: calc(100% + var(--tip-gap, 70px));
+    transform: translateY(6px);
+  }
+  .ld-pin-wrap[data-slot="bottom-left"][data-open="true"] .ld-pin-tip {
+    transform: translateY(0);
   }
   .ld-pin-wrap[data-slot="bottom-left"] .ld-pin-tip::after {
     top: auto;
@@ -1674,12 +1733,12 @@
       padding: 0;
       border: 0;
       border-radius: 12px;
-      rotate: 0deg;
+      transform: rotate(0deg) scale(1);
       transform-origin: var(--pin-origin, 50% 95%);
     }
     .ld-pin-btn:is(:hover, :focus-visible),
     .ld-pin-wrap[data-open="true"] .ld-pin-btn {
-      transform: scale(2);
+      transform: rotate(0deg) scale(2);
     }
     .ld-pin-more {
       position: static;
@@ -3559,8 +3618,8 @@
     position: absolute;
     left: 0;
     right: 0;
-    top: -4px;
-    height: 6px;
+    top: -2px;
+    height: 2.5px;
     background: var(--ld-paper);
     transform: scaleX(0);
     transform-origin: left;

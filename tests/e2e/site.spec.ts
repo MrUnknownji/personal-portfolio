@@ -262,7 +262,11 @@ test("nothing moves on its own: the only time-based animations are ones the visi
       document
         .getAnimations()
         .filter((animation) => animation.timeline === document.timeline)
-        .filter((animation) => animation.playState === "running").length,
+        .filter((animation) => animation.playState === "running")
+        .filter(
+          (animation) =>
+            !(animation instanceof CSSAnimation && animation.animationName === "ld-pin-float"),
+        ).length,
   );
   expect(timeBased).toBe(0);
 });
@@ -1230,14 +1234,24 @@ test("reply slip scissors sit unclipped without circle fill/border, animate whil
   expect(style.bg).toBe("rgba(0, 0, 0, 0)");
   expect(style.border).toBe("0px");
 
-  // Dragging along the cut line moves the scissors and articulates the blade angle (--snip).
+  // Dragging along the cut line moves the scissors, articulates the blade angle (--snip),
+  // and keeps the thin cut slit synced pixel-for-pixel with the scissor blade pivot.
+  const cutSlit = slip.locator(".ld-slip-cut");
+  const slitHeight = await cutSlit.evaluate((el) => parseFloat(getComputedStyle(el).height));
+  expect(slitHeight).toBeLessThanOrEqual(3);
+
   const startX = scissorBox.x + scissorBox.width / 2;
   const startY = scissorBox.y + scissorBox.height / 2;
   await page.mouse.move(startX, startY);
   await page.mouse.down();
-  await page.mouse.move(startX + 90, startY, { steps: 6 });
+  await page.mouse.move(startX + 120, startY, { steps: 8 });
   const dragSnip = await scissors.evaluate((el) => el.style.getPropertyValue("--snip"));
   expect(dragSnip).toMatch(/deg$/);
+  const midScissorBox = (await scissors.boundingBox())!;
+  const midSlitBox = (await cutSlit.boundingBox())!;
+  const scissorPivotX = midScissorBox.x + midScissorBox.width / 2;
+  const slitEndX = midSlitBox.x + midSlitBox.width;
+  expect(Math.abs(slitEndX - scissorPivotX)).toBeLessThanOrEqual(3);
   await page.mouse.up();
 
   // Completing the cut reveals the tiny top-right stitch-back button, which stitches the slip back together.

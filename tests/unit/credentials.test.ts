@@ -104,9 +104,10 @@ describe("verifiable credentials, hero pins, and synchronized V4 résumé", () =
     const css = readFileSync(join(process.cwd(), "app/lumen.css"), "utf8");
     expect(css).not.toContain("--ld-pin-plate");
     expect(css).toMatch(/\.ld-pin-btn\s*\{[\s\S]*?background:\s*transparent;/);
-    expect(css).toContain("transform: scale(2);");
+    expect(css).toContain("transform: rotate(0deg) scale(2);");
+    expect(css).toContain("@keyframes ld-pin-float");
     expect(css).toMatch(
-      /@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{[\s\S]*?\.ld-pin-btn\s*\{[\s\S]*?transition:\s*none;/,
+      /@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{[\s\S]*?\.ld-pin-btn[\s\S]*?transition:\s*none;/,
     );
   });
 

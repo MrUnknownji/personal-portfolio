@@ -152,7 +152,7 @@ export default function PortraitPins() {
                 draggable={false}
               />
             </button>
-            <div id={tooltipId} className="ld-pin-tip" hidden={!isOpen}>
+            <div id={tooltipId} className="ld-pin-tip" aria-hidden={!isOpen}>
               <p className="ld-pin-tip-title">{badge.title}</p>
               <p className="ld-pin-tip-issuer">{badge.issuer}</p>
               <p className="ld-pin-tip-desc">{badge.summary}</p>

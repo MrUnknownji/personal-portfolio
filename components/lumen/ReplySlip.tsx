@@ -75,7 +75,7 @@ export default function ReplySlip({
 
   const maxTravel = (el: HTMLDivElement) => Math.max(0, el.clientWidth - 48);
 
-  const place = (p: number, animateBlades = false) => {
+  const place = (p: number, animateBlades = false, fullCut = false) => {
     const el = line.current;
     if (!el || !scissors.current || !cutRef.current) return;
     const travel = maxTravel(el);
@@ -85,7 +85,13 @@ export default function ReplySlip({
       const snip = Math.abs(Math.sin(at.current * 0.14)) * 16;
       scissors.current.style.setProperty("--snip", `${snip.toFixed(1)}deg`);
     }
-    cutRef.current.style.transform = `scaleX(${p})`;
+    // Keep the slit end aligned pixel-for-pixel with the scissor blade pivot (left: 4px + center: 22px = 26px).
+    const cutRatio = fullCut
+      ? 1
+      : p <= 0 || !el.clientWidth
+        ? 0
+        : Math.min(1, (at.current + 26) / el.clientWidth);
+    cutRef.current.style.transform = `scaleX(${cutRatio})`;
   };
   const finish = () => {
     if (!scissors.current || !cutRef.current) return;
@@ -94,7 +100,7 @@ export default function ReplySlip({
     setCutting(true);
     scissors.current.style.transition = "transform 0.42s ease-out";
     cutRef.current.style.transition = "transform 0.42s ease-out";
-    place(1);
+    place(1, false, true);
     haptic(12);
     timerRef.current = window.setTimeout(() => {
       setCutting(false);
@@ -160,6 +166,7 @@ export default function ReplySlip({
             if (event.button !== 0) return;
             const el = line.current;
             if (!el) return;
+            event.preventDefault();
             event.currentTarget.setPointerCapture(event.pointerId);
             event.currentTarget.style.transition = "none";
             if (cutRef.current) cutRef.current.style.transition = "none";
