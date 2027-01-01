@@ -135,9 +135,8 @@ export default function Quick() {
           ))}
         </ul>
         <p>
-          <Link href="/credentials">
-            Verify all {CREDENTIALS.length} credentials <span aria-hidden="true">→</span>
-          </Link>
+          Verify all {CREDENTIALS.length} credentials:{" "}
+          <Link href="/credentials">sandeep-portfolio-nu.vercel.app/credentials</Link>
         </p>
       </section>
 

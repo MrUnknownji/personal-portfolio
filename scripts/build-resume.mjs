@@ -1,8 +1,9 @@
 // Generates public/sandeep-kumar-resume.pdf directly from the single typed
 // sources (data/profile.ts, data/credentials.ts, data/site.ts, data/social.ts)
-// using the approved single-page A4 V4 layout, selectable Noto Sans text,
+// using the approved single-page A4 V5 layout, selectable Noto Sans text,
 // crisp vector portfolio QR code, individual credential verification links
-// (no expiry dates on the résumé), and the sandeep-portfolio-nu.vercel.app/credentials footer.
+// with month/year issue dates (no expiry dates on the résumé), and a separate
+// printable/clickable sandeep-portfolio-nu.vercel.app/credentials line.
 // Usage: pnpm resume   (set CHROME_PATH to use a system Chrome)
 import { chromium } from "@playwright/test";
 import { CREDENTIALS } from "../data/credentials.ts";
@@ -27,10 +28,11 @@ const esc = (value) =>
     .replaceAll('"', "&quot;");
 
 const byId = Object.fromEntries(CREDENTIALS.map((item) => [item.id, item]));
-const credLink = (id, label) => {
+const monthYear = (issued) => issued.replace(/^\d{1,2}\s+/, "");
+const credWithDate = (id, label) => {
   const item = byId[id];
   if (!item) throw new Error(`Missing credential: ${id}`);
-  return `<a href="${esc(item.verifyUrl)}">${esc(label ?? item.title)}</a>`;
+  return `<a href="${esc(item.verifyUrl)}">${esc(label ?? item.title)}</a> (${esc(monthYear(item.issued))})`;
 };
 
 const tcs = PROFILE.experience.find((entry) => entry.organization.includes("TCS"));
@@ -43,37 +45,37 @@ const html = `<!doctype html>
 <meta charset="utf-8" />
 <title>${esc(SITE_CONFIG.name)} | Software Development Resume</title>
 <style>
-  @page { size: A4; margin: 11.5mm 14.5mm 10mm; }
+  @page { size: A4; margin: 10mm 14mm 9mm; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
     font-family: "Noto Sans", "Liberation Sans", Arial, sans-serif;
     color: #1b2430;
-    font-size: 9.5pt;
-    line-height: 1.32;
+    font-size: 9.3pt;
+    line-height: 1.28;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
   a { color: #146a6b; text-decoration: none; }
   .head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12pt; }
-  h1 { font-size: 25pt; line-height: 1.05; color: #143b40; font-weight: 700; margin-bottom: 3pt; }
-  .sub { font-size: 11.2pt; font-weight: 700; color: #1b2430; margin-bottom: 4pt; }
-  .meta { font-size: 8.6pt; color: #45535b; line-height: 1.45; }
-  .qr { display: block; width: 57pt; height: 57pt; flex: 0 0 auto; }
+  h1 { font-size: 24pt; line-height: 1.05; color: #143b40; font-weight: 700; margin-bottom: 2.5pt; }
+  .sub { font-size: 11pt; font-weight: 700; color: #1b2430; margin-bottom: 3.5pt; }
+  .meta { font-size: 8.6pt; color: #45535b; line-height: 1.4; }
+  .qr { display: block; width: 56pt; height: 56pt; flex: 0 0 auto; }
   h2 {
-    font-size: 10.4pt; font-weight: 700; color: #143b40; letter-spacing: 0.01em;
+    font-size: 10.2pt; font-weight: 700; color: #143b40; letter-spacing: 0.01em;
     text-transform: uppercase; border-bottom: 0.5pt solid #a1b7b7;
-    padding-bottom: 2.5pt; margin: 9pt 0 4.5pt;
+    padding-bottom: 2pt; margin: 7.5pt 0 4pt;
   }
-  .role { font-size: 10.2pt; font-weight: 700; margin-top: 4pt; }
-  .role-sub { font-size: 9.7pt; margin-top: 1.5pt; }
+  .role { font-size: 10pt; font-weight: 700; margin-top: 3.5pt; }
+  .role-sub { font-size: 9.4pt; margin-top: 1pt; }
   .role-sub strong { font-weight: 700; }
-  .intern-meta { font-size: 9.5pt; color: #1b2430; margin-top: 1.5pt; }
-  ul { list-style: none; margin: 2pt 0 4pt; }
-  li { position: relative; padding-left: 9pt; font-size: 9.6pt; margin-bottom: 2pt; }
+  .intern-meta { font-size: 9.3pt; color: #1b2430; margin-top: 1pt; }
+  ul { list-style: none; margin: 1.5pt 0 3pt; }
+  li { position: relative; padding-left: 9pt; font-size: 9.35pt; margin-bottom: 1.5pt; }
   li::before { content: "•"; position: absolute; left: 0; color: #1b2430; }
-  p { font-size: 9.6pt; margin-bottom: 3pt; }
-  .compact p { font-size: 9.4pt; line-height: 1.32; margin-bottom: 2pt; }
-  .edu { font-size: 10pt; }
+  p { font-size: 9.35pt; margin-bottom: 2.5pt; }
+  .compact p { font-size: 9.2pt; line-height: 1.29; margin-bottom: 1.8pt; }
+  .edu { font-size: 9.7pt; }
 </style>
 </head>
 <body>
@@ -131,9 +133,10 @@ const html = `<!doctype html>
 
   <section class="compact">
     <h2>Certifications &amp; Professional Credentials</h2>
-    <p><strong>Google Cloud:</strong> ${credLink("gemini-agent-development", "Certified Partner Specialist – Gemini Agent Development")}; ${credLink("gemini-deployment", "Certified Partner Specialist – Gemini Deployment")}.</p>
-    <p><strong>OpenAI Partner Network:</strong> ${credLink("codex-solutions-practitioner")}; ${credLink("codex-deployment-practitioner")}.</p>
-    <p><strong>NVIDIA:</strong> ${credLink("nvidia-ai-advisor-ignite")}. Verify all credentials: <a href="${CREDENTIALS_URL}">${PORTFOLIO_HOST}/credentials</a></p>
+    <p><strong>Google Cloud:</strong> ${credWithDate("gemini-agent-development", "Certified Partner Specialist – Gemini Agent Development")}; ${credWithDate("gemini-deployment", "Certified Partner Specialist – Gemini Deployment")}.</p>
+    <p><strong>OpenAI Partner Network:</strong> ${credWithDate("codex-solutions-practitioner")}; ${credWithDate("codex-deployment-practitioner")}.</p>
+    <p><strong>NVIDIA:</strong> ${credWithDate("nvidia-ai-advisor-ignite")}.</p>
+    <p>Verify all credentials: <a href="${CREDENTIALS_URL}">${PORTFOLIO_HOST}/credentials</a></p>
   </section>
 
   <section>

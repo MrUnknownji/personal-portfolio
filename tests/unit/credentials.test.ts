@@ -156,6 +156,8 @@ describe("verifiable credentials, hero pins, and synchronized V4 résumé", () =
     expect(resume.work[1]?.endDate).toBe("2024-08");
     expect(resume.education[0]?.institution).toBe("DAV College Abohar, Panjab University");
     expect(resume.certificates).toHaveLength(12);
+    expect(resume.certificates[0]?.date).toBe("2026-12-14");
+    expect(resume.certificates.every((c) => /^\d{4}-\d{2}-\d{2}$/.test(c.date ?? ""))).toBe(true);
 
     const fullMd = llmsFull();
     expect(fullMd).toContain("Assistant System Engineer");
@@ -180,14 +182,14 @@ describe("verifiable credentials, hero pins, and synchronized V4 résumé", () =
     expect(home).toContain("CredentialShelf");
   });
 
-  it("ships the approved single-page V4 résumé PDF with clickable /credentials footer and individual badge links", () => {
+  it("ships the approved single-page V5 résumé PDF with month/year issue dates, individual badge links, and clickable /credentials line", () => {
     const pdfBytes = readFileSync(join(process.cwd(), "public/sandeep-kumar-resume.pdf"));
     const pdfLatin = pdfBytes.toString("latin1");
     expect(pdfLatin.startsWith("%PDF-1.4")).toBe(true);
     expect(pdfBytes.length).toBeLessThan(60_000);
     expect(pdfLatin).toContain("/Count 1");
 
-    // All 5 featured credentials carry individual verification URIs, plus the printable /credentials footer link.
+    // All 5 featured credentials carry individual verification URIs, plus the printable /credentials line.
     for (const url of [
       "https://sandeep-portfolio-nu.vercel.app/credentials",
       "https://www.credly.com/badges/a4abedc1-e6e0-428b-b77b-d0d69834523f/public_url",
@@ -198,6 +200,13 @@ describe("verifiable credentials, hero pins, and synchronized V4 résumé", () =
     ]) {
       expect(pdfLatin, `missing PDF URI ${url}`).toContain(`/URI (${url})`);
     }
+    expect(pdfLatin).not.toContain("https://www.credly.com/users/sandeep-kumar.05d1c5f9");
     expect(pdfLatin).not.toContain("https://www.credential.net/profile/sandeepkumar860467/wallet");
+
+    const generator = readFileSync(join(process.cwd(), "scripts/build-resume.mjs"), "utf8");
+    expect(generator).toContain("monthYear");
+    expect(generator).toContain(
+      '<p>Verify all credentials: <a href="${CREDENTIALS_URL}">${PORTFOLIO_HOST}/credentials</a></p>',
+    );
   });
 });

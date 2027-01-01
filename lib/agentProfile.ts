@@ -126,9 +126,8 @@ export function llmsFull() {
     "",
   );
   for (const credential of CREDENTIALS) {
-    const expiry = credential.expires ? ` · Expires ${credential.expires}` : "";
     out.push(
-      `- [${credential.title}](${credential.verifyUrl}) — ${credential.issuer}${expiry}: ${credential.summary}`,
+      `- [${credential.title}](${credential.verifyUrl}) — ${credential.issuer} · Issued ${credential.issued}: ${credential.summary}`,
     );
   }
   out.push("", "## Education", "");
@@ -215,6 +214,15 @@ function dates(period: string) {
   };
 }
 
+/** "14 Dec 2026" -> "2026-12-14" for JSON Resume certificates[].date. */
+function isoDay(text: string) {
+  const match = text.trim().match(/^(\d{1,2})\s+([A-Za-z]{3})[a-z]*\s+(\d{4})$/);
+  if (!match) return undefined;
+  const month = MONTHS.indexOf(match[2].toLowerCase()) + 1;
+  if (!month) return undefined;
+  return `${match[3]}-${String(month).padStart(2, "0")}-${match[1].padStart(2, "0")}`;
+}
+
 /** The résumé in the JSON Resume schema (https://jsonresume.org/schema), which ATS tools import. */
 export function jsonResume() {
   return {
@@ -273,6 +281,7 @@ export function jsonResume() {
     })),
     certificates: CREDENTIALS.map((credential) => ({
       name: credential.title,
+      date: isoDay(credential.issued),
       issuer: credential.issuer,
       url: credential.verifyUrl,
     })),
