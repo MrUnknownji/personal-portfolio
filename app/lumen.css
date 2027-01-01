@@ -2513,6 +2513,12 @@
     color: var(--ld-graphite-2);
     font-size: 15px;
   }
+  .ld-revisions .ld-role-note {
+    margin-bottom: 4px;
+    color: var(--ld-graphite);
+    font-size: 14px;
+    font-weight: 500;
+  }
   .ld-revisions ul {
     display: grid;
     gap: 6px;

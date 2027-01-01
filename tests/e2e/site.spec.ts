@@ -1170,4 +1170,9 @@ test("hero floating credential pins and 12-badge collection work across desktop,
   // Confirm #credentials passes Axe with zero violations.
   const shelfAxe = await new AxeBuilder({ page }).include("#credentials").analyze();
   expect(shelfAxe.violations.map((v) => v.id)).toEqual([]);
+
+  // Stable human-readable /credentials route redirects directly to #credentials with all 12 links.
+  await page.goto("/credentials");
+  await expect(page).toHaveURL(/\/#credentials$/);
+  await expect(page.locator("#credentials .ld-cred-card")).toHaveCount(12);
 });

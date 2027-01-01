@@ -14,7 +14,6 @@ import ProjectSheet, { sheetTimeline } from "@/components/lumen/ProjectSheet";
 import ReplySlip from "@/components/lumen/ReplySlip";
 import { SoftLayers, softStyle } from "@/components/lumen/Soft";
 import WorkRail from "@/components/lumen/WorkRail";
-import { PORTFOLIO_TCS_COPY } from "@/data/credentials";
 import { profileRoles } from "@/data/sections";
 import { PROFILE } from "@/data/profile";
 import { selectedProjects } from "@/data/projects";
@@ -40,12 +39,8 @@ const featured = selectedProjects
 const evidence = selectedProjects
   .filter((project) => project.showcaseVariant || project.category === "Engineering")
   .map(({ id, title, technologies }) => ({ id, title, technologies }));
+const current = PROFILE.experience.find((entry) => "current" in entry && entry.current);
 const studio = PROFILE.experience.find((entry) => entry.organization === "FrameRelay Studio");
-const portfolioExperience = PROFILE.experience.map((entry) =>
-  "current" in entry && entry.current
-    ? { ...entry, role: PORTFOLIO_TCS_COPY.role, summary: PORTFOLIO_TCS_COPY.summary }
-    : entry,
-);
 const PORTRAIT = {
   src: "/images/sandeep-cutout-640.webp",
   avifSrc: "/images/sandeep-cutout-640.avif",
@@ -180,7 +175,7 @@ export default function Home() {
           <dl className="ld-tblock">
             <div className="ld-tblock-wide">
               <dt className="ld-anno">Currently</dt>
-              <dd>{PORTFOLIO_TCS_COPY.currentLabel}</dd>
+              <dd>{current?.current?.label}</dd>
             </div>
             <div className="ld-tblock-wide">
               <dt className="ld-anno">Open to</dt>
@@ -286,19 +281,22 @@ export default function Home() {
         aria-labelledby="ld-about-title"
       >
         <SectionHead sheet="03 · About" id="ld-about-title" title="Built for production.">
-          {PORTFOLIO_TCS_COPY.aboutIntro}
+          {PROFILE.aboutSummary}
         </SectionHead>
         <div className="ld-about">
           <div>
             <h3 className="ld-subhead">Experience</h3>
             <ol className="ld-revisions">
-              {portfolioExperience.map((entry) => (
+              {PROFILE.experience.map((entry) => (
                 <li key={`${entry.role}-${entry.organization}`}>
                   <span className="ld-anno">{entry.period}</span>
                   <div>
                     <h4>
                       {entry.role}, {entry.organization}
                     </h4>
+                    {"roleNote" in entry && entry.roleNote && (
+                      <p className="ld-role-note">{entry.roleNote}</p>
+                    )}
                     <p>{entry.summary}</p>
                     {entry.highlights.length > 0 && (
                       <ul>
@@ -412,7 +410,7 @@ export default function Home() {
             email={SITE_CONFIG.email}
             openTo={PROFILE.openTo}
             location={PROFILE.location}
-            role={`Currently ${PORTFOLIO_TCS_COPY.currentLabel}`}
+            role={current?.current?.label ? `Currently ${current.current.label}` : undefined}
           />
           <div className="ld-reply-note">
             <span className="ld-anno ld-form-label">Or leave a note here</span>

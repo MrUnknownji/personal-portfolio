@@ -63,11 +63,12 @@ const nextConfig = {
       { source: "/api/:path*", headers: [{ key: "Cache-Control", value: "no-store" }] },
     ];
   },
-  // The redesign was reviewed at /review; old links land on the same page at the root.
+  // Stable short URLs that land directly on the corresponding homepage anchors.
   async redirects() {
     return [
       { source: "/review", destination: "/", permanent: true },
       { source: "/review/:path*", destination: "/:path*", permanent: true },
+      { source: "/credentials", destination: "/#credentials", permanent: false },
     ];
   },
   images: {

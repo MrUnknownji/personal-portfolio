@@ -203,18 +203,3 @@ export const HERO_CREDENTIAL_PINS = CREDENTIALS.filter(
 );
 
 export const REMAINING_CREDENTIAL_COUNT = CREDENTIALS.length - HERO_CREDENTIAL_PINS.length;
-
-/**
- * Portfolio-display copy for Sandeep's TCS role. Kept separate from data/profile.ts so
- * public/sandeep-kumar-resume.pdf and /resume.json remain unchanged while the updated résumé
- * is under separate review.
- */
-export const PORTFOLIO_TCS_COPY = {
-  role: "Assistant System Engineer",
-  organization: "Tata Consultancy Services (TCS)",
-  currentLabel: "Assistant System Engineer at TCS",
-  summary:
-    "Working on geospatial road-mapping data for autonomous vehicles, meeting team accuracy targets, quality standards, and delivery deadlines.",
-  aboutIntro:
-    "Assistant System Engineer at TCS working on geospatial road-mapping data for autonomous vehicles, while independently building web applications, Android products, and code-driven motion pipelines.",
-} as const;

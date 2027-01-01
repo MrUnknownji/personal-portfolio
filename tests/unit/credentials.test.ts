@@ -5,15 +5,14 @@ import {
   CREDENTIAL_PROFILES,
   CREDENTIALS,
   HERO_CREDENTIAL_PINS,
-  PORTFOLIO_TCS_COPY,
   REMAINING_CREDENTIAL_COUNT,
 } from "@/data/credentials";
 import { PROFILE } from "@/data/profile";
-import { jsonResume } from "@/lib/agentProfile";
+import { jsonResume, llmsFull, llmsIndex } from "@/lib/agentProfile";
 
 const CLOUDINARY_CRED_PREFIX = "https://res.cloudinary.com/dfwgprzxo/image/upload/";
 
-describe("verifiable credentials and hero floating pins", () => {
+describe("verifiable credentials, hero pins, and synchronized V4 résumé", () => {
   it("contains exactly 12 active verifiable credentials (8 Google Cloud, 4 OpenAI/NVIDIA) and excludes Microsoft", () => {
     expect(CREDENTIALS).toHaveLength(12);
 
@@ -89,22 +88,77 @@ describe("verifiable credentials and hero floating pins", () => {
     }
   });
 
-  it("uses accurate Assistant System Engineer portfolio copy without altering résumé JSON exports", () => {
-    expect(PORTFOLIO_TCS_COPY.role).toBe("Assistant System Engineer");
-    expect(PORTFOLIO_TCS_COPY.currentLabel).toBe("Assistant System Engineer at TCS");
-    expect(PORTFOLIO_TCS_COPY.summary).toMatch(/geospatial road-mapping data/i);
-    expect(PORTFOLIO_TCS_COPY.summary).toMatch(/autonomous vehicles/i);
+  it("synchronizes V4 career facts across PROFILE, resume.json, llms-full.txt, schema, and /credentials redirect", () => {
+    const tcs = PROFILE.experience.find((entry) => "current" in entry && entry.current);
+    expect(tcs?.role).toBe("Assistant System Engineer");
+    expect(tcs?.period).toBe("Nov 2024 — Now");
+    expect(tcs?.roleNote).toContain("Nov 2026–Present");
+    expect(tcs?.roleNote).toContain("Analyst and Graduate Trainee");
+    expect(tcs?.summary).toMatch(/geospatial road-mapping data for autonomous-vehicle projects/i);
 
-    // Ensure data/profile.ts and /resume.json remain unchanged while the updated résumé is reviewed.
-    const current = PROFILE.experience.find((entry) => "current" in entry && entry.current);
-    expect(current?.role).toBe("Programmer / Developer");
-    expect(jsonResume().work[0]?.position).toBe("Programmer / Developer");
+    const pizone = PROFILE.experience.find((entry) => entry.organization.includes("PiZone"));
+    expect(pizone?.organization).toBe("PiZone Infotech Solution Pvt Ltd");
+    expect(pizone?.role).toBe("Software Developer Intern");
+    expect(pizone?.period).toBe("May 2024 — Aug 2024");
+    expect(pizone?.summary).toContain("Sri Ganganagar, Rajasthan");
+    expect(pizone?.summary).toContain("TypeScript");
 
-    // Ensure hero removes mint SoftLayers backdrop and decorative callouts.
+    expect(PROFILE.education[0]).toEqual({
+      period: "2023",
+      title: "B.Sc. (CAS)",
+      institution: "DAV College Abohar, Panjab University",
+    });
+
+    const resume = jsonResume();
+    expect(resume.work[0]?.position).toBe("Assistant System Engineer");
+    expect(resume.work[0]?.startDate).toBe("2024-11");
+    expect(resume.work[1]?.name).toBe("PiZone Infotech Solution Pvt Ltd");
+    expect(resume.work[1]?.startDate).toBe("2024-05");
+    expect(resume.work[1]?.endDate).toBe("2024-08");
+    expect(resume.education[0]?.institution).toBe("DAV College Abohar, Panjab University");
+    expect(resume.certificates).toHaveLength(12);
+
+    const fullMd = llmsFull();
+    expect(fullMd).toContain("Assistant System Engineer");
+    expect(fullMd).toContain("PiZone Infotech Solution Pvt Ltd");
+    expect(fullMd).toContain("DAV College Abohar, Panjab University");
+    expect(fullMd).toContain("/credentials");
+    expect(llmsIndex()).toContain("/credentials");
+    for (const credential of CREDENTIALS) {
+      expect(fullMd).toContain(credential.verifyUrl);
+    }
+
+    const layout = readFileSync(join(process.cwd(), "app/layout.tsx"), "utf8");
+    expect(layout).toContain("hasCredential");
+
+    const nextConfig = readFileSync(join(process.cwd(), "next.config.mjs"), "utf8");
+    expect(nextConfig).toMatch(/source:\s*"\/credentials"[\s\S]*destination:\s*"\/#credentials"/);
+
     const home = readFileSync(join(process.cwd(), "app/page.tsx"), "utf8");
     expect(home).not.toContain("ld-portrait-notes");
     expect(home).not.toMatch(/className="ld-portrait[^"]*ld-soft/);
     expect(home).toContain("PortraitPins");
     expect(home).toContain("CredentialShelf");
+  });
+
+  it("ships the approved single-page V4 résumé PDF with clickable /credentials footer and individual badge links", () => {
+    const pdfBytes = readFileSync(join(process.cwd(), "public/sandeep-kumar-resume.pdf"));
+    const pdfLatin = pdfBytes.toString("latin1");
+    expect(pdfLatin.startsWith("%PDF-1.4")).toBe(true);
+    expect(pdfBytes.length).toBeLessThan(60_000);
+    expect(pdfLatin).toContain("/Count 1");
+
+    // All 5 featured credentials carry individual verification URIs, plus the printable /credentials footer link.
+    for (const url of [
+      "https://sandeep-portfolio-nu.vercel.app/credentials",
+      "https://www.credly.com/badges/a4abedc1-e6e0-428b-b77b-d0d69834523f/public_url",
+      "https://www.credly.com/badges/244846e6-8f8e-4529-9a4c-ddc2e77e3252/public_url",
+      "https://www.credential.net/fdb68928-bff3-4be7-96f2-5370d5db6144",
+      "https://www.credential.net/5b0a3a75-32b0-4be5-b039-6809585dbeab",
+      "https://www.credential.net/4d20c6ca-0c71-407b-89f1-71ccf8565063",
+    ]) {
+      expect(pdfLatin, `missing PDF URI ${url}`).toContain(`/URI (${url})`);
+    }
+    expect(pdfLatin).not.toContain("https://www.credential.net/profile/sandeepkumar860467/wallet");
   });
 });

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PORTFOLIO_TCS_COPY } from "@/data/credentials";
+import { CREDENTIALS, HERO_CREDENTIAL_PINS } from "@/data/credentials";
 import { PROFILE } from "@/data/profile";
 import { selectedProjects } from "@/data/projects";
 import { SITE_CONFIG } from "@/data/site";
@@ -9,17 +9,12 @@ import { SOCIAL_PROFILES } from "@/data/social";
 export const metadata: Metadata = {
   title: "1-page profile",
   description:
-    "Sandeep Kumar's experience, skills, selected projects, and contact details on one page.",
+    "Sandeep Kumar's experience, skills, selected projects, verified credentials, and contact details on one page.",
   alternates: { canonical: "/quick" },
   openGraph: { url: "/quick", title: "1-page profile · Sandeep Kumar" },
 };
 
 const projects = selectedProjects.slice(0, 4);
-const experience = PROFILE.experience.map((entry) =>
-  "current" in entry && entry.current
-    ? { ...entry, role: PORTFOLIO_TCS_COPY.role, summary: PORTFOLIO_TCS_COPY.summary }
-    : entry,
-);
 const host = (url: string) => new URL(url).host;
 
 export default function Quick() {
@@ -28,7 +23,7 @@ export default function Quick() {
       <header className="ld-page-head">
         <span className="ld-anno">1-page profile · Sheet 1 of 1</span>
         <h1>{SITE_CONFIG.name}.</h1>
-        <p>{PROFILE.headline}</p>
+        <p>{PROFILE.aboutSummary}</p>
         <ul className="ld-contact-line">
           <li>{PROFILE.location}</li>
           <li>
@@ -50,13 +45,14 @@ export default function Quick() {
           Experience &amp; education
         </h2>
         <ol className="ld-revisions">
-          {experience.map((entry) => (
+          {PROFILE.experience.map((entry) => (
             <li key={`${entry.role}-${entry.organization}`}>
               <span className="ld-anno">{entry.period}</span>
               <div>
                 <h3>
                   {entry.role}, {entry.organization}
                 </h3>
+                {"roleNote" in entry && entry.roleNote && <p>{entry.roleNote}</p>}
                 <p>{entry.summary}</p>
                 {entry.highlights.length > 0 && (
                   <ul>
@@ -118,6 +114,32 @@ export default function Quick() {
             </li>
           ))}
         </ul>
+      </section>
+
+      <section className="ld-quick-block" aria-labelledby="ld-q-credentials">
+        <h2 id="ld-q-credentials" className="ld-study-label">
+          Verified credentials ({CREDENTIALS.length})
+        </h2>
+        <ul className="ld-quick-projects">
+          {HERO_CREDENTIAL_PINS.map((credential) => (
+            <li key={credential.id}>
+              <h3>
+                <a href={credential.verifyUrl} target="_blank" rel="noopener noreferrer">
+                  {credential.title}
+                </a>
+              </h3>
+              <p className="ld-anno">
+                {credential.issuer}
+                {credential.expires ? ` · Expires ${credential.expires}` : ""}
+              </p>
+            </li>
+          ))}
+        </ul>
+        <p>
+          <Link href="/credentials">
+            Verify all {CREDENTIALS.length} credentials <span aria-hidden="true">→</span>
+          </Link>
+        </p>
       </section>
 
       <div className="ld-actions">
