@@ -1208,3 +1208,51 @@ test("hero floating credential pins and 12-badge collection work across desktop,
   await expect(page).toHaveURL(/\/#credentials$/);
   await expect(page.locator("#credentials .ld-cred-card")).toHaveCount(12);
 });
+
+test("reply slip scissors sit unclipped without circle fill/border, animate while cutting, and contact fields omit focus outline", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const slip = page.locator(".ld-slip");
+  const scissors = slip.locator(".ld-scissors");
+  await scissors.scrollIntoViewIfNeeded();
+  await expect(scissors).toBeVisible();
+
+  const slipBox = (await slip.boundingBox())!;
+  const scissorBox = (await scissors.boundingBox())!;
+  expect(scissorBox.x).toBeGreaterThanOrEqual(slipBox.x);
+  expect(scissorBox.x + scissorBox.width).toBeLessThanOrEqual(slipBox.x + slipBox.width);
+
+  const style = await scissors.evaluate((el) => {
+    const s = getComputedStyle(el);
+    return { bg: s.backgroundColor, border: s.borderTopWidth };
+  });
+  expect(style.bg).toBe("rgba(0, 0, 0, 0)");
+  expect(style.border).toBe("0px");
+
+  // Dragging along the cut line moves the scissors and articulates the blade angle (--snip).
+  const startX = scissorBox.x + scissorBox.width / 2;
+  const startY = scissorBox.y + scissorBox.height / 2;
+  await page.mouse.move(startX, startY);
+  await page.mouse.down();
+  await page.mouse.move(startX + 90, startY, { steps: 6 });
+  const dragSnip = await scissors.evaluate((el) => el.style.getPropertyValue("--snip"));
+  expect(dragSnip).toMatch(/deg$/);
+  await page.mouse.up();
+
+  // Completing the cut reveals the tiny top-right stitch-back button, which stitches the slip back together.
+  await scissors.click();
+  await expect(slip).toHaveAttribute("data-cut", "true");
+  const stitchBtn = slip.getByRole("button", { name: "Stitch the reply slip back together" });
+  await expect(stitchBtn).toBeVisible();
+  await stitchBtn.click();
+  await expect(slip).not.toHaveAttribute("data-cut", "true");
+  await expect(stitchBtn).toBeHidden();
+  await expect(scissors).toBeEnabled();
+
+  // Contact form inputs omit focus outline boxes so only the caret shows on focus.
+  const emailInput = page.locator("#ld-contact-email");
+  await emailInput.scrollIntoViewIfNeeded();
+  await emailInput.focus();
+  await expect(emailInput).toHaveCSS("outline-style", "none");
+});

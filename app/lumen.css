@@ -3483,6 +3483,50 @@
     justify-items: start;
     padding: clamp(24px, 3vw, 38px);
   }
+  .ld-slip-stitch {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 3;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--ld-graphite-2);
+    transition:
+      color 160ms ease,
+      transform 200ms var(--ld-ease-settle);
+  }
+  .ld-slip-stitch svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  @media (hover: hover) {
+    .ld-slip-stitch:hover {
+      color: var(--ld-graphite);
+      transform: rotate(-10deg) scale(1.08);
+    }
+  }
+  .ld-slip-stitch:focus-visible {
+    outline: 2px solid var(--ld-signal-ink);
+    outline-offset: 2px;
+    color: var(--ld-graphite);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ld-slip-stitch,
+    .ld-slip-reply {
+      transition: none;
+    }
+  }
   .ld-slip-reply {
     transform-origin: 30% 0;
     transition:
@@ -3522,29 +3566,76 @@
     transform-origin: left;
   }
   .ld-scissors {
+    --snip: 0deg;
     position: absolute;
-    left: -22px;
-    top: -23px;
+    left: 4px;
+    top: -22px;
     display: grid;
     place-items: center;
     width: 44px;
     height: 44px;
     padding: 0;
-    border: 1.5px solid var(--ld-on-signal);
-    border-radius: 50%;
-    background: var(--ld-signal);
-    color: var(--ld-on-signal);
-    box-shadow: 0 4px 10px -3px var(--ld-shadow);
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: #22251f;
+    box-shadow: none;
     cursor: ew-resize;
     touch-action: none;
   }
+  .ld-scissors:focus-visible {
+    outline: 2px solid var(--ld-signal-ink);
+    outline-offset: 2px;
+  }
   .ld-scissors svg {
-    width: 22px;
-    height: 22px;
+    width: 26px;
+    height: 26px;
     fill: none;
     stroke: currentColor;
-    stroke-width: 1.8;
+    stroke-width: 1.9;
     stroke-linecap: round;
+    stroke-linejoin: round;
+    overflow: visible;
+    filter: drop-shadow(0 1px 0 #fffdf8b3);
+  }
+  .ld-scissor-half {
+    transform-origin: 12.2px 12px;
+  }
+  .ld-scissor-a {
+    transform: rotate(calc(-1 * var(--snip, 0deg)));
+  }
+  .ld-scissor-b {
+    transform: rotate(var(--snip, 0deg));
+  }
+  .ld-scissor-pin {
+    fill: currentColor;
+    stroke: none;
+  }
+  @keyframes ld-snip-a {
+    0%,
+    100% {
+      transform: rotate(0deg);
+    }
+    50% {
+      transform: rotate(-16deg);
+    }
+  }
+  @keyframes ld-snip-b {
+    0%,
+    100% {
+      transform: rotate(0deg);
+    }
+    50% {
+      transform: rotate(16deg);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-ldt-motion="off"]) .ld-scissors[data-cutting="true"] .ld-scissor-a {
+      animation: ld-snip-a 140ms ease-in-out infinite;
+    }
+    :root:not([data-ldt-motion="off"]) .ld-scissors[data-cutting="true"] .ld-scissor-b {
+      animation: ld-snip-b 140ms ease-in-out infinite;
+    }
   }
   .ld-scissors:disabled {
     opacity: 0;
@@ -3625,9 +3716,24 @@
     font-size: 16px;
     resize: vertical;
   }
+  .ld-field-input input:focus,
   .ld-field-input input:focus-visible,
+  .ld-field-input textarea:focus,
   .ld-field-input textarea:focus-visible {
-    outline-offset: 2px;
+    outline: none;
+    caret-color: var(--ld-graphite);
+  }
+  .ld-field-input :is(input, textarea):-webkit-autofill,
+  .ld-field-input :is(input, textarea):-webkit-autofill:hover,
+  .ld-field-input :is(input, textarea):-webkit-autofill:focus,
+  .ld-field-input :is(input, textarea):-webkit-autofill:active,
+  .ld-field-input :is(input, textarea):autofill {
+    -webkit-text-fill-color: var(--ld-graphite-2);
+    color: var(--ld-graphite-2);
+    caret-color: var(--ld-graphite);
+    background-color: transparent;
+    box-shadow: none;
+    transition: background-color 99999s ease-in-out 0s;
   }
   .ld-field-input [aria-invalid="true"] {
     border-color: #b23a1d;
@@ -3661,15 +3767,20 @@
     box-shadow: none;
     transition: border-color 0.2s;
   }
+  :root:not([data-ldt-form-style]) .ld-field-input :is(input, textarea):-webkit-autofill,
+  :root:not([data-ldt-form-style]) .ld-field-input :is(input, textarea):-webkit-autofill:hover,
+  :root:not([data-ldt-form-style]) .ld-field-input :is(input, textarea):-webkit-autofill:focus,
+  :root:not([data-ldt-form-style]) .ld-field-input :is(input, textarea):autofill {
+    transition:
+      border-color 0.2s,
+      background-color 99999s ease-in-out 0s;
+  }
   :root:not([data-ldt-form-style]) .ld-field-input textarea {
     min-height: 192px;
     padding: 0 2px;
     border-bottom: 0;
     line-height: 32px;
     background: repeating-linear-gradient(transparent 0 31px, var(--ld-line-strong) 31px 32px) local;
-  }
-  :root:not([data-ldt-form-style]) .ld-field-input input:focus {
-    border-bottom-color: var(--ld-signal-ink);
   }
   :root:not([data-ldt-form-style]) .ld-field-input [aria-invalid="true"] {
     border-bottom-color: #b23a1d;
