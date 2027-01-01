@@ -778,7 +778,6 @@
     .ld-ghost,
     .ld-sheet-screen,
     .ld-sheet-mat,
-    .ld-portrait picture,
     .ld-cover-frame,
     .ld-shot-frame,
     .ld-film-screen,
@@ -1342,110 +1341,248 @@
   }
   /* Pinned beside the name while the hero scrolls; sticky stays inside the hero's grid area. */
   .ld-portrait {
-    --r: var(--ld-r-lg);
     grid-area: portrait;
     align-self: start;
     position: sticky;
     top: calc(var(--ld-header) + 28px);
-    max-width: calc(390px * var(--ldt-portrait, 1));
+    max-width: calc(430px * var(--ldt-portrait, 1));
     width: 100%;
     justify-self: end;
-    aspect-ratio: 0.82;
+    aspect-ratio: 0.9;
     container-type: inline-size;
+    z-index: 2;
   }
   .ld-portrait picture {
     position: absolute;
     inset: 0;
-    border-radius: inherit;
-    overflow: hidden;
     display: block;
+    pointer-events: none;
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      #000 0%,
+      #000 72%,
+      rgb(0 0 0 / 0.72) 84%,
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      #000 0%,
+      #000 72%,
+      rgb(0 0 0 / 0.72) 84%,
+      transparent 100%
+    );
   }
-  .ld-portrait img {
+  .ld-portrait picture img {
     position: absolute;
-    left: 50%;
+    left: 53%;
     bottom: 0;
-    width: 92%;
+    width: 78%;
     height: auto;
     translate: -50% 0;
   }
-  /* Callouts sit on both sides and each leader ends on the part it names. */
-  .ld-portrait-notes {
+  /* Floating verifiable issuer badges around the portrait (Option 1 composition). */
+  .ld-pins {
     position: absolute;
     inset: 0;
     pointer-events: none;
   }
-  .ld-portrait-notes span {
-    --lead: 10cqw;
+  .ld-pin-wrap {
     position: absolute;
-    padding: 3px 8px;
-    border: 1px solid var(--ld-line-strong);
-    border-radius: 6px;
-    background: var(--ld-paper);
-    font:
-      600 11px/1.3 var(--ld-anno-font),
-      sans-serif;
-    font-variation-settings: "wdth" 75;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    white-space: nowrap;
+    pointer-events: auto;
+    z-index: 2;
   }
-  .ld-portrait-notes span::before,
-  .ld-portrait-notes span::after {
+  .ld-pin-wrap:is(:hover, :focus-within, [data-open="true"]) {
+    z-index: 20;
+  }
+  .ld-pin-wrap[data-slot="top-left"] {
+    left: 4%;
+    top: 5%;
+    --pin-rot: -6deg;
+    --pin-delay: 0s;
+  }
+  .ld-pin-wrap[data-slot="mid-left"] {
+    left: 0%;
+    top: 29%;
+    --pin-rot: -5deg;
+    --pin-delay: -1.4s;
+  }
+  .ld-pin-wrap[data-slot="bottom-left"] {
+    left: 1%;
+    top: 68%;
+    --pin-rot: -2deg;
+    --pin-delay: -2.8s;
+  }
+  .ld-pin-wrap[data-slot="top-right"] {
+    right: 2%;
+    top: 7%;
+    --pin-rot: 4deg;
+    --pin-delay: -0.7s;
+  }
+  .ld-pin-wrap[data-slot="mid-right"] {
+    right: 0%;
+    top: 47%;
+    --pin-rot: 3deg;
+    --pin-delay: -2.1s;
+  }
+  @keyframes ld-pin-float {
+    0%,
+    100% {
+      translate: 0 0;
+    }
+    50% {
+      translate: 0 -4px;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-ldt-motion="off"]) .ld-pin-wrap {
+      animation: ld-pin-float 6.2s ease-in-out var(--pin-delay, 0s) infinite;
+    }
+    :root:not([data-ldt-motion="off"]) .ld-pin-wrap:is(:hover, :focus-within, [data-open="true"]) {
+      animation-play-state: paused;
+    }
+  }
+  .ld-pin-btn {
+    display: grid;
+    place-items: center;
+    width: clamp(54px, 16.5cqw, 72px);
+    height: clamp(54px, 16.5cqw, 72px);
+    padding: 0;
+    border: 0;
+    border-radius: 14px;
+    background: transparent;
+    rotate: var(--pin-rot, 0deg);
+    filter: drop-shadow(0 6px 14px var(--ld-shadow));
+    transition:
+      transform 220ms var(--ld-ease-settle),
+      rotate 220ms var(--ld-ease-settle),
+      filter 220ms ease;
+  }
+  .ld-pin-btn img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    pointer-events: none;
+  }
+  .ld-pin-btn:is(:hover, :focus-visible),
+  .ld-pin-wrap[data-open="true"] .ld-pin-btn {
+    rotate: 0deg;
+    transform: translateY(-2px) scale(1.07);
+    filter: drop-shadow(0 10px 20px var(--ld-shadow));
+  }
+  .ld-pin-btn:focus-visible {
+    outline: 2px solid var(--ld-signal-ink);
+    outline-offset: 4px;
+  }
+  .ld-pin-tip {
+    position: absolute;
+    top: calc(100% + 10px);
+    left: 0;
+    width: 236px;
+    padding: 11px 13px;
+    border: 1px solid var(--ld-line-strong);
+    border-radius: 12px;
+    background: var(--ld-key);
+    color: var(--ld-graphite);
+    box-shadow: 0 12px 28px var(--ld-shadow);
+    text-align: left;
+    z-index: 25;
+  }
+  .ld-pin-tip::before {
     content: "";
     position: absolute;
-    top: 50%;
+    top: -6px;
+    left: 24px;
+    width: 10px;
+    height: 10px;
+    rotate: 45deg;
+    border-top: 1px solid var(--ld-line-strong);
+    border-left: 1px solid var(--ld-line-strong);
+    background: var(--ld-key);
   }
-  /* Leaders and pins cross the accent card and the photo, so they are drawn in fixed dark ink with
-     a pale halo: readable on the accent, on the jacket and on the page, in either theme. */
-  .ld-portrait-notes span::before {
-    width: var(--lead);
-    height: 1.5px;
-    margin-top: -0.75px;
-    background: #15170f;
-    box-shadow: 0 0 0 1px #fbfcf7b3;
+  .ld-pin-wrap[data-slot="top-right"] .ld-pin-tip,
+  .ld-pin-wrap[data-slot="mid-right"] .ld-pin-tip {
+    left: auto;
+    right: 0;
   }
-  .ld-portrait-notes span::after {
-    width: 9px;
-    height: 9px;
-    margin-top: -4.5px;
-    border-radius: 50%;
-    background: #15170f;
-    box-shadow:
-      0 0 0 2px #fbfcf7,
-      0 0 0 3px #15170f59;
+  .ld-pin-wrap[data-slot="top-right"] .ld-pin-tip::before,
+  .ld-pin-wrap[data-slot="mid-right"] .ld-pin-tip::before {
+    left: auto;
+    right: 24px;
   }
-  .ld-portrait-notes [data-note="developer"],
-  .ld-portrait-notes [data-note="motion"] {
-    left: -14px;
-    border-left: 2px solid var(--ld-signal-ink);
+  .ld-pin-wrap[data-slot="bottom-left"] .ld-pin-tip {
+    top: auto;
+    bottom: calc(100% + 10px);
   }
-  .ld-portrait-notes [data-note="developer"]::before,
-  .ld-portrait-notes [data-note="motion"]::before {
-    left: 100%;
+  .ld-pin-wrap[data-slot="bottom-left"] .ld-pin-tip::before {
+    top: auto;
+    bottom: -6px;
+    border-top: 0;
+    border-left: 0;
+    border-right: 1px solid var(--ld-line-strong);
+    border-bottom: 1px solid var(--ld-line-strong);
   }
-  .ld-portrait-notes [data-note="developer"]::after,
-  .ld-portrait-notes [data-note="motion"]::after {
-    left: calc(100% + var(--lead) - 4px);
+  .ld-pin-tip-title {
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.28;
+    color: var(--ld-graphite);
   }
-  .ld-portrait-notes [data-note="developer"] {
-    --lead: 13cqw;
-    top: 21%;
+  .ld-pin-tip-issuer {
+    margin-top: 2px;
+    font-size: 11.5px;
+    line-height: 1.3;
+    color: var(--ld-graphite-2);
   }
-  .ld-portrait-notes [data-note="motion"] {
-    --lead: 7cqw;
-    top: 63%;
+  .ld-pin-tip-desc {
+    margin-top: 6px;
+    font-size: 12px;
+    line-height: 1.42;
+    color: var(--ld-graphite-2);
   }
-  .ld-portrait-notes [data-note="systems"] {
-    --lead: 15cqw;
-    right: -14px;
-    top: 80%;
-    border-right: 2px solid var(--ld-signal-ink);
+  .ld-pin-tip-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 8px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ld-signal-ink);
+    text-decoration: underline;
+    text-underline-offset: 2px;
   }
-  .ld-portrait-notes [data-note="systems"]::before {
-    right: 100%;
+  .ld-pin-more {
+    position: absolute;
+    right: 4%;
+    bottom: 13%;
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 38px;
+    min-height: 28px;
+    padding: 4px 10px;
+    border: 1px solid var(--ld-line-strong);
+    border-radius: 999px;
+    background: var(--ld-key);
+    color: var(--ld-graphite);
+    font:
+      600 12px/1 var(--ld-text),
+      sans-serif;
+    font-variant-numeric: tabular-nums;
+    text-decoration: none;
+    box-shadow: 0 4px 12px var(--ld-shadow);
+    transition:
+      border-color 0.2s,
+      color 0.2s,
+      transform 220ms var(--ld-ease-settle);
   }
-  .ld-portrait-notes [data-note="systems"]::after {
-    right: calc(100% + var(--lead) - 4px);
+  .ld-pin-more:is(:hover, :focus-visible) {
+    border-color: var(--ld-signal-ink);
+    color: var(--ld-signal-ink);
+    transform: translateY(-1px);
+  }
+  .ld-pin-tip-mobile {
+    display: none;
   }
   .ld-hero-body {
     grid-area: body;
@@ -1481,8 +1618,84 @@
     .ld-portrait {
       position: relative;
       top: auto;
-      justify-self: start;
-      max-width: min(340px, 78vw);
+      justify-self: center;
+      display: grid;
+      justify-items: center;
+      gap: 14px;
+      max-width: min(360px, 100%);
+      aspect-ratio: auto;
+    }
+    .ld-portrait picture {
+      position: relative;
+      inset: auto;
+      width: min(260px, 72vw);
+      aspect-ratio: 0.82;
+    }
+    .ld-portrait picture img {
+      left: 50%;
+      width: 92%;
+    }
+    .ld-pins {
+      position: relative;
+      inset: auto;
+      pointer-events: auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+    }
+    .ld-pin-wrap {
+      position: static;
+      animation: none !important;
+    }
+    .ld-pin-btn {
+      width: 48px;
+      height: 48px;
+      rotate: 0deg;
+    }
+    .ld-pin-more {
+      position: static;
+      min-height: 36px;
+      padding: 6px 12px;
+    }
+    .ld-pin-tip {
+      display: none !important;
+    }
+    .ld-pin-tip-mobile {
+      display: block;
+      flex: 1 0 100%;
+      width: 100%;
+      margin-top: 2px;
+      padding: 12px 14px;
+      border: 1px solid var(--ld-line-strong);
+      border-radius: 12px;
+      background: var(--ld-key);
+      box-shadow: 0 8px 20px var(--ld-shadow);
+      text-align: left;
+    }
+    .ld-pin-tip-mobile-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .ld-pin-tip-close {
+      display: inline-grid;
+      place-items: center;
+      min-width: 32px;
+      min-height: 32px;
+      margin: -4px -6px 0 0;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--ld-graphite-2);
+      font-size: 13px;
+    }
+    .ld-pin-tip-close:is(:hover, :focus-visible) {
+      color: var(--ld-graphite);
+      background: var(--ld-line);
     }
     /* A pressed letter must not change its advance width and wrap the name or move the portrait. */
     .ld-hero .ld-ch {
@@ -2417,6 +2630,123 @@
   }
   @media (max-width: 420px) {
     .ld-roles {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  /* ---------- Verified credentials collection ---------- */
+  .ld-creds {
+    margin-top: clamp(36px, 5vw, 56px);
+    padding-top: clamp(28px, 4vw, 40px);
+    border-top: 1px solid var(--ld-line-strong);
+    scroll-margin-top: calc(var(--ld-header) + 24px);
+  }
+  .ld-creds-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 14px 28px;
+    margin-bottom: 20px;
+  }
+  .ld-creds-head .ld-subhead {
+    margin-bottom: 0;
+  }
+  .ld-creds-note {
+    margin-top: 4px;
+    max-width: 62ch;
+    color: var(--ld-graphite-2);
+    font-size: 14.5px;
+  }
+  .ld-creds-profiles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+  .ld-cred-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    list-style: none;
+  }
+  .ld-cred-card {
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    height: 100%;
+    padding: 11px 13px;
+    border: 1px solid var(--ld-line-strong);
+    border-radius: 14px;
+    background: var(--ld-sheet);
+    color: var(--ld-graphite);
+    text-decoration: none;
+    transition:
+      border-color 0.2s,
+      background-color 0.2s;
+  }
+  @media (hover: hover) {
+    .ld-cred-card:hover {
+      border-color: var(--ld-signal-ink);
+      background: color-mix(in srgb, var(--ld-signal) 6%, var(--ld-sheet));
+    }
+    .ld-cred-card:hover .ld-cred-arrow {
+      translate: 2px -2px;
+      color: var(--ld-signal-ink);
+    }
+  }
+  .ld-cred-card:focus-visible {
+    outline: 2px solid var(--ld-signal-ink);
+    outline-offset: 2px;
+  }
+  .ld-cred-art {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    padding: 3px;
+    border: 1px solid #22251f18;
+    border-radius: 10px;
+    background: #fbfcf7;
+  }
+  .ld-cred-art img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .ld-cred-body {
+    display: grid;
+    gap: 3px;
+    min-width: 0;
+  }
+  .ld-cred-title {
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1.28;
+    color: var(--ld-graphite);
+  }
+  .ld-cred-meta {
+    font-size: 12px;
+    line-height: 1.3;
+    color: var(--ld-graphite-2);
+  }
+  .ld-cred-arrow {
+    color: var(--ld-graphite-2);
+    font-size: 13px;
+    font-weight: 600;
+    transition:
+      translate 0.2s,
+      color 0.2s;
+  }
+  @media (max-width: 960px) {
+    .ld-cred-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 580px) {
+    .ld-cred-grid {
       grid-template-columns: minmax(0, 1fr);
     }
   }

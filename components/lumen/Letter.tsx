@@ -1,9 +1,9 @@
+import { PORTFOLIO_TCS_COPY } from "@/data/credentials";
 import { PROFILE } from "@/data/profile";
 import { selectedProjects } from "@/data/projects";
 import { SITE_CONFIG } from "@/data/site";
 import { PaperLayers } from "./Paper";
 
-const current = PROFILE.experience.find((entry) => "current" in entry && entry.current);
 const studio = PROFILE.experience.find((entry) => entry.organization === "FrameRelay Studio");
 const built = new Date();
 const dated = built.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
@@ -74,11 +74,13 @@ export default function Letter() {
                   Android, and Node.js.
                 </p>
                 <p>
-                  Currently a {current?.role.toLowerCase()} at {current?.organization}, I also built
-                  and operate the website and Remotion film pipeline for {studio?.organization}{" "}
-                  (founded by Sunil Kumar), engineer Clearleaf Android products (Vani and Mirror),
-                  and produce 3D visual explainers on CruxLog. The {selectedProjects.length} case
-                  studies above carry repository-verified numbers.
+                  Currently an {PORTFOLIO_TCS_COPY.role} at {PORTFOLIO_TCS_COPY.organization}, I
+                  work on geospatial road-mapping data for autonomous vehicles with team-based
+                  accuracy, quality standards, and deadlines. Independently, I built and operate the
+                  website and Remotion film pipeline for {studio?.organization} (founded by Sunil
+                  Kumar), develop Clearleaf Android products (Vani and Mirror), and produce 3D
+                  visual explainers on CruxLog. The {selectedProjects.length} case studies above
+                  carry repository-verified numbers.
                 </p>
                 <p>
                   Open to {PROFILE.openTo.toLowerCase()} — reach out if you&apos;d like a technical

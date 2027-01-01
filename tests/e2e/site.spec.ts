@@ -4,7 +4,9 @@ import AxeBuilder from "@axe-core/playwright";
 test("home is accessible, indexable and ships the site's look", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1, name: "Sandeep Kumar" })).toBeVisible();
-  await expect(page.locator(".ld-tblock").first()).toContainText("Programmer / Developer at TCS");
+  await expect(page.locator(".ld-tblock").first()).toContainText(
+    "Assistant System Engineer at TCS",
+  );
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /index, follow/);
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     "href",
@@ -1029,4 +1031,143 @@ test("party streams cross-origin Cloudinary audio with nonzero Web Audio analyse
   expect(corsOrCspIssues).toEqual([]);
 
   await page.getByRole("button", { name: "Stop the party" }).click();
+});
+
+test("hero floating credential pins and 12-badge collection work across desktop, mobile, themes, and reduced motion", async ({
+  page,
+}, testInfo) => {
+  const isMobile = testInfo.project.name.includes("mobile");
+  await page.goto("/");
+
+  const portrait = page.locator(".ld-hero .ld-portrait");
+  await expect(portrait).toBeVisible();
+  await expect(portrait).not.toHaveClass(/\bld-soft\b/);
+  await expect(page.locator(".ld-portrait-notes")).toHaveCount(0);
+
+  // Portrait uses a smooth CSS mask fade instead of a mint backdrop card.
+  const maskImage = await portrait.locator("picture").evaluate((el) => {
+    const style = getComputedStyle(el);
+    return style.maskImage || style.webkitMaskImage;
+  });
+  expect(maskImage).toContain("linear-gradient");
+
+  const pinButtons = portrait.locator(".ld-pin-btn");
+  await expect(pinButtons).toHaveCount(5);
+  const morePill = portrait.locator(".ld-pin-more");
+  await expect(morePill).toHaveText("+7");
+  await expect(morePill).toHaveAttribute("href", "#credentials");
+
+  // Scroll portrait into view so lazy badge artwork decodes cleanly on mobile too.
+  await portrait.scrollIntoViewIfNeeded();
+  for (let i = 0; i < 5; i++) {
+    await expect
+      .poll(() =>
+        pinButtons
+          .nth(i)
+          .locator("img")
+          .evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0),
+      )
+      .toBe(true);
+  }
+
+  // On desktop, pins stay clear of the left hero column and central portrait face.
+  if (!isMobile) {
+    const heroBodyBox = (await page.locator(".ld-hero-body").boundingBox())!;
+    const portraitBox = (await portrait.boundingBox())!;
+    const faceBox = {
+      x: portraitBox.x + portraitBox.width * 0.36,
+      y: portraitBox.y + portraitBox.height * 0.16,
+      width: portraitBox.width * 0.32,
+      height: portraitBox.height * 0.32,
+    };
+    for (let i = 0; i < 5; i++) {
+      const box = (await pinButtons.nth(i).boundingBox())!;
+      expect(box.x).toBeGreaterThanOrEqual(heroBodyBox.x + heroBodyBox.width - 2);
+      const overlapsFace =
+        box.x < faceBox.x + faceBox.width &&
+        box.x + box.width > faceBox.x &&
+        box.y < faceBox.y + faceBox.height &&
+        box.y + box.height > faceBox.y;
+      expect(overlapsFace, `pin ${i} should not cover the face`).toBe(false);
+    }
+  } else {
+    // Mobile viewport has zero horizontal overflow from pins or tooltips.
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(1);
+  }
+
+  // Interactive tooltip: click/tap opens compact date-free tooltip with verification link; Escape closes.
+  const deploymentBtn = portrait.getByRole("button", { name: "Codex Deployment Practitioner" });
+  await deploymentBtn.click();
+  await expect(deploymentBtn).toHaveAttribute("aria-expanded", "true");
+
+  const visibleTip = isMobile
+    ? portrait.locator(".ld-pin-tip-mobile")
+    : portrait.locator("#ld-pin-tip-codex-deployment-practitioner");
+  await expect(visibleTip).toBeVisible();
+  const tipText = (await visibleTip.textContent()) ?? "";
+  expect(tipText).toContain("Codex Deployment Practitioner");
+  expect(tipText).toContain("OpenAI Partner Network");
+  expect(tipText).not.toMatch(/\b202\d\b|Expires/i);
+  await expect(visibleTip.getByRole("link", { name: /Verify credential/ })).toHaveAttribute(
+    "href",
+    "https://www.credential.net/5b0a3a75-32b0-4be5-b039-6809585dbeab",
+  );
+
+  await page.keyboard.press("Escape");
+  await expect(deploymentBtn).toHaveAttribute("aria-expanded", "false");
+  await expect(visibleTip).toBeHidden();
+
+  // Keyboard focus on a right-side pin opens its tooltip and Escape dismisses cleanly.
+  const nvidiaBtn = portrait.getByRole("button", { name: "AI Advisor Ignite" });
+  const nvidiaTip = isMobile
+    ? portrait.locator(".ld-pin-tip-mobile")
+    : portrait.locator("#ld-pin-tip-nvidia-ai-advisor-ignite");
+  await nvidiaBtn.focus();
+  await expect(nvidiaTip).toBeVisible();
+  await expect(nvidiaTip).toContainText("NVIDIA");
+  await page.keyboard.press("Escape");
+  await expect(nvidiaTip).toBeHidden();
+
+  // Dark theme & reduced-motion support.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const animationName = await portrait
+    .locator(".ld-pin-wrap")
+    .first()
+    .evaluate((el) => getComputedStyle(el).animationName);
+  expect(animationName).toBe("none");
+
+  await page.evaluate(() => document.documentElement.setAttribute("data-ld-theme", "dark"));
+  await deploymentBtn.click();
+  await expect(visibleTip).toBeVisible();
+  const darkResults = await new AxeBuilder({ page }).include(".ld-hero").analyze();
+  expect(darkResults.violations.map((v) => v.id)).toEqual([]);
+  await page.keyboard.press("Escape");
+  await page.evaluate(() => document.documentElement.removeAttribute("data-ld-theme"));
+
+  // Complete compact 12-credential verifiable collection in #credentials.
+  const shelf = page.locator("#credentials");
+  await shelf.scrollIntoViewIfNeeded();
+  await expect(shelf).toBeVisible();
+  const cards = shelf.locator(".ld-cred-card");
+  await expect(cards).toHaveCount(12);
+  await expect(shelf).not.toContainText(/Microsoft/i);
+  await expect(shelf).toContainText("Certified Partner Specialist: Gemini Agent Development");
+  await expect(shelf).toContainText("Expires 21 Feb 2027");
+  await expect(shelf).toContainText("Certified Partner Specialist: Gemini Deployment");
+  await expect(shelf).toContainText("Expires 8 Apr 2027");
+  await expect(shelf.getByRole("link", { name: /Credly profile/ })).toHaveAttribute(
+    "href",
+    "https://www.credly.com/users/sandeep-kumar.05d1c5f9",
+  );
+  await expect(shelf.getByRole("link", { name: /Accredible wallet/ })).toHaveAttribute(
+    "href",
+    "https://www.credential.net/profile/sandeepkumar860467/wallet",
+  );
+
+  // Confirm #credentials passes Axe with zero violations.
+  const shelfAxe = await new AxeBuilder({ page }).include("#credentials").analyze();
+  expect(shelfAxe.violations.map((v) => v.id)).toEqual([]);
 });

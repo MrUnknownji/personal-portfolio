@@ -2,16 +2,19 @@ import { prefetchDNS, preload } from "react-dom";
 import BuildMap from "@/components/lumen/BuildMap";
 import ContactForm from "@/components/lumen/ContactForm";
 import CopyEmail from "@/components/lumen/CopyEmail";
+import CredentialShelf from "@/components/lumen/CredentialShelf";
 import CruxLogCard from "@/components/lumen/CruxLogCard";
 import LabStudies from "@/components/lumen/LabStudies";
 import Letter from "@/components/lumen/Letter";
 import MeasuredWord from "@/components/lumen/MeasuredWord";
 import PinnedHead from "@/components/lumen/PinnedHead";
+import PortraitPins from "@/components/lumen/PortraitPins";
 import PrefetchLink from "@/components/lumen/PrefetchLink";
 import ProjectSheet, { sheetTimeline } from "@/components/lumen/ProjectSheet";
 import ReplySlip from "@/components/lumen/ReplySlip";
 import { SoftLayers, softStyle } from "@/components/lumen/Soft";
 import WorkRail from "@/components/lumen/WorkRail";
+import { PORTFOLIO_TCS_COPY } from "@/data/credentials";
 import { profileRoles } from "@/data/sections";
 import { PROFILE } from "@/data/profile";
 import { selectedProjects } from "@/data/projects";
@@ -37,14 +40,18 @@ const featured = selectedProjects
 const evidence = selectedProjects
   .filter((project) => project.showcaseVariant || project.category === "Engineering")
   .map(({ id, title, technologies }) => ({ id, title, technologies }));
-const current = PROFILE.experience.find((entry) => "current" in entry && entry.current);
 const studio = PROFILE.experience.find((entry) => entry.organization === "FrameRelay Studio");
+const portfolioExperience = PROFILE.experience.map((entry) =>
+  "current" in entry && entry.current
+    ? { ...entry, role: PORTFOLIO_TCS_COPY.role, summary: PORTFOLIO_TCS_COPY.summary }
+    : entry,
+);
 const PORTRAIT = {
   src: "/images/sandeep-cutout-640.webp",
   avifSrc: "/images/sandeep-cutout-640.avif",
   avifSrcSet: [360, 520, 640, 960].map((w) => `/images/sandeep-cutout-${w}.avif ${w}w`).join(", "),
   srcSet: [520, 640, 960].map((w) => `/images/sandeep-cutout-${w}.webp ${w}w`).join(", "),
-  sizes: "(max-width: 435px) 72vw, (max-width: 860px) 313px, 359px",
+  sizes: "(max-width: 435px) 72vw, (max-width: 860px) 260px, 340px",
 };
 const pad = (value: number) => String(value).padStart(2, "0");
 
@@ -173,7 +180,7 @@ export default function Home() {
           <dl className="ld-tblock">
             <div className="ld-tblock-wide">
               <dt className="ld-anno">Currently</dt>
-              <dd>{current?.current?.label}</dd>
+              <dd>{PORTFOLIO_TCS_COPY.currentLabel}</dd>
             </div>
             <div className="ld-tblock-wide">
               <dt className="ld-anno">Open to</dt>
@@ -199,8 +206,7 @@ export default function Home() {
             </div>
           </dl>
         </div>
-        <figure className="ld-portrait ld-soft" style={softStyle("signal", 12)}>
-          <SoftLayers z={12} sheen={false} />
+        <figure className="ld-portrait">
           <picture>
             {/* The browser picks by rendered width and pixel density: AVIF first, WebP fallback. */}
             <source type="image/avif" srcSet={PORTRAIT.avifSrcSet} sizes={PORTRAIT.sizes} />
@@ -216,11 +222,7 @@ export default function Home() {
               decoding="async"
             />
           </picture>
-          <figcaption className="ld-portrait-notes" aria-hidden="true">
-            <span data-note="developer">01 · Engineering</span>
-            <span data-note="motion">02 · Motion</span>
-            <span data-note="systems">03 · Systems</span>
-          </figcaption>
+          <PortraitPins />
         </figure>
       </section>
 
@@ -284,13 +286,13 @@ export default function Home() {
         aria-labelledby="ld-about-title"
       >
         <SectionHead sheet="03 · About" id="ld-about-title" title="Built for production.">
-          {PROFILE.aboutSummary}
+          {PORTFOLIO_TCS_COPY.aboutIntro}
         </SectionHead>
         <div className="ld-about">
           <div>
             <h3 className="ld-subhead">Experience</h3>
             <ol className="ld-revisions">
-              {PROFILE.experience.map((entry) => (
+              {portfolioExperience.map((entry) => (
                 <li key={`${entry.role}-${entry.organization}`}>
                   <span className="ld-anno">{entry.period}</span>
                   <div>
@@ -373,6 +375,7 @@ export default function Home() {
             </div>
           </div>
         </div>
+        <CredentialShelf />
       </section>
 
       <section id="lab" className="ld-section ld-wrap ld-deferred" aria-labelledby="ld-lab-title">
@@ -409,7 +412,7 @@ export default function Home() {
             email={SITE_CONFIG.email}
             openTo={PROFILE.openTo}
             location={PROFILE.location}
-            role={current?.current?.label ? `Currently ${current.current.label}` : undefined}
+            role={`Currently ${PORTFOLIO_TCS_COPY.currentLabel}`}
           />
           <div className="ld-reply-note">
             <span className="ld-anno ld-form-label">Or leave a note here</span>

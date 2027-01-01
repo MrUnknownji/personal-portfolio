@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PORTFOLIO_TCS_COPY } from "@/data/credentials";
 import { PROFILE } from "@/data/profile";
 import { selectedProjects } from "@/data/projects";
 import { SITE_CONFIG } from "@/data/site";
@@ -14,6 +15,11 @@ export const metadata: Metadata = {
 };
 
 const projects = selectedProjects.slice(0, 4);
+const experience = PROFILE.experience.map((entry) =>
+  "current" in entry && entry.current
+    ? { ...entry, role: PORTFOLIO_TCS_COPY.role, summary: PORTFOLIO_TCS_COPY.summary }
+    : entry,
+);
 const host = (url: string) => new URL(url).host;
 
 export default function Quick() {
@@ -44,7 +50,7 @@ export default function Quick() {
           Experience &amp; education
         </h2>
         <ol className="ld-revisions">
-          {PROFILE.experience.map((entry) => (
+          {experience.map((entry) => (
             <li key={`${entry.role}-${entry.organization}`}>
               <span className="ld-anno">{entry.period}</span>
               <div>
