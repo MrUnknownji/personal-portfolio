@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { CREDENTIALS, HERO_CREDENTIAL_PINS } from "@/data/credentials";
 import { PROFILE } from "@/data/profile";
 import { selectedProjects } from "@/data/projects";
 import { SITE_CONFIG } from "@/data/site";
@@ -8,7 +9,7 @@ import { SOCIAL_PROFILES } from "@/data/social";
 export const metadata: Metadata = {
   title: "1-page profile",
   description:
-    "Sandeep Kumar's experience, skills, selected projects, and contact details on one page.",
+    "Sandeep Kumar's experience, skills, selected projects, verified credentials, and contact details on one page.",
   alternates: { canonical: "/quick" },
   openGraph: { url: "/quick", title: "1-page profile · Sandeep Kumar" },
 };
@@ -22,7 +23,7 @@ export default function Quick() {
       <header className="ld-page-head">
         <span className="ld-anno">1-page profile · Sheet 1 of 1</span>
         <h1>{SITE_CONFIG.name}.</h1>
-        <p>{PROFILE.headline}</p>
+        <p>{PROFILE.aboutSummary}</p>
         <ul className="ld-contact-line">
           <li>{PROFILE.location}</li>
           <li>
@@ -51,6 +52,7 @@ export default function Quick() {
                 <h3>
                   {entry.role}, {entry.organization}
                 </h3>
+                {"roleNote" in entry && entry.roleNote && <p>{entry.roleNote}</p>}
                 <p>{entry.summary}</p>
                 {entry.highlights.length > 0 && (
                   <ul>
@@ -112,6 +114,30 @@ export default function Quick() {
             </li>
           ))}
         </ul>
+      </section>
+
+      <section className="ld-quick-block" aria-labelledby="ld-q-credentials">
+        <h2 id="ld-q-credentials" className="ld-study-label">
+          Verified credentials ({CREDENTIALS.length})
+        </h2>
+        <ul className="ld-quick-projects">
+          {HERO_CREDENTIAL_PINS.map((credential) => (
+            <li key={credential.id}>
+              <h3>
+                <a href={credential.verifyUrl} target="_blank" rel="noopener noreferrer">
+                  {credential.title}
+                </a>
+              </h3>
+              <p className="ld-anno">
+                {credential.issuer} · Issued {credential.issued}
+              </p>
+            </li>
+          ))}
+        </ul>
+        <p>
+          Verify all {CREDENTIALS.length} credentials:{" "}
+          <Link href="/credentials">sandeep-portfolio-nu.vercel.app/credentials</Link>
+        </p>
       </section>
 
       <div className="ld-actions">

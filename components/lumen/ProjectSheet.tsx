@@ -8,14 +8,6 @@ const pad = (value: number) => String(value).padStart(2, "0");
 export const sheetTimeline = (index: number) => `--ld-sheet-${index}`;
 
 /**
- * Stills chosen for the work sheets. FrameRelay's sheet is about the painted site built for it,
- * so it shows that site rather than a client-style product film.
- */
-const stills: Partial<Record<number, string>> = {
-  13: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1798460974/portfolio/projects/framerelay/hero.webp",
-};
-
-/**
  * A featured project drawn as one sheet of a drawing set: the screen sits in a neutral bezel, the
  * copy carries a large index number, and the evidence reads like dimensions. On wide screens the
  * sheets stack as you scroll, each one settling over the last.
@@ -30,7 +22,6 @@ export default function ProjectSheet({
   last: boolean;
 }) {
   const caseStudy = `/my-projects/${project.id}`;
-  const still = stills[project.id];
   const host = project.demoLink ? new URL(project.demoLink).host.replace(/^www\./, "") : null;
   return (
     <article
@@ -48,9 +39,10 @@ export default function ProjectSheet({
       <figure className="ld-sheet-mat">
         <div className="ld-sheet-screen">
           <Image
-            src={still ?? project.image}
-            alt={still ? `${project.title} website` : `${project.title} interface`}
+            src={project.image}
+            alt={host ? `${project.title} website` : `${project.title} interface`}
             fill
+            style={project.imagePosition ? { objectPosition: project.imagePosition } : undefined}
             sizes="(max-width: 600px) calc(100vw - 84px), (max-width: 900px) 75vw, 590px"
             fetchPriority="low"
           />

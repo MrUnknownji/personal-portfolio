@@ -20,6 +20,8 @@ export interface Project {
   shortDescription: string;
   longDescription: string;
   image: string;
+  /** Optional CSS object-position for wide hero crops (defaults to "top center"). */
+  imagePosition?: string;
   technologies: string[];
   features: string[];
   demoLink?: string;
@@ -68,6 +70,7 @@ export type ProjectSummary = Pick<
   | "title"
   | "shortDescription"
   | "image"
+  | "imagePosition"
   | "technologies"
   | "category"
   | "year"

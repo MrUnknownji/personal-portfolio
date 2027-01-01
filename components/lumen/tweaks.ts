@@ -256,7 +256,7 @@ export const GROUPS: Group[] = [
         unit: "",
         css: "--ldt-portrait",
       },
-      { type: "toggle", key: "callouts", label: "Portrait callouts", def: true },
+      { type: "toggle", key: "callouts", label: "Credential pins", def: true },
       { type: "toggle", key: "measure", label: "Measured name (px label)", def: true },
       { type: "toggle", key: "tblock", label: "Hero facts block", def: true },
     ],

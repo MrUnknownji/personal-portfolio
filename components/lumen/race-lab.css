@@ -484,4 +484,11 @@
       justify-self: start;
     }
   }
+  @media (prefers-reduced-motion: reduce) {
+    .ld-seg-marker,
+    .ld-seg button,
+    .ld-rl-verdict {
+      transition: none;
+    }
+  }
 }

@@ -4,6 +4,7 @@
  * scraping animated pages. Everything is built from the typed data the site renders, so it can never
  * say more than the site does, and it changes when they change.
  */
+import { CREDENTIAL_PROFILES, CREDENTIALS } from "@/data/credentials";
 import { PROFILE } from "@/data/profile";
 import { selectedProjects } from "@/data/projects";
 import { projectStories } from "@/data/projectStories";
@@ -20,10 +21,13 @@ const stack = [...new Set(selectedProjects.flatMap((project) => project.technolo
 const links = [
   { label: "Portfolio", href: SITE_URL },
   { label: "One-page profile", href: absolute("/quick") },
+  { label: "Verified credentials", href: absolute("/credentials") },
   { label: "Résumé (PDF)", href: absolute(PROFILE.resumePath) },
   { label: "Résumé (JSON Resume)", href: absolute("/resume.json") },
   { label: "GitHub", href: SOCIAL_PROFILES.github.href },
   { label: "LinkedIn", href: SOCIAL_PROFILES.linkedin.href },
+  { label: "Credly profile", href: CREDENTIAL_PROFILES.credly.href },
+  { label: "Accredible wallet", href: CREDENTIAL_PROFILES.accredible.href },
   { label: "CruxLog YouTube (@cruxlog)", href: SOCIAL_PROFILES.cruxlogYouTube.href },
   { label: "CruxLog Instagram (@cruxlogs)", href: SOCIAL_PROFILES.cruxlogInstagram.href },
 ];
@@ -54,6 +58,7 @@ export function llmsIndex() {
     `- [Résumé as JSON Resume](${absolute("/resume.json")}): the same facts in the jsonresume.org schema.`,
     `- [Résumé PDF](${absolute(PROFILE.resumePath)})`,
     `- [One-page profile](${absolute("/quick")})`,
+    `- [Verified credentials (${CREDENTIALS.length})](${absolute("/credentials")})`,
     "",
     "## Selected work",
     "",
@@ -107,12 +112,25 @@ export function llmsFull() {
     "",
   ];
   for (const entry of PROFILE.experience) {
-    out.push(`### ${entry.role}, ${entry.organization} (${entry.period})`, "", entry.summary, "");
+    out.push(`### ${entry.role}, ${entry.organization} (${entry.period})`, "");
+    if ("roleNote" in entry && entry.roleNote) out.push(entry.roleNote, "");
+    out.push(entry.summary, "");
     for (const item of entry.highlights)
       out.push(`- ${item.text}${item.href ? ` (${link(item.href)})` : ""}`);
     if (entry.highlights.length) out.push("");
   }
-  out.push("## Education", "");
+  out.push(
+    "## Verified credentials",
+    "",
+    `All ${CREDENTIALS.length} personal verifiable credentials are listed at ${absolute("/credentials")} (no company-level partnership claims).`,
+    "",
+  );
+  for (const credential of CREDENTIALS) {
+    out.push(
+      `- [${credential.title}](${credential.verifyUrl}) — ${credential.issuer} · Issued ${credential.issued}: ${credential.summary}`,
+    );
+  }
+  out.push("", "## Education", "");
   for (const entry of PROFILE.education)
     out.push(`- ${entry.title}, ${entry.institution} (${entry.period})`);
   out.push("", "## Projects", "");
@@ -196,6 +214,15 @@ function dates(period: string) {
   };
 }
 
+/** "14 Dec 2026" -> "2026-12-14" for JSON Resume certificates[].date. */
+function isoDay(text: string) {
+  const match = text.trim().match(/^(\d{1,2})\s+([A-Za-z]{3})[a-z]*\s+(\d{4})$/);
+  if (!match) return undefined;
+  const month = MONTHS.indexOf(match[2].toLowerCase()) + 1;
+  if (!month) return undefined;
+  return `${match[3]}-${String(month).padStart(2, "0")}-${match[1].padStart(2, "0")}`;
+}
+
 /** The résumé in the JSON Resume schema (https://jsonresume.org/schema), which ATS tools import. */
 export function jsonResume() {
   return {
@@ -206,7 +233,7 @@ export function jsonResume() {
       image: absolute("/images/sandeep-cutout-640.webp"),
       email: SITE_CONFIG.email,
       url: SITE_URL,
-      summary: `${PROFILE.headline} Open to: ${PROFILE.openTo.toLowerCase()}.`,
+      summary: PROFILE.aboutSummary,
       location: { region: "Punjab", countryCode: "IN" },
       profiles: [
         {
@@ -241,13 +268,22 @@ export function jsonResume() {
       position: entry.role,
       ...dates(entry.period),
       summary: entry.summary,
-      highlights: entry.highlights.map((item) => item.text),
+      highlights: [
+        ...("roleNote" in entry && entry.roleNote ? [entry.roleNote] : []),
+        ...entry.highlights.map((item) => item.text),
+      ],
       ...(entry.highlights[0]?.href ? { url: link(entry.highlights[0].href) } : {}),
     })),
     education: PROFILE.education.map((entry) => ({
       institution: entry.institution,
       studyType: entry.title,
       endDate: isoDate(entry.period),
+    })),
+    certificates: CREDENTIALS.map((credential) => ({
+      name: credential.title,
+      date: isoDay(credential.issued),
+      issuer: credential.issuer,
+      url: credential.verifyUrl,
     })),
     skills: PROFILE.skills.map((skill) => ({ name: skill.group, keywords: [...skill.items] })),
     projects: selectedProjects.map((project) => {

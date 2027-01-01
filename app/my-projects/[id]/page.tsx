@@ -180,6 +180,7 @@ export default async function CaseStudy({ params }: Props) {
               src={project.image}
               alt={`${project.title} interface overview`}
               fill
+              style={project.imagePosition ? { objectPosition: project.imagePosition } : undefined}
               preload
               fetchPriority="high"
               sizes="(max-width: 600px) calc(100vw - 56px), (max-width: 1240px) calc(100vw - 80px), 1160px"

@@ -200,7 +200,7 @@
       top: auto;
     }
   }
-  :root[data-ldt-callouts="off"] .ld-portrait-notes,
+  :root[data-ldt-callouts="off"] .ld-pins,
   :root[data-ldt-measure="off"] .ld-wdim,
   :root[data-ldt-tblock="off"] .ld-hero .ld-tblock {
     display: none;
@@ -210,9 +210,7 @@
     background: transparent;
     box-shadow: inset 0 0 0 1.5px var(--ld-line-strong);
   }
-  :root[data-ldt-surface="outline"]
-    :is(.ld-key-signal, .ld-portrait, .ld-copy[data-copied="true"])
-    > .ld-skin {
+  :root[data-ldt-surface="outline"] :is(.ld-key-signal, .ld-copy[data-copied="true"]) > .ld-skin {
     background: var(--ld-body);
     box-shadow: none;
   }

@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import SiteFooter from "@/components/lumen/SiteFooter";
 import SiteHeader from "@/components/lumen/SiteHeader";
 import { DEFAULTS, EARLY_SCRIPT, compile } from "@/components/lumen/tweaks";
+import { CREDENTIAL_PROFILES, CREDENTIALS } from "@/data/credentials";
 import { PROFILE } from "@/data/profile";
 import { SITE_CONFIG } from "@/data/site";
 import { SOCIAL_PROFILES } from "@/data/social";
@@ -130,8 +131,8 @@ const structuredData = {
       name: SITE_CONFIG.name,
       givenName: SITE_CONFIG.firstName,
       familyName: SITE_CONFIG.name.split(" ").slice(1).join(" "),
-      jobTitle: SITE_CONFIG.role,
-      description: `${PROFILE.headline} Open to: ${PROFILE.openTo.toLowerCase()}.`,
+      jobTitle: "Assistant System Engineer · Full-stack software engineer",
+      description: PROFILE.aboutSummary,
       url: SITE_URL,
       hasOccupation: {
         "@type": "Occupation",
@@ -168,7 +169,13 @@ const structuredData = {
       ],
       image: absolute("/images/sandeep-cutout-640.webp"),
       email: `mailto:${SITE_CONFIG.email}`,
-      worksFor: [{ "@type": "Organization", name: "Tata Consultancy Services" }],
+      worksFor: [{ "@type": "Organization", name: "Tata Consultancy Services (TCS)" }],
+      hasCredential: CREDENTIALS.map((credential) => ({
+        "@type": "EducationalOccupationalCredential",
+        name: credential.title,
+        url: credential.verifyUrl,
+        recognizedBy: { "@type": "Organization", name: credential.issuer },
+      })),
       alumniOf: PROFILE.education.map((entry) => ({
         "@type": "CollegeOrUniversity",
         name: entry.institution,
@@ -181,6 +188,8 @@ const structuredData = {
         SOCIAL_PROFILES.twitter.href,
         SOCIAL_PROFILES.cruxlogYouTube.href,
         SOCIAL_PROFILES.cruxlogInstagram.href,
+        CREDENTIAL_PROFILES.credly.href,
+        CREDENTIAL_PROFILES.accredible.href,
       ],
     },
   ],

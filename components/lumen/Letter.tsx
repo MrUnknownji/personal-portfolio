@@ -74,11 +74,13 @@ export default function Letter() {
                   Android, and Node.js.
                 </p>
                 <p>
-                  Currently a {current?.role.toLowerCase()} at {current?.organization}, I also built
-                  and operate the website and Remotion film pipeline for {studio?.organization}{" "}
-                  (founded by Sunil Kumar), engineer Clearleaf Android products (Vani and Mirror),
-                  and produce 3D visual explainers on CruxLog. The {selectedProjects.length} case
-                  studies above carry repository-verified numbers.
+                  Currently an {current?.role} at {current?.organization}, I work on geospatial
+                  road-mapping data for autonomous-vehicle projects with team-based accuracy,
+                  quality standards, and deadlines. Independently, I built and operate the website
+                  and Remotion film pipeline for {studio?.organization} (founded by Sunil Kumar),
+                  develop Clearleaf Android products (Vani and Mirror), and produce 3D visual
+                  explainers on CruxLog. The {selectedProjects.length} case studies above carry
+                  repository-verified numbers.
                 </p>
                 <p>
                   Open to {PROFILE.openTo.toLowerCase()} — reach out if you&apos;d like a technical

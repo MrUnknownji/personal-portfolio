@@ -2,11 +2,13 @@ import { prefetchDNS, preload } from "react-dom";
 import BuildMap from "@/components/lumen/BuildMap";
 import ContactForm from "@/components/lumen/ContactForm";
 import CopyEmail from "@/components/lumen/CopyEmail";
+import CredentialShelf from "@/components/lumen/CredentialShelf";
 import CruxLogCard from "@/components/lumen/CruxLogCard";
 import LabStudies from "@/components/lumen/LabStudies";
 import Letter from "@/components/lumen/Letter";
 import MeasuredWord from "@/components/lumen/MeasuredWord";
 import PinnedHead from "@/components/lumen/PinnedHead";
+import PortraitPins from "@/components/lumen/PortraitPins";
 import PrefetchLink from "@/components/lumen/PrefetchLink";
 import ProjectSheet, { sheetTimeline } from "@/components/lumen/ProjectSheet";
 import ReplySlip from "@/components/lumen/ReplySlip";
@@ -44,7 +46,7 @@ const PORTRAIT = {
   avifSrc: "/images/sandeep-cutout-640.avif",
   avifSrcSet: [360, 520, 640, 960].map((w) => `/images/sandeep-cutout-${w}.avif ${w}w`).join(", "),
   srcSet: [520, 640, 960].map((w) => `/images/sandeep-cutout-${w}.webp ${w}w`).join(", "),
-  sizes: "(max-width: 435px) 72vw, (max-width: 860px) 313px, 359px",
+  sizes: "(max-width: 435px) 72vw, (max-width: 860px) 260px, 340px",
 };
 const pad = (value: number) => String(value).padStart(2, "0");
 
@@ -199,8 +201,7 @@ export default function Home() {
             </div>
           </dl>
         </div>
-        <figure className="ld-portrait ld-soft" style={softStyle("signal", 12)}>
-          <SoftLayers z={12} sheen={false} />
+        <figure className="ld-portrait">
           <picture>
             {/* The browser picks by rendered width and pixel density: AVIF first, WebP fallback. */}
             <source type="image/avif" srcSet={PORTRAIT.avifSrcSet} sizes={PORTRAIT.sizes} />
@@ -216,11 +217,7 @@ export default function Home() {
               decoding="async"
             />
           </picture>
-          <figcaption className="ld-portrait-notes" aria-hidden="true">
-            <span data-note="developer">01 · Engineering</span>
-            <span data-note="motion">02 · Motion</span>
-            <span data-note="systems">03 · Systems</span>
-          </figcaption>
+          <PortraitPins />
         </figure>
       </section>
 
@@ -297,6 +294,9 @@ export default function Home() {
                     <h4>
                       {entry.role}, {entry.organization}
                     </h4>
+                    {"roleNote" in entry && entry.roleNote && (
+                      <p className="ld-role-note">{entry.roleNote}</p>
+                    )}
                     <p>{entry.summary}</p>
                     {entry.highlights.length > 0 && (
                       <ul>
@@ -373,6 +373,7 @@ export default function Home() {
             </div>
           </div>
         </div>
+        <CredentialShelf />
       </section>
 
       <section id="lab" className="ld-section ld-wrap ld-deferred" aria-labelledby="ld-lab-title">
