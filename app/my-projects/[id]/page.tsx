@@ -129,7 +129,7 @@ export default async function CaseStudy({ params }: Props) {
               >
                 <SoftLayers />
                 <span>
-                  Live demo <span aria-hidden="true">↗</span>
+                  {project.demoLabel ?? "Live demo"} <span aria-hidden="true">↗</span>
                 </span>
               </a>
             )}
@@ -166,7 +166,7 @@ export default async function CaseStudy({ params }: Props) {
                 <dd>
                   Product screens
                   {project.films?.length || project.youtubeVideos?.length ? " · Video" : ""}
-                  {project.demoLink ? " · Live demo" : ""}
+                  {project.demoLink ? ` · ${project.demoLabel ?? "Live demo"}` : ""}
                   {project.githubLink ? " · Source code" : ""}
                   {!project.githubLink && project.sourceNote
                     ? " · Private source, walkthrough on request"

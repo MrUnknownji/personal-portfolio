@@ -130,9 +130,9 @@ export const selectedProjects: Project[] = [
     id: 14,
     title: "Vani",
     shortDescription:
-      "Clearleaf's offline-first Sanskrit learning Android app (Hindi and English tracks, 506 lessons, IndicF5 studio voices). First production release 1.5.0 is currently under Google Play review.",
+      "Clearleaf's offline-first Sanskrit learning Android app (Hindi and English tracks, 506 lessons, IndicF5 studio voices). Production release 1.5.0 is live on Google Play.",
     longDescription:
-      "Vani is Clearleaf's offline-first Android app for learning Sanskrit from Hindi or English, built with a zero-framework WebView frontend and a native Java Android shell (com.clearleaf.vani). It ships a 9-chapter curriculum, four AI4Bharat IndicF5 character voices cached locally from Cloudflare R2 with phone TTS fallback, 3D Clay and Material Expressive themes, a 4-tier home-screen widget, and optional Supabase sync. First production release 1.5.0 is currently under Google Play review (not yet publicly listed); next-update visuals shown in the case study are clearly labeled as locally tested.",
+      "Vani is Clearleaf's offline-first Android app for learning Sanskrit from Hindi or English, built with a zero-framework WebView frontend and a native Java Android shell (com.clearleaf.vani). It ships a 9-chapter curriculum, four AI4Bharat IndicF5 character voices cached locally from Cloudflare R2 with phone TTS fallback, 3D Clay and Material Expressive themes, a 4-tier home-screen widget, and optional Supabase sync. Production release 1.5.0 launched publicly on Google Play on Jan 2, 2027; next-update 1.6 visuals shown in the case study remain explicitly labeled as internal-testing previews.",
     image:
       "https://res.cloudinary.com/dfwgprzxo/image/upload/v1798460970/portfolio/projects/vani/overview.webp",
     technologies: [
@@ -152,7 +152,9 @@ export const selectedProjects: Project[] = [
       "Sandhi-aware answer matching, weak-word practice, searchable dictionary, streaks with freeze slots, and local daily reminders",
       "Optional Supabase Auth and progress sync, Play Integrity checks, and fail-closed verification for supporter entitlements",
     ],
-    sourceNote: "Private Clearleaf repository · 1.5.0 under Google Play review",
+    demoLink: "https://play.google.com/store/apps/details?id=com.clearleaf.vani",
+    demoLabel: "Google Play",
+    sourceNote: "Private Clearleaf repository · 1.5.0 live on Google Play",
     category: "Android App",
     year: 2026,
     showcaseVariant: "vani",
@@ -231,12 +233,12 @@ export const selectedProjects: Project[] = [
       {
         type: "image",
         src: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1798460969/portfolio/projects/vani/10-next-update-preview-1-6.webp",
-        alt: "Vani next update 1.6 locally tested Shuka welcome and practice preview",
+        alt: "Vani next update 1.6 internal-testing preview of Shuka welcome and practice",
       },
       {
         type: "image",
         src: "https://res.cloudinary.com/dfwgprzxo/image/upload/v1798460969/portfolio/projects/vani/11-character-cast-1-6.webp",
-        alt: "Vani next update 1.6 locally tested character expression cast for Shuka, Ram, Sita, and Acharya",
+        alt: "Vani next update 1.6 internal-testing preview of character expression cast for Shuka, Ram, Sita, and Acharya",
       },
     ],
     caseStudy: {
@@ -252,7 +254,7 @@ export const selectedProjects: Project[] = [
       ],
       tradeoffs: [
         "A zero-framework WebView plus native Java bridges keeps APK size and startup tight, at the cost of maintaining custom JS-to-Java bridge contracts and regression suites.",
-        "First production release 1.5.0 is currently under Google Play review while next-update UI refinements (1.6) are tested locally, so portfolio media explicitly separates submitted 1.5.0 builds from locally tested previews.",
+        "Production release 1.5.0 is live on Google Play while next-update 1.6 UI refinements remain in internal testing, so portfolio media explicitly separates public 1.5.0 screens from 1.6 preview builds.",
       ],
     },
   },

@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { CRUXLOG_CHANNEL } from "@/data/motion";
 import { selectedProjects } from "@/data/projects";
 import { projectStories } from "@/data/projectStories";
-import { jsonResume, llmsFull, llmsIndex } from "@/lib/agentProfile";
+import { jsonResume, llmsFull, llmsIndex, projectEvidence } from "@/lib/agentProfile";
 
 const CLOUDINARY_PREFIX = "https://res.cloudinary.com/dfwgprzxo/";
 
@@ -52,12 +52,20 @@ describe("selected project data", () => {
     expect(framerelay.longDescription).toMatch(/not founder/i);
 
     const vani = selectedProjects.find((project) => project.id === 14)!;
-    expect(vani.shortDescription).toMatch(/1\.5\.0.*under Google Play review/i);
-    expect(vani.demoLink).toBeUndefined();
-    expect(projectStories[14]?.gallery.some((g) => /1\.5\.0.*Play review/i.test(g.caption))).toBe(
-      true,
-    );
-    expect(projectStories[14]?.gallery.some((g) => /locally tested/i.test(g.caption))).toBe(true);
+    const vaniPlayUrl = "https://play.google.com/store/apps/details?id=com.clearleaf.vani";
+    expect(vani.shortDescription).toMatch(/1\.5\.0.*live on Google Play/i);
+    expect(vani.demoLink).toBe(vaniPlayUrl);
+    expect(vani.demoLabel).toBe("Google Play");
+    expect(vani.sourceNote).toMatch(/private/i);
+    expect(vani.sourceNote).toMatch(/1\.5\.0.*live on Google Play/i);
+    expect(
+      projectStories[14]?.gallery.some((g) => /1\.5\.0 \(Google Play\)/i.test(g.caption)),
+    ).toBe(true);
+    expect(projectStories[14]?.gallery.some((g) => /1\.6 \(preview\)/i.test(g.caption))).toBe(true);
+    expect(llmsIndex()).toContain(vaniPlayUrl);
+    expect(llmsFull()).toContain(vaniPlayUrl);
+    expect(llmsFull()).not.toMatch(/under (?:Google )?Play review/i);
+    expect(projectEvidence().projects.find((p) => p.name === "Vani")?.demo).toBe(vaniPlayUrl);
 
     expect(CRUXLOG_CHANNEL.youtube.href).toBe("https://www.youtube.com/@cruxlog");
     expect(CRUXLOG_CHANNEL.instagram.href).toBe("https://www.instagram.com/cruxlogs/");

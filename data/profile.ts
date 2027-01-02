@@ -63,7 +63,7 @@ export const PROFILE = {
         "Independently builds web and Android products spanning architecture, API integration, testing, deployment, and 3D visual explainers.",
       highlights: [
         {
-          text: "Vani (Clearleaf): Sanskrit Android app (1.5.0 under Play review)",
+          text: "Vani (Clearleaf): Sanskrit Android app (1.5.0 live on Google Play)",
           href: "/my-projects/14",
         },
         {

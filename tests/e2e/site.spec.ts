@@ -855,8 +855,11 @@ test("homepage featured order, CruxLog card, Vani case study, and AudioVibes rem
   await page.goto("/my-projects/14", { waitUntil: "networkidle" });
   await expect(page.getByRole("heading", { level: 1, name: "Vani" })).toBeVisible();
   await expect(page.locator("#ld-main")).toContainText("1.5.0");
-  await expect(page.locator("#ld-main")).toContainText("under Google Play review");
-  await expect(page.locator("#ld-main")).toContainText(/Next update 1\.6 \(locally tested\)/);
+  await expect(page.locator("#ld-main")).toContainText("live on Google Play");
+  await expect(page.locator("#ld-main")).toContainText(/Next update 1\.6 \(preview\)/);
+  await expect(
+    page.locator('a[href="https://play.google.com/store/apps/details?id=com.clearleaf.vani"]'),
+  ).toBeVisible();
   const vaniShotCount = await page.locator(".ld-shot-frame img").count();
   expect(vaniShotCount).toBeGreaterThanOrEqual(8);
   await expect(page.locator("iframe")).toHaveCount(0);

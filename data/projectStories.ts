@@ -76,14 +76,14 @@ export const projectStories: Partial<Record<number, ProjectStory>> = {
     contribution:
       "End-to-end Android and curriculum engineering for Clearleaf (Java shell, offline engine, voice cache, sync, and test suites)",
     scope:
-      "9-chapter Hindi/English Sanskrit course, IndicF5 offline audio, themes, widgets, and Play release 1.5.0 (under review)",
+      "9-chapter Hindi/English Sanskrit course, IndicF5 offline audio, themes, widgets, and public Google Play release 1.5.0",
     constraint:
       "Learners need authentic Sanskrit pronunciation and responsive lessons offline on budget Android phones, without shipping a bloated runtime or leaking personal data.",
     decision:
       "Pair a zero-framework WebView curriculum engine with focused native Java bridges for a 150 MB LRU Opus voice cache, local reminders, 4-tier Material You widgets, and fail-closed Play/Supabase verification.",
     evidence: [
-      "Nine distinct 1.5.0 release screenshots (submitted and currently under Google Play review) show English and Hindi paths, active quizzes, 3D Clay and Dark themes, quests, leaderboard, and IndicF5 voice controls.",
-      "Two separate next-update 1.6 previews (clearly labeled as locally tested, not yet in 1.5.0) show updated Shuka welcome/practice screens and the 4-character expression cast.",
+      "Nine distinct 1.5.0 release screenshots (live on Google Play as of Jan 2, 2027) show English and Hindi paths, active quizzes, 3D Clay and Dark themes, quests, leaderboard, and IndicF5 voice controls.",
+      "Two separate next-update 1.6 previews (explicitly labeled as internal-testing previews, not yet publicly released on Google Play) show updated Shuka welcome/practice screens and the 4-character expression cast.",
       "Both official Clearleaf Apps YouTube promos (English 0:41 and Hindi 0:44) load on click via privacy-friendly youtube-nocookie.com embeds.",
       "10 automated verification scripts check curriculum integrity, sandhi matching, browser behavior, security, and offline reliability.",
     ],
@@ -93,47 +93,47 @@ export const projectStories: Partial<Record<number, ProjectStory>> = {
     gallery: [
       {
         match: "Material Expressive learn path",
-        caption: "1.5.0 (under Play review) / Material Expressive learn path",
+        caption: "1.5.0 (Google Play) / Material Expressive learn path",
       },
       {
         match: "active Sanskrit lesson quiz",
-        caption: "1.5.0 (under Play review) / active Sanskrit lesson quiz",
+        caption: "1.5.0 (Google Play) / active Sanskrit lesson quiz",
       },
       {
         match: "3D Clay light theme",
-        caption: "1.5.0 (under Play review) / 3D Clay light theme",
+        caption: "1.5.0 (Google Play) / 3D Clay light theme",
       },
       {
         match: "dark practice and dictionary",
-        caption: "1.5.0 (under Play review) / dark practice hub & dictionary",
+        caption: "1.5.0 (Google Play) / dark practice hub & dictionary",
       },
       {
         match: "daily quests and tiered badges",
-        caption: "1.5.0 (under Play review) / daily quests & tiered badges",
+        caption: "1.5.0 (Google Play) / daily quests & tiered badges",
       },
       {
         match: "leaderboard in isolated test state",
-        caption: "1.5.0 (under Play review) / weekly leaderboard (isolated test state)",
+        caption: "1.5.0 (Google Play) / weekly leaderboard (isolated test state)",
       },
       {
         match: "Hindi-to-Sanskrit dark 3D Clay",
-        caption: "1.5.0 (under Play review) / Hindi-to-Sanskrit dark 3D Clay track",
+        caption: "1.5.0 (Google Play) / Hindi-to-Sanskrit dark 3D Clay track",
       },
       {
         match: "theme customization and IndicF5",
-        caption: "1.5.0 (under Play review) / theme & IndicF5 character voice settings",
+        caption: "1.5.0 (Google Play) / theme & IndicF5 character voice settings",
       },
       {
         match: "onboarding theme and visual style",
-        caption: "1.5.0 (under Play review) / onboarding theme & style picker",
+        caption: "1.5.0 (Google Play) / onboarding theme & style picker",
       },
       {
-        match: "locally tested Shuka welcome",
-        caption: "Next update 1.6 (locally tested) / updated Shuka welcome & practice",
+        match: "Shuka welcome",
+        caption: "Next update 1.6 (preview) / updated Shuka welcome & practice",
       },
       {
         match: "character expression cast",
-        caption: "Next update 1.6 (locally tested) / Shuka, Ram, Sita & Acharya cast",
+        caption: "Next update 1.6 (preview) / Shuka, Ram, Sita & Acharya cast",
       },
     ],
     pipeline: [
