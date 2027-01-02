@@ -388,7 +388,7 @@ export const selectedProjects: Project[] = [
     shortDescription:
       "Timed auction platform rebuilt around the Gavel Floor interface with MongoDB replica-set ACID transactions, private proxy ceilings, anti-sniping extensions, and crash-resilient Stripe test-mode settlement.",
     longDescription:
-      "BidStrike is a full-stack timed auction marketplace built with Next.js 16 App Router, TypeScript, MongoDB (Mongoose 9), Socket.io, Zod, and Stripe (test/sandbox mode). Integrity-critical writes — bidding, proxy auto-bid defense, Buy Now, auction settlement, and checkout — execute inside MongoDB multi-document ACID replica-set transactions and fail closed (HTTP 503) if transactional support is unavailable. The Gavel Floor interface pairs Regatta Navy, Signal Hammer Orange, and Verified Teal with live countdowns and an automatic 5-second live polling fallback when no external Socket.io host is configured. Case-study screenshots were captured from the merged production build running on isolated demo fixtures; live Stripe payments and a hosted WebSocket server are not enabled on the public preview.",
+      "BidStrike is a full-stack timed auction marketplace built with Next.js 16 App Router, TypeScript, MongoDB (Mongoose 9), Socket.io, Zod, and Stripe (test/sandbox mode). Integrity-critical writes — bidding, proxy auto-bid defense, Buy Now, auction settlement, and checkout — execute inside MongoDB multi-document ACID replica-set transactions and fail closed (HTTP 503) if transactional support is unavailable. The Gavel Floor interface pairs Regatta Navy, Signal Hammer Orange, and Verified Teal with live countdowns and an automatic 5-second live polling fallback when no external Socket.io host is configured. Case-study screenshots were captured from the merged build running on isolated demo fixtures; production Stripe charges and hosted WebSockets were not verified, and no real payment or usage figures are claimed.",
     image:
       "https://res.cloudinary.com/dfwgprzxo/image/upload/v1798871413/portfolio/projects/bid-strike/home-light-07cf304a.webp",
     technologies: ["Next.js", "TypeScript", "MongoDB", "Socket.io", "Stripe", "Tailwind CSS"],
@@ -398,7 +398,7 @@ export const selectedProjects: Project[] = [
       "Private server-side proxy auto-bidding with minimum-increment defense and stripped ceiling/IP fields on public bid history",
       "Anti-sniping +2-minute auto-extend window when bids land inside the final 120 seconds",
       "Crash-resilient Stripe test/sandbox checkout with recoverable settlement leases and generation-keyed idempotency",
-      "HMAC-signed Socket.io server broadcasts with automatic 5-second live polling fallback when no external WebSocket host is deployed",
+      "HMAC-signed Socket.io server broadcasts with automatic 5-second live polling fallback when no external WebSocket host is configured",
     ],
     demoLink: "https://bid-strike.vercel.app/",
     githubLink: "https://github.com/MrUnknownji/bid-strike",
@@ -451,12 +451,11 @@ export const selectedProjects: Project[] = [
         "Next.js 16 App Router (47 routes built) serves SSR public catalog pages (/, /auctions, /auctions/[id], /faq) with canonical tags, JSON-LD, and X-Robots-Tag noindex on private/account/admin routes.",
         "lib/services/bidEngine.ts executes bids, private proxy defense, anti-sniping (+2m inside the final 120s), and Buy Now inside MongoDB multi-document ACID transactions, failing closed with HTTP 503 if replica-set transactions are unavailable.",
         "lib/services/auction-updater.ts settles closing lots transactionally (clearing winners when reserve is unmet), and lib/services/checkoutService.ts uses timed settlement leases and generation-keyed Stripe idempotency for crash recovery in test/sandbox mode.",
-        "server/socket.ts accepts only HMAC-SHA256 signed server broadcasts; on serverless hosts like Vercel without a separate WebSocket process, hooks/useSocket.ts degrades cleanly to 5-second live polling.",
+        "server/socket.ts accepts only HMAC-SHA256 signed server broadcasts; when no external Socket.io host is configured, hooks/useSocket.ts falls back automatically to 5-second live polling.",
       ],
       tradeoffs: [
         "Requiring MongoDB replica-set ACID transactions (Atlas or MongoMemoryReplSet) eliminates partial writes, at the cost of failing closed (503) on standalone local MongoDB instances.",
-        "Checkout runs in Stripe test/sandbox mode only (live Stripe keys are blocked unless ALLOW_LIVE_STRIPE=true) and no separate hosted Socket.io server is deployed on the Vercel preview, so real-money payments and hosted push WebSockets are not claimed or live-tested.",
-        "Separate known navigation detail in BidStrike: the archive link currently displays the default active filter until clicking All Lots (tracked independently in BidStrike rather than hidden here).",
+        "Checkout verification covers Stripe test/sandbox mode only (the code guards live Stripe keys behind ALLOW_LIVE_STRIPE=true), and production Stripe charges and hosted WebSockets were not verified on the public demo, so no real payments, revenue, or hosted WebSocket usage are claimed.",
       ],
     },
     facts: [
@@ -474,7 +473,7 @@ export const selectedProjects: Project[] = [
       },
       {
         value: "10",
-        label: "Mongoose models with ACID writes",
+        label: "Mongoose data models",
       },
     ],
   },

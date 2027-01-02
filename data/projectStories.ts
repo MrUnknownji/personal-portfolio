@@ -226,17 +226,17 @@ export const projectStories: Partial<Record<number, ProjectStory>> = {
   9: {
     caseStudyTitle: "BidStrike · ACID timed auctions & Gavel Floor UI",
     contribution:
-      "Full-stack auction architecture, ACID bidding and settlement engine, Gavel Floor UI redesign, and automated replica-set integration tests",
+      "Full-stack auction architecture, ACID bidding and settlement engine, Gavel Floor UI redesign, and automated unit and replica-set integration tests",
     scope:
-      "Timed auction floor, server-authoritative proxy bidding, anti-sniping, crash-resilient Stripe test-mode checkout, and 33 unit/integration tests",
+      "Timed auction floor, server-authoritative proxy bidding, anti-sniping, crash-resilient Stripe test-mode checkout, and 33 automated tests",
     constraint:
-      "Concurrent bids, hidden proxy ceilings, last-second snipes, and mid-checkout crashes cannot leave split winners or duplicate settlements — and the public Vercel preview runs without a separate WebSocket host or live Stripe charges.",
+      "Concurrent bids, hidden proxy ceilings, last-second snipes, and mid-checkout crashes cannot leave split winners or duplicate settlements — and live floor updates still need to degrade cleanly when no external WebSocket host is attached.",
     decision:
-      "Enforce one MongoDB replica-set ACID transaction path across bidding, settlement, and checkout (failing closed with HTTP 503 otherwise), pair it with a high-contrast Gavel Floor UI (Regatta Navy, Signal Hammer Orange, Verified Teal), and fall back automatically to 5-second live polling when no Socket.io server is attached.",
+      "Enforce one MongoDB replica-set ACID transaction path across integrity-critical bidding, settlement, and checkout writes (failing closed with HTTP 503 otherwise), pair it with a high-contrast Gavel Floor UI (Regatta Navy, Signal Hammer Orange, Verified Teal), and fall back automatically to 5-second live polling when no Socket.io server is configured.",
     evidence: [
-      "33 passing tests (237 assertions across 10 files) verify atomic concurrency, proxy ceiling defense, anti-sniping, auction closure, and checkout crash recovery against an in-memory MongoDB replica set.",
+      "33 passing tests (237 assertions across 10 test files), including in-memory MongoDB replica-set integration tests, verify integrity-critical transaction paths for concurrent bidding, proxy ceiling defense, anti-sniping, auction closure, and checkout crash recovery.",
       "All 7 Gavel Floor screenshots (desktop and mobile, light and dark) were captured in Chrome from the merged build (f8501d8) running on isolated demo fixtures — zero synthetic production inventory or private accounts.",
-      "The live Vercel preview (bid-strike.vercel.app) connects to MongoDB Atlas with six existing ended archive lots (visible after selecting All Lots) and Stripe test/sandbox boundaries; no real payments, revenue, or hosted WebSocket usage are claimed.",
+      "The public demo (bid-strike.vercel.app) showcases the merged Gavel Floor build; production Stripe charges and hosted WebSockets were not verified, and no real payments, revenue, or live usage figures are claimed.",
     ],
     takeaway:
       "Auction trust is enforced in database transactions first, then made legible on the bidding floor.",
