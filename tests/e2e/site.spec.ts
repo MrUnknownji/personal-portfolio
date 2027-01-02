@@ -1357,3 +1357,51 @@ test.describe("discovery without JavaScript", () => {
     }
   });
 });
+
+test("BidStrike case study renders refreshed Gavel Floor cover, 6 fixture shots, and passes Axe", async ({
+  page,
+  request,
+}) => {
+  const feed = await (await request.get("/projects.json")).json();
+  const bidstrike = feed.projects.find((entry: { name: string }) => entry.name === "BidStrike");
+  expect(bidstrike).toBeTruthy();
+  expect(bidstrike.figures.items).toContainEqual({
+    value: "33",
+    label: "automated tests (237 assertions)",
+  });
+
+  await page.goto("/my-projects/9", { waitUntil: "networkidle" });
+  await expect(page.getByRole("heading", { level: 1, name: "BidStrike" })).toBeVisible();
+  await expect(page.locator("#ld-main")).toContainText("Gavel Floor");
+  await expect(page.locator("#ld-main")).toContainText("33");
+  await expect(page.locator("#ld-main")).toContainText("237 assertions");
+  await expect(page.locator("#ld-main")).toContainText("test/sandbox");
+  await expect(page.locator("#ld-main")).toContainText("demo fixture");
+
+  const cover = page.locator(".ld-cover-frame img");
+  await expect(cover).toHaveAttribute(
+    "src",
+    /res\.cloudinary\.com\/dfwgprzxo\/image\/upload\/.*portfolio\/projects\/bid-strike\/home-light-[0-9a-f]{8}\.webp/,
+  );
+  await expect
+    .poll(() => cover.evaluate((img: HTMLImageElement) => (img.complete ? img.naturalWidth : 0)), {
+      timeout: 10_000,
+    })
+    .toBeGreaterThan(0);
+
+  const shots = page.locator(".ld-shot-frame img");
+  await expect(shots).toHaveCount(6);
+  for (let i = 0; i < 6; i++) {
+    await shots.nth(i).scrollIntoViewIfNeeded();
+    await expect
+      .poll(
+        () =>
+          shots.nth(i).evaluate((img: HTMLImageElement) => (img.complete ? img.naturalWidth : 0)),
+        { timeout: 10_000 },
+      )
+      .toBeGreaterThan(0);
+  }
+
+  const axe = await new AxeBuilder({ page }).analyze();
+  expect(axe.violations).toEqual([]);
+});

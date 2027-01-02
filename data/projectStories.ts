@@ -224,40 +224,69 @@ export const projectStories: Partial<Record<number, ProjectStory>> = {
     ],
   },
   9: {
-    caseStudyTitle: "BidStrike · Real-time auctions with Next.js",
-    contribution: "Auction interface and real-time product flow",
-    scope: "Bidder and seller views, live auction rooms, and proxy auto-bidding",
-    constraint: "A bid loses meaning if the visible price and the auction state disagree.",
+    caseStudyTitle: "BidStrike · ACID timed auctions & Gavel Floor UI",
+    contribution:
+      "Full-stack auction architecture, ACID bidding and settlement engine, Gavel Floor UI redesign, and automated replica-set integration tests",
+    scope:
+      "Timed auction floor, server-authoritative proxy bidding, anti-sniping, crash-resilient Stripe test-mode checkout, and 33 unit/integration tests",
+    constraint:
+      "Concurrent bids, hidden proxy ceilings, last-second snipes, and mid-checkout crashes cannot leave split winners or duplicate settlements — and the public Vercel preview runs without a separate WebSocket host or live Stripe charges.",
     decision:
-      "The server is the only place a bid is accepted. It checks status, end time, and the minimum increment, resolves competing auto-bids, and only then broadcasts the new price to the auction's Socket.io room, so every screen shows the same authoritative number.",
+      "Enforce one MongoDB replica-set ACID transaction path across bidding, settlement, and checkout (failing closed with HTTP 503 otherwise), pair it with a high-contrast Gavel Floor UI (Regatta Navy, Signal Hammer Orange, Verified Teal), and fall back automatically to 5-second live polling when no Socket.io server is attached.",
     evidence: [
-      "The auction detail screen brings the current offer and bid action together.",
-      "The dashboard and notifications show how bidding activity carries into account views.",
-      "The live demo and source code let visitors inspect the implemented flow.",
+      "33 passing tests (237 assertions across 10 files) verify atomic concurrency, proxy ceiling defense, anti-sniping, auction closure, and checkout crash recovery against an in-memory MongoDB replica set.",
+      "All 7 Gavel Floor screenshots (desktop and mobile, light and dark) were captured in Chrome from the merged build (f8501d8) running on isolated demo fixtures — zero synthetic production inventory or private accounts.",
+      "The live Vercel preview (bid-strike.vercel.app) connects to MongoDB Atlas with six existing ended archive lots (visible after selecting All Lots) and Stripe test/sandbox boundaries; no real payments, revenue, or hosted WebSocket usage are claimed.",
     ],
     takeaway:
-      "Real-time feedback is only useful when people can tell what changed and what remains authoritative.",
+      "Auction trust is enforced in database transactions first, then made legible on the bidding floor.",
     sourceMap: [
       {
-        path: "app/api/bids/route.ts",
-        role: "Validates every bid (status, end time, ownership, minimum increment) and resolves proxy auto-bids.",
+        path: "lib/services/bidEngine.ts",
+        role: "ACID replica-set bidding engine: conditional price locks, private proxy auto-bid defense, anti-sniping (+2m), and Buy Now.",
+      },
+      {
+        path: "lib/services/checkoutService.ts",
+        role: "Crash-resilient Stripe test/sandbox checkout with timed settlement leases, generation idempotency keys, and server-side verification.",
+      },
+      {
+        path: "lib/services/auction-updater.ts",
+        role: "Transactional auction activation and closure that re-verifies reserve, endTime, and winner at commit time.",
       },
       {
         path: "server/socket.ts",
-        role: "Standalone Socket.io server: auction rooms, bid broadcasts, and the periodic auction-status updater.",
+        role: "Authenticated Socket.io broadcaster accepting only HMAC-SHA256 signed server bid events.",
       },
-      { path: "lib/db/Bid.ts", role: "Mongoose bid model, including the maximum auto-bid amount." },
       {
-        path: "tests/unit/bid.test.ts",
-        role: "Tests the bid API route, including the single-round-trip update of the previous winner.",
+        path: "tests/integration/atomicity.test.ts",
+        role: "Replica-set integration suite verifying concurrent bids, proxy ceilings, settlement races, and checkout crash recovery.",
       },
     ],
     gallery: [
-      { match: "Auction Details View", caption: "Auction detail / price and bid context" },
-      { match: "Web Dashboard", caption: "Dashboard / auction activity" },
       {
-        match: "Create Auction Step 1",
-        caption: "Auction creation / the other side of the marketplace",
+        match: "signed-in lot detail and bidding cockpit in light mode",
+        caption: "Bidding cockpit (demo fixture) / signed-in proxy auto-bid ceiling & Buy Now",
+      },
+      {
+        match: "live bid ladder showing manual and proxy auto-bid rows",
+        caption:
+          "Bid ladder & dark cockpit (demo fixture) / manual & proxy rows with ceilings private",
+      },
+      {
+        match: "active auction floor catalog with status tabs",
+        caption: "Auction catalog (demo fixture) / live countdowns, status tabs & category filters",
+      },
+      {
+        match: "Midnight Floor",
+        caption: "Midnight Floor (demo fixture) / dark Gavel Floor homepage & closing queue",
+      },
+      {
+        match: "signed-in bidder dashboard",
+        caption: "Bidder dashboard (demo fixture) / Leading, Outbid & won-lot checkout entry",
+      },
+      {
+        match: "responsive mobile light live floor",
+        caption: "Mobile 390px (demo fixture) / light live floor & dark signed-in bidding cockpit",
       },
     ],
   },

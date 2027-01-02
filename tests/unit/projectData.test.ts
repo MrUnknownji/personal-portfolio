@@ -76,6 +76,20 @@ describe("selected project data", () => {
     expect(framerelay.imagePosition).toBe("left top");
     expect(framerelay.films?.length ?? 0).toBeGreaterThanOrEqual(2);
     expect(framerelay.films?.[0]?.src).toContain("/portfolio/projects/framerelay/showcase.mp4");
+
+    // BidStrike uses the refreshed Gavel Floor content-hashed CDN assets and honest scope facts.
+    const bidstrike = selectedProjects.find((project) => project.id === 9)!;
+    expect(bidstrike.image).toMatch(
+      /\/portfolio\/projects\/bid-strike\/home-light-[0-9a-f]{8}\.webp$/,
+    );
+    expect(bidstrike.gallery?.length ?? 0).toBeGreaterThanOrEqual(6);
+    expect(projectStories[9]?.gallery.length ?? 0).toBeGreaterThanOrEqual(6);
+    expect(bidstrike.longDescription).toMatch(/test\/sandbox mode/i);
+    expect(bidstrike.longDescription).toMatch(/isolated demo fixtures/i);
+    expect(bidstrike.facts?.some((f) => f.value === "33" && /237 assertions/i.test(f.label))).toBe(
+      true,
+    );
+    expect(bidstrike.facts?.some((f) => f.value === "47" && /routes/i.test(f.label))).toBe(true);
   });
 
   it("hosts all portfolio project media on Cloudinary CDN and keeps public/ lean", () => {
