@@ -8,9 +8,12 @@ import { SoftLayers, softStyle } from "@/components/lumen/Soft";
 import YouTubePromoTile from "@/components/lumen/YouTubePromoTile";
 import { getProject, selectedProjects } from "@/data/projects";
 import { projectStories } from "@/data/projectStories";
+import { JsonLd, pageMetadata, person, website } from "@/lib/discovery";
 import { SITE_URL, absolute } from "@/lib/siteUrl";
 
 type Props = { params: Promise<{ id: string }> };
+
+export const dynamicParams = false;
 
 export function generateStaticParams() {
   return selectedProjects.map((project) => ({ id: String(project.id) }));
@@ -19,19 +22,11 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const project = getProject((await params).id);
   if (!project) return { title: "Project not found", robots: { index: false } };
-  const path = `/my-projects/${project.id}`;
-  const description = `${project.shortDescription} Built with ${project.technologies.slice(0, 4).join(", ")}.`;
-  return {
-    title: `${project.title} · case study`,
-    description,
-    alternates: { canonical: path },
-    openGraph: {
-      type: "article",
-      url: path,
-      title: `${project.title} · a case study by Sandeep Kumar`,
-      description,
-    },
-  };
+  return pageMetadata(
+    `/my-projects/${project.id}`,
+    projectStories[project.id]?.caseStudyTitle ?? project.title,
+    project.shortDescription,
+  );
 }
 
 export default async function CaseStudy({ params }: Props) {
@@ -58,49 +53,60 @@ export default async function CaseStudy({ params }: Props) {
   const architecture = project.caseStudy?.architecture || project.features;
 
   const path = absolute(`/my-projects/${project.id}`);
-  const structuredData = {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
+  const graph = [
+    {
+      "@type": "WebPage",
+      "@id": path,
+      url: path,
+      name: project.title,
+      isPartOf: { "@id": website["@id"] },
+      mainEntity: { "@id": `${path}#work` },
+      breadcrumb: { "@id": `${path}#breadcrumbs` },
+    },
+    {
+      "@type": "CreativeWork",
+      "@id": `${path}#work`,
+      name: project.title,
+      genre: "Case study",
+      description: project.shortDescription,
+      url: path,
+      image: project.image,
+      keywords: project.technologies,
+      author: person,
+      about: {
         "@type": "CreativeWork",
-        "@id": `${path}#work`,
         name: project.title,
-        headline: project.title,
-        description: project.shortDescription,
-        url: path,
-        image: project.image.startsWith("http") ? project.image : absolute(project.image),
-        keywords: project.technologies.join(", "),
         genre: project.category,
-        ...(project.year ? { dateCreated: String(project.year) } : {}),
-        ...(project.githubLink ? { codeRepository: project.githubLink } : {}),
-        ...(project.demoLink ? { sameAs: project.demoLink } : {}),
-        author: { "@id": `${SITE_URL}/#person` },
-        creator: { "@id": `${SITE_URL}/#person` },
+        url: project.demoLink,
       },
-      {
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
-          {
-            "@type": "ListItem",
-            position: 2,
-            name: "Selected work",
-            item: absolute("/my-projects"),
-          },
-          { "@type": "ListItem", position: 3, name: project.title, item: path },
-        ],
-      },
-    ],
-  };
+      ...(project.githubLink && {
+        citation: {
+          "@type": "SoftwareSourceCode",
+          name: `${project.title} source code`,
+          codeRepository: project.githubLink,
+          url: project.githubLink,
+        },
+      }),
+    },
+    {
+      "@id": `${path}#breadcrumbs`,
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: "Selected work",
+          item: absolute("/my-projects"),
+        },
+        { "@type": "ListItem", position: 3, name: project.title, item: path },
+      ],
+    },
+  ];
 
   return (
     <article className="ld-study">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
-        }}
-      />
+      <JsonLd graph={graph} />
       <div className="ld-wrap">
         <PrefetchLink href="/my-projects" className="ld-back">
           <span aria-hidden="true">←</span> All projects

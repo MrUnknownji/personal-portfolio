@@ -1,17 +1,25 @@
 # Sandeep Kumar — Portfolio
 
-Personal portfolio of Sandeep Kumar, a full-stack developer building web, mobile,
-and real-time products, who also built the website of
-[FrameRelay Studio](https://framerelaystudio.com/) for its owner. Built with Next.js (App Router), React 19, TypeScript,
-and plain CSS, with a MongoDB-backed contact form. The look is "Lumen Draft": pages drawn like
-instrument sheets, torn-paper stationery, and a letter that opens on scroll.
+[Sandeep Kumar](https://sandeep-portfolio-nu.vercel.app/) is an Assistant System Engineer at TCS.
+His independent projects span full-stack web development, Android apps and AI integration.
+He built and operates the [FrameRelay Studio](https://framerelaystudio.com/) website and motion
+pipeline for founder Sunil Kumar.
 
-- **Case studies, not screenshots.** Each selected project has its own route with
+[One-page profile](https://sandeep-portfolio-nu.vercel.app/quick) ·
+[Verify personal credentials](https://sandeep-portfolio-nu.vercel.app/credentials) ·
+[Résumé PDF](https://sandeep-portfolio-nu.vercel.app/sandeep-kumar-resume.pdf) ·
+[LinkedIn](https://linkedin.com/in/sandeep-kumar-sk1707)
+
+The portfolio uses Next.js (App Router), React 19, TypeScript and plain CSS with a MongoDB-backed
+contact form. The Lumen Draft design uses instrument sheets, torn-paper stationery and a letter
+that opens on scroll.
+
+- **Case studies.** Each selected project has its own route with
   the problem, the constraint, the decision, the trade-offs, and countable facts
   taken from its repository (API routes, tests, migrations).
 - **Facts are checked.** Every stack and number on the site was verified against
-  the project's source, and each case study links the files to read first.
-  `data/profile.ts` is the single source for experience, skills, and availability;
+  the project's source. Case studies link to relevant files when the source is public.
+  `data/profile.ts` holds experience, skills, and availability, and
   the home page, the 1-page profile, and the résumé PDF all read from it.
 - **A lab with a real idea in it.** "Two bids, one price" simulates two bidders on
   different network latencies, with timeouts and retries, a lossy network, and
@@ -27,12 +35,11 @@ instrument sheets, torn-paper stationery, and a letter that opens on scroll.
   streamed only after the click, and a fourth, with timed subtitles and its hook word flashed on
   screen, for whoever finds it; a seek bar hides on one tower's roof). The panel and toys load only when opened, and each toy
   puts the page back exactly.
-- **Readable by machines.** Recruiters increasingly screen with AI agents, so the portfolio is
-  also published for them: [`/llms.txt`](https://llmstxt.org/) (an index), `/llms-full.txt` (the
-  whole portfolio as one Markdown document), `/resume.json` (the
-  [JSON Resume](https://jsonresume.org/schema) schema), schema.org `Person` and `ProfilePage` data,
-  and a robots.txt that names AI crawlers as welcome. All of it is generated from the same typed
-  data as the pages (`lib/agentProfile.ts`), so it never says more than the site does.
+- **Machine-readable profile.** The [agent index](https://sandeep-portfolio-nu.vercel.app/llms.txt)
+  links to the [full Markdown profile](https://sandeep-portfolio-nu.vercel.app/llms-full.txt),
+  [JSON Resume](https://sandeep-portfolio-nu.vercel.app/resume.json) and
+  [project evidence](https://sandeep-portfolio-nu.vercel.app/projects.json).
+  Cite the linked case studies for individual contributions and the issuer links for credentials.
 - **Measured performance.** Lighthouse budgets run in CI; see
   [docs/performance](docs/performance) for the audits and what changed.
 
@@ -40,25 +47,25 @@ instrument sheets, torn-paper stationery, and a letter that opens on scroll.
 
 ## Selected projects
 
-| Project            | What it is                                                                | Stack                                   |
-| ------------------ | ------------------------------------------------------------------------- | --------------------------------------- |
-| BidStrike          | Real-time auctions with server-side bid validation and proxy auto-bidding | Next.js, Socket.io, MongoDB, Stripe     |
-| FrameRelay Studio  | Client site I built: WebGL2 with quality tiers, films in Remotion         | Astro, Three.js, Remotion, Cloudflare   |
-| Mirror Wallpapers  | Paired wallpapers: Expo app, Next.js admin, FastAPI AI (private repo)     | React Native, Supabase, FastAPI, Gemini |
-| OmniMart           | Store with cart, checkout, support, and admin                             | Next.js, MongoDB, Gemini, Cloudinary    |
-| YouTube Content OS | Creator workspace with AI and storage fallbacks                           | React, Vite, Express, MongoDB           |
-| AuraEdit           | Browser-only image editor with batch export                               | Next.js, Canvas API, JSZip              |
-| AudioVibes         | Local music player                                                        | React Native, Expo, Reanimated          |
-| This portfolio     | Verified facts, measured performance, and a tested lab                    | Next.js, Playwright, Vitest, Lighthouse |
+| Project                                                                     | What it is                                                                | Stack                                     |
+| --------------------------------------------------------------------------- | ------------------------------------------------------------------------- | ----------------------------------------- |
+| [BidStrike](https://sandeep-portfolio-nu.vercel.app/my-projects/9)          | Real-time auctions with server-side bid validation and proxy auto-bidding | Next.js, Socket.io, MongoDB, Stripe       |
+| [FrameRelay Studio](https://sandeep-portfolio-nu.vercel.app/my-projects/13) | Client site I built: WebGL2 with quality tiers, films in Remotion         | Astro, Three.js, Remotion, Cloudflare     |
+| [Mirror Wallpapers](https://sandeep-portfolio-nu.vercel.app/my-projects/11) | Paired wallpapers: Expo app, Next.js admin, FastAPI AI (private repo)     | React Native, Supabase, FastAPI, Gemini   |
+| [OmniMart](https://sandeep-portfolio-nu.vercel.app/my-projects/10)          | Store with cart, checkout, support, and admin                             | Next.js, MongoDB, Gemini, Cloudinary      |
+| [YouTube Content OS](https://sandeep-portfolio-nu.vercel.app/my-projects/8) | Creator workspace with AI and storage fallbacks                           | React, Vite, Express, MongoDB             |
+| [AuraEdit](https://sandeep-portfolio-nu.vercel.app/my-projects/7)           | Browser-only image editor with batch export                               | Next.js, Canvas API, JSZip                |
+| [Vani](https://sandeep-portfolio-nu.vercel.app/my-projects/14)              | Offline Sanskrit learning for Android                                     | Java, JavaScript, Supabase, Cloudflare R2 |
+| [This portfolio](https://sandeep-portfolio-nu.vercel.app/my-projects/12)    | Verified facts, measured performance, and a tested lab                    | Next.js, Playwright, Vitest, Lighthouse   |
 
 ## Structure
 
 ```text
 app/
-  layout.tsx                  Shell: fonts, metadata, structured data, header, footer
+  layout.tsx                  Shell with fonts, metadata, header and footer
   page.tsx                    Home: hero, work, lab, about, process, letter, contact
   my-projects/[id]/           Statically generated case studies (with their own OG images)
-  quick/                      1-page profile (also the résumé PDF source)
+  quick/                      1-page profile with links to the PDF and data exports
   motion/                     Motion and visual work
   api/contact/route.ts        Validated, same-origin, rate-limited contact submissions
   lumen.css                   The design system, in cascade layers (tweaks last)
@@ -83,7 +90,7 @@ lib/
   siteUrl.ts                  Canonical origin for metadata, sitemap and robots
 
 scripts/
-  build-resume.mjs            Prints /quick to public/sandeep-kumar-resume.pdf
+  build-resume.mjs            Builds the A4 résumé from shared profile and credential data
   run-lighthouse.mjs          Lighthouse budgets (median of three runs)
 ```
 
@@ -111,7 +118,7 @@ MONGO_DB_NAME=portfolio
 RATE_LIMIT_HASH_SECRET=
 CONTACT_RETENTION_DAYS=365
 
-NEXT_PUBLIC_SITE_URL=http://localhost:3000
+NEXT_PUBLIC_SITE_URL=https://sandeep-portfolio-nu.vercel.app
 ```
 
 ## Contact flow

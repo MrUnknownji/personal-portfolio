@@ -24,7 +24,21 @@ test("home is accessible, indexable and ships the site's look", async ({ page })
   expect(data["@graph"].map((node: { "@type": string }) => node["@type"])).toEqual([
     "WebSite",
     "Person",
+    "ProfilePage",
   ]);
+  const [site, person, profile] = data["@graph"];
+  expect(profile.mainEntity["@id"]).toBe(person["@id"]);
+  expect(profile.isPartOf["@id"]).toBe(site["@id"]);
+  expect(person.jobTitle).toBe("Assistant System Engineer");
+  expect(person.worksFor[0].name).toContain("Tata Consultancy Services");
+  expect(person.sameAs).toContain("https://github.com/MrUnknownji");
+  expect(person.sameAs).toContain("https://linkedin.com/in/sandeep-kumar-sk1707");
+  expect(person.hasCredential).toHaveLength(12);
+  for (const credential of person.hasCredential) {
+    const card = page.locator(`#credentials a[href="${credential.url}"]`);
+    await expect(card).toContainText(credential.name);
+    await expect(card).toContainText(credential.publisher.name);
+  }
   const results = await new AxeBuilder({ page }).analyze();
   expect(results.violations.map((violation) => violation.id)).toEqual([]);
 });
@@ -1269,4 +1283,77 @@ test("reply slip scissors sit unclipped without circle fill/border, animate whil
   await emailInput.scrollIntoViewIfNeeded();
   await emailInput.focus();
   await expect(emailInput).toHaveCSS("outline-style", "none");
+});
+
+test.describe("discovery without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("sitemap pages and evidence links resolve in server HTML", async ({ page, request }) => {
+    test.setTimeout(60_000);
+    const sitemap = await (await request.get("/sitemap.xml")).text();
+    const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
+    const feed = await (await request.get("/projects.json")).json();
+    const paths = [
+      "/",
+      "/quick",
+      "/motion",
+      "/my-projects",
+      ...feed.projects.map((project: { url: string }) => new URL(project.url).pathname),
+    ];
+    expect(urls.map((url) => new URL(url).pathname).sort()).toEqual(paths.sort());
+    const titles = new Set<string>();
+    const descriptions = new Set<string>();
+    for (const url of urls) {
+      const path = new URL(url).pathname;
+      const response = await page.goto(path, { waitUntil: "domcontentloaded" });
+      expect(response?.status()).toBe(200);
+      expect(response?.request().redirectedFrom()).toBeNull();
+      expect(response?.headers()["x-robots-tag"]).toBeUndefined();
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", url);
+      await expect(page.locator('meta[property="og:url"]')).toHaveAttribute("content", url);
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "index, follow");
+      await expect(page.locator("main h1")).toHaveCount(1);
+      const title = await page.title();
+      const description = await page.locator('meta[name="description"]').getAttribute("content");
+      titles.add(title);
+      descriptions.add(description!);
+      for (const [attribute, prefix] of [
+        ["property", "og"],
+        ["name", "twitter"],
+      ]) {
+        await expect(page.locator(`meta[${attribute}="${prefix}:title"]`)).toHaveAttribute(
+          "content",
+          title,
+        );
+        await expect(page.locator(`meta[${attribute}="${prefix}:description"]`)).toHaveAttribute(
+          "content",
+          description!,
+        );
+        await expect(page.locator(`meta[${attribute}="${prefix}:image"]`)).toHaveAttribute(
+          "content",
+          /\/opengraph-image/,
+        );
+      }
+      if (path === "/my-projects") {
+        for (const project of feed.projects)
+          await expect(
+            page.locator(`main a[href="${new URL(project.url).pathname}"]`),
+          ).toContainText(project.name);
+      } else if (path.startsWith("/my-projects/")) {
+        const project = feed.projects.find((entry: { url: string }) => entry.url === url);
+        for (const link of [project.evidence.url, project.figures.url, project.screenshots])
+          await expect(page.locator(new URL(link).hash)).toHaveCount(1);
+        const graph = JSON.parse(
+          (await page.locator('script[type="application/ld+json"]').textContent())!,
+        )["@graph"];
+        expect(graph[1].author.name).toBe(feed.name);
+        expect(graph[1].citation?.codeRepository).toBe(project.source.repository);
+      }
+    }
+    expect(titles.size).toBe(paths.length);
+    expect(descriptions.size).toBe(paths.length);
+    for (const id of ["09", "9.0", "unknown"]) {
+      expect((await request.get(`/my-projects/${id}`)).status()).toBe(404);
+    }
+  });
 });

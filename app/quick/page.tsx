@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/discovery";
 import Link from "next/link";
 import { CREDENTIALS, HERO_CREDENTIAL_PINS } from "@/data/credentials";
 import { PROFILE } from "@/data/profile";
@@ -6,13 +6,11 @@ import { selectedProjects } from "@/data/projects";
 import { SITE_CONFIG } from "@/data/site";
 import { SOCIAL_PROFILES } from "@/data/social";
 
-export const metadata: Metadata = {
-  title: "1-page profile",
-  description:
-    "Sandeep Kumar's experience, skills, selected projects, verified credentials, and contact details on one page.",
-  alternates: { canonical: "/quick" },
-  openGraph: { url: "/quick", title: "1-page profile · Sandeep Kumar" },
-};
+export const metadata = pageMetadata(
+  "/quick",
+  "Résumé, experience & credentials",
+  "Review Sandeep Kumar’s role at TCS, independent projects, skills and personal credentials. Download his résumé or follow direct links to verify each badge.",
+);
 
 const projects = selectedProjects.slice(0, 4);
 const host = (url: string) => new URL(url).host;
@@ -57,7 +55,13 @@ export default function Quick() {
                 {entry.highlights.length > 0 && (
                   <ul>
                     {entry.highlights.map((highlight) => (
-                      <li key={highlight.text}>{highlight.text}</li>
+                      <li key={highlight.text}>
+                        {highlight.href ? (
+                          <a href={highlight.href}>{highlight.text}</a>
+                        ) : (
+                          highlight.text
+                        )}
+                      </li>
                     ))}
                   </ul>
                 )}
@@ -148,6 +152,11 @@ export default function Quick() {
           Full portfolio <span aria-hidden="true">→</span>
         </Link>
       </div>
+      <p className="ld-quick-links">
+        <a href="/resume.json">Résumé (JSON)</a>
+        <a href="/projects.json">Project evidence (JSON)</a>
+        <a href="/llms-full.txt">Full profile (Markdown)</a>
+      </p>
     </div>
   );
 }

@@ -1,14 +1,34 @@
-import type { Metadata } from "next";
+import { JsonLd, pageMetadata, person, website } from "@/lib/discovery";
+import { absolute } from "@/lib/siteUrl";
 import { preconnect } from "react-dom";
 import ProjectIndex from "@/components/lumen/ProjectIndex";
 import { selectedProjects, toProjectSummary } from "@/data/projects";
 
-export const metadata: Metadata = {
-  title: "Selected work",
-  description:
-    "Every selected project by Sandeep Kumar: web, mobile and real-time products, with filters by kind and stack.",
-  alternates: { canonical: "/my-projects" },
-  openGraph: { url: "/my-projects", title: "Selected work · Sandeep Kumar" },
+export const metadata = pageMetadata(
+  "/my-projects",
+  "Web, Android & AI project case studies",
+  "Explore Sandeep Kumar’s projects, from an offline Android learning app to real-time auctions. Check implementation decisions, demos and available source code.",
+);
+
+const collection = {
+  "@type": "CollectionPage",
+  url: absolute("/my-projects"),
+  name: "Selected work",
+  author: person,
+  isPartOf: { "@id": website["@id"] },
+  mainEntity: {
+    "@type": "ItemList",
+    itemListElement: selectedProjects.map(({ id, title }, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      item: {
+        "@type": "CreativeWork",
+        "@id": absolute(`/my-projects/${id}#work`),
+        name: title,
+        url: absolute(`/my-projects/${id}`),
+      },
+    })),
+  },
 };
 
 const projects = selectedProjects.map(toProjectSummary);
@@ -17,6 +37,7 @@ export default function Projects() {
   preconnect("https://res.cloudinary.com");
   return (
     <div className="ld-wrap ld-page">
+      <JsonLd graph={[collection]} />
       <header className="ld-page-head">
         <span className="ld-anno">
           Drawing register · {String(projects.length).padStart(2, "0")} sheets
