@@ -40,7 +40,13 @@ export default function ProjectSheet({
         <div className="ld-sheet-screen">
           <Image
             src={project.image}
-            alt={host ? `${project.title} website` : `${project.title} interface`}
+            alt={
+              project.demoLabel === "Google Play"
+                ? `${project.title} Android app`
+                : host
+                  ? `${project.title} website`
+                  : `${project.title} interface`
+            }
             fill
             style={project.imagePosition ? { objectPosition: project.imagePosition } : undefined}
             sizes="(max-width: 600px) calc(100vw - 84px), (max-width: 900px) 75vw, 590px"
@@ -48,7 +54,7 @@ export default function ProjectSheet({
           />
         </div>
         <figcaption className="ld-sheet-cap ld-anno">
-          <span>{host ? "Live site" : "Product screen"}</span>
+          <span>{project.demoLabel ?? (host ? "Live site" : "Product screen")}</span>
           <span>{host ?? project.title}</span>
         </figcaption>
       </figure>
@@ -94,7 +100,7 @@ export default function ProjectSheet({
           </PrefetchLink>
           {project.demoLink && (
             <a href={project.demoLink} target="_blank" rel="noopener noreferrer">
-              Live site <span aria-hidden="true">↗</span>
+              {project.demoLabel ?? "Live site"} <span aria-hidden="true">↗</span>
             </a>
           )}
           {project.githubLink ? (

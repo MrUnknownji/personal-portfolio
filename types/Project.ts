@@ -25,6 +25,8 @@ export interface Project {
   technologies: string[];
   features: string[];
   demoLink?: string;
+  /** Optional public link label (e.g. "Google Play"); defaults to "Live site" / "Live demo". */
+  demoLabel?: string;
   githubLink?: string;
   /** Branch used for source-map links; defaults to "main". */
   repoBranch?: string;
@@ -75,6 +77,7 @@ export type ProjectSummary = Pick<
   | "category"
   | "year"
   | "demoLink"
+  | "demoLabel"
   | "githubLink"
   | "sourceNote"
 >;

@@ -52,7 +52,7 @@ export function llmsIndex() {
       .filter((skill) => ["Languages", "Web & Mobile", "Backend & Data"].includes(skill.group))
       .flatMap((skill) => skill.items)
       .join(", ")}`,
-    `- Evidence: ${selectedProjects.length} case studies, ${selectedProjects.filter((p) => p.demoLink).length} with live demos and ${selectedProjects.filter((p) => p.githubLink).length} with public source code. Release status is stated per project.`,
+    `- Evidence: ${selectedProjects.length} case studies, ${selectedProjects.filter((p) => p.demoLink).length} with live links and ${selectedProjects.filter((p) => p.githubLink).length} with public source code. Release status is stated per project.`,
     "",
     "## Candidate profile",
     "",
@@ -67,7 +67,7 @@ export function llmsIndex() {
     "",
     ...selectedProjects.map((project) => {
       const extra = [
-        project.demoLink && `live: ${project.demoLink}`,
+        project.demoLink && `${(project.demoLabel ?? "live").toLowerCase()}: ${project.demoLink}`,
         project.githubLink ? `source: ${project.githubLink}` : project.sourceNote,
       ].filter(Boolean);
       return `- [${project.title}](${projectUrl(project)}): ${project.shortDescription} Stack: ${project.technologies.join(", ")}.${extra.length ? ` (${extra.join(" · ")})` : ""}`;
@@ -144,7 +144,7 @@ export function llmsFull() {
       "",
       `- Case study: ${projectUrl(project)}`,
     );
-    if (project.demoLink) out.push(`- Live demo: ${project.demoLink}`);
+    if (project.demoLink) out.push(`- ${project.demoLabel ?? "Live demo"}: ${project.demoLink}`);
     if (project.githubLink) out.push(`- Source code: ${project.githubLink}`);
     else if (project.sourceNote) out.push(`- Source code: ${project.sourceNote}`);
     out.push(`- Type: ${project.category}`, `- Stack: ${project.technologies.join(", ")}`);
